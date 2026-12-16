@@ -1,0 +1,956 @@
+[
+  {
+    "index": 0,
+    "id": 18843992,
+    "name": "disable F1",
+    "file": "000.rb",
+    "lines": 18,
+    "encoding": "utf-8",
+    "raw_sha256": "06a63f2004fb48f414185626e231edaf6b15348d3be08eebbe7e4cba60b071a6"
+  },
+  {
+    "index": 1,
+    "id": 68159971,
+    "name": "pause F12",
+    "file": "001.rb",
+    "lines": 141,
+    "encoding": "utf-8",
+    "raw_sha256": "da245a2b7f32dbbf4a658aefacaf87a94bf219aafc93cee32b275eb31b5f917e"
+  },
+  {
+    "index": 2,
+    "id": 67115172,
+    "name": "",
+    "file": "002.rb",
+    "lines": 0,
+    "encoding": "utf-8",
+    "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "index": 3,
+    "id": 75819864,
+    "name": "Game_Temp",
+    "file": "003.rb",
+    "lines": 107,
+    "encoding": "utf-8",
+    "raw_sha256": "508f717eed944d6dd8a39462f4ce790019bf62aa34a110046ab87be204883e22"
+  },
+  {
+    "index": 4,
+    "id": 61166382,
+    "name": "Game_System",
+    "file": "004.rb",
+    "lines": 210,
+    "encoding": "utf-8",
+    "raw_sha256": "11df7f7df8479c5a013892fab0e19b3017636a6fd08a1ddc1ca0f9b5f246a650"
+  },
+  {
+    "index": 5,
+    "id": 65768432,
+    "name": "Game_Switches",
+    "file": "005.rb",
+    "lines": 36,
+    "encoding": "utf-8",
+    "raw_sha256": "9f8c227128846c38cb5a67a22f12fd2dd9435a043e657e34e8924e4c9d86d605"
+  },
+  {
+    "index": 6,
+    "id": 77770996,
+    "name": "Game_Variables",
+    "file": "006.rb",
+    "lines": 36,
+    "encoding": "utf-8",
+    "raw_sha256": "fbe0ca78928c43bc090563a2c08e8e62152be6f122dc4fddb54db8e22f5cf371"
+  },
+  {
+    "index": 7,
+    "id": 93212223,
+    "name": "Game_SelfSwitches",
+    "file": "007.rb",
+    "lines": 30,
+    "encoding": "utf-8",
+    "raw_sha256": "3c65bf14ef0976a3c3c3f8f001bf175d473938e76dfd7891efb3892cb1bff9d8"
+  },
+  {
+    "index": 8,
+    "id": 52755737,
+    "name": "Game_Screen",
+    "file": "008.rb",
+    "lines": 148,
+    "encoding": "utf-8",
+    "raw_sha256": "3f592ddffa1162959456cf8f345665923f0fc16f780cfa6749de917579f40c42"
+  },
+  {
+    "index": 9,
+    "id": 79550171,
+    "name": "Game_Picture",
+    "file": "009.rb",
+    "lines": 156,
+    "encoding": "utf-8",
+    "raw_sha256": "28f347e00d60abc3141475360aa4745f874d3d7e5905efa158dbc714e4bdb4fb"
+  },
+  {
+    "index": 10,
+    "id": 52884295,
+    "name": "Game_Battler 1",
+    "file": "010.rb",
+    "lines": 308,
+    "encoding": "utf-8",
+    "raw_sha256": "d325fb03310431a7d1673298fb5f2e4344fdebe01b5cf464eb893f2af7488ba2"
+  },
+  {
+    "index": 11,
+    "id": 2845129,
+    "name": "Game_Battler 2",
+    "file": "011.rb",
+    "lines": 291,
+    "encoding": "utf-8",
+    "raw_sha256": "0baf3870c77a00efc61174ff6b47fb2bb4564301d476c5459720936a1f6b07d1"
+  },
+  {
+    "index": 12,
+    "id": 83908722,
+    "name": "Game_Battler 3★",
+    "file": "012.rb",
+    "lines": 392,
+    "encoding": "utf-8",
+    "raw_sha256": "68e799da6db4800b8ea035b35d31bbf290070079a60ae2551a6e772460a43237"
+  },
+  {
+    "index": 13,
+    "id": 65931833,
+    "name": "Game_BattleAction",
+    "file": "013.rb",
+    "lines": 145,
+    "encoding": "utf-8",
+    "raw_sha256": "ede28e2c9f38c733f1ad6a978b458c8a046b494b88b0fe8f9ff3dac34f2b72ff"
+  },
+  {
+    "index": 14,
+    "id": 93706232,
+    "name": "Game_Actor",
+    "file": "014.rb",
+    "lines": 595,
+    "encoding": "utf-8",
+    "raw_sha256": "de780c2b9461156965569c79483bb7777b59e4487f7c8ec9f6fea8a990ea60f7"
+  },
+  {
+    "index": 15,
+    "id": 19485474,
+    "name": "Game_Enemy",
+    "file": "015.rb",
+    "lines": 317,
+    "encoding": "utf-8",
+    "raw_sha256": "fb21b720163acea70ff6a79f2b0b34c752fcc79a0f4766c4e5de3eb7b733b3a0"
+  },
+  {
+    "index": 16,
+    "id": 84307861,
+    "name": "Game_Actors",
+    "file": "016.rb",
+    "lines": 28,
+    "encoding": "utf-8",
+    "raw_sha256": "7c59ce54fb297ada7c397eaf50f6175d33628140787451a46590112b730cd4bc"
+  },
+  {
+    "index": 17,
+    "id": 20162964,
+    "name": "Game_Party",
+    "file": "017.rb",
+    "lines": 358,
+    "encoding": "utf-8",
+    "raw_sha256": "22040fd6999b31e8a5f6437275388443d820f9eff1e1bb637eb64badb046b4e9"
+  },
+  {
+    "index": 18,
+    "id": 96014404,
+    "name": "Game_Troop",
+    "file": "018.rb",
+    "lines": 84,
+    "encoding": "utf-8",
+    "raw_sha256": "a21010cdcda1ac1d2ecfd8711ef8110b2b76904b68b8df7578f1befb5db48371"
+  },
+  {
+    "index": 19,
+    "id": 45114136,
+    "name": "Game_Map",
+    "file": "019.rb",
+    "lines": 419,
+    "encoding": "utf-8",
+    "raw_sha256": "87e4ddb4cbda0ccb5d95f37772891d394ee89e328b2882653fa28fe5bfbe1370"
+  },
+  {
+    "index": 20,
+    "id": 37136841,
+    "name": "Game_CommonEvent",
+    "file": "020.rb",
+    "lines": 69,
+    "encoding": "utf-8",
+    "raw_sha256": "8f6e78ea63bda8798ec4593950d66b38e4b02765d1ef47729d8b4fd00125bc40"
+  },
+  {
+    "index": 21,
+    "id": 85238647,
+    "name": "Game_Character 1",
+    "file": "021.rb",
+    "lines": 300,
+    "encoding": "utf-8",
+    "raw_sha256": "9086aa3649ab9004c5fa4289118fe64752edbabdd69d628ad0eb6aedb54a1dd5"
+  },
+  {
+    "index": 22,
+    "id": 91992187,
+    "name": "Game_Character 2",
+    "file": "022.rb",
+    "lines": 351,
+    "encoding": "utf-8",
+    "raw_sha256": "0be3df22394936f5e6b87831481b828e057541c84f776f4fd5d46f9a1a4355bf"
+  },
+  {
+    "index": 23,
+    "id": 97808837,
+    "name": "Game_Character 3",
+    "file": "023.rb",
+    "lines": 484,
+    "encoding": "utf-8",
+    "raw_sha256": "a2685e135db28c95e6bc04bfcd48a4abf1d6d48ed1b416eac1379fc77037f805"
+  },
+  {
+    "index": 24,
+    "id": 75787353,
+    "name": "Game_Event",
+    "file": "024.rb",
+    "lines": 224,
+    "encoding": "utf-8",
+    "raw_sha256": "bf577ca09e522602d7c1b465a62ea76246f9d30c8e37da3fda20f75076db1293"
+  },
+  {
+    "index": 25,
+    "id": 47174434,
+    "name": "Game_Player",
+    "file": "025.rb",
+    "lines": 272,
+    "encoding": "utf-8",
+    "raw_sha256": "3b428c75f516091688b24be1aa97b3120f6c9416564b0ef5c2da6fc370a3b6b6"
+  },
+  {
+    "index": 26,
+    "id": 76586914,
+    "name": "Sprite_Character",
+    "file": "026.rb",
+    "lines": 77,
+    "encoding": "utf-8",
+    "raw_sha256": "9a9dceceec1404b1db050dc06336d7ca1a362ae2e3beb45e1de9f0d22317464f"
+  },
+  {
+    "index": 27,
+    "id": 35537720,
+    "name": "Sprite_Battler",
+    "file": "027.rb",
+    "lines": 149,
+    "encoding": "utf-8",
+    "raw_sha256": "ad5eaa17b6afc259fab16cb20617a2d65042aecafa433cb63da0b937459ebc47"
+  },
+  {
+    "index": 28,
+    "id": 18621826,
+    "name": "Sprite_Picture",
+    "file": "028.rb",
+    "lines": 72,
+    "encoding": "utf-8",
+    "raw_sha256": "3069bb2c9c1dfcf95d633d39a226a887d965011d87a226c9d41843aa89809eae"
+  },
+  {
+    "index": 29,
+    "id": 85012817,
+    "name": "Sprite_Timer",
+    "file": "029.rb",
+    "lines": 53,
+    "encoding": "utf-8",
+    "raw_sha256": "7df095ebefaa153b993885867d4c314932398a9178e47e86c62efd3ce8200a33"
+  },
+  {
+    "index": 30,
+    "id": 2353947,
+    "name": "Spriteset_Map",
+    "file": "030.rb",
+    "lines": 156,
+    "encoding": "utf-8",
+    "raw_sha256": "315df4b3d51086e1fb9e05c5b484506114b78336dadaef220800731b35144b89"
+  },
+  {
+    "index": 31,
+    "id": 92516995,
+    "name": "Spriteset_Battle",
+    "file": "031.rb",
+    "lines": 155,
+    "encoding": "utf-8",
+    "raw_sha256": "4e4c803a797dee330998d745abd38e62059dd7567804f5f8cc6251b86c15ea3a"
+  },
+  {
+    "index": 32,
+    "id": 30856323,
+    "name": "Window_Base",
+    "file": "032.rb",
+    "lines": 322,
+    "encoding": "utf-8",
+    "raw_sha256": "0c0d1d7768c9583a73db40dbb2291cc29e67f2180ef86c7e275fb6000c66f9bb"
+  },
+  {
+    "index": 33,
+    "id": 61843872,
+    "name": "Window_Selectable",
+    "file": "033.rb",
+    "lines": 198,
+    "encoding": "utf-8",
+    "raw_sha256": "2e71a006068c8579a313c8500ecff0e5b4b2b856a8be104ccb7d8b253aa74121"
+  },
+  {
+    "index": 34,
+    "id": 83996582,
+    "name": "Window_Command",
+    "file": "034.rb",
+    "lines": 49,
+    "encoding": "utf-8",
+    "raw_sha256": "69e035831bf8040c0e8b0abb7d13bedcd1fc3145fdb56a84f3fceffc95cbc1bd"
+  },
+  {
+    "index": 35,
+    "id": 77997554,
+    "name": "Window_Help",
+    "file": "035.rb",
+    "lines": 61,
+    "encoding": "utf-8",
+    "raw_sha256": "d82e948bfb09c8d068e45ec3e66b14af8322fda5d85e3eafdd181277d93911b6"
+  },
+  {
+    "index": 36,
+    "id": 97998046,
+    "name": "Window_Gold",
+    "file": "036.rb",
+    "lines": 27,
+    "encoding": "utf-8",
+    "raw_sha256": "d000ad2084c0a6b706d86b12c7aec9ee81aa0d6e50d1962c8201a9658a109053"
+  },
+  {
+    "index": 37,
+    "id": 10275269,
+    "name": "Window_PlayTime",
+    "file": "037.rb",
+    "lines": 40,
+    "encoding": "utf-8",
+    "raw_sha256": "e4998051592d00592ae2ad68ee0584fd2821640fdcacb0cfc4d9b654d342faf7"
+  },
+  {
+    "index": 38,
+    "id": 73623657,
+    "name": "Window_Steps",
+    "file": "038.rb",
+    "lines": 26,
+    "encoding": "utf-8",
+    "raw_sha256": "d6413f8932e85c5aed6e6be31b59c4dd25c0b022f219c46d4b1dbf0cff077744"
+  },
+  {
+    "index": 39,
+    "id": 19290161,
+    "name": "Window_MenuStatus",
+    "file": "039.rb",
+    "lines": 48,
+    "encoding": "utf-8",
+    "raw_sha256": "5906786a28ffd5d9937f7ba24fb219f2785244c9cfb8e65bdd9a49e3010c6568"
+  },
+  {
+    "index": 40,
+    "id": 82366943,
+    "name": "Window_Item",
+    "file": "040.rb",
+    "lines": 103,
+    "encoding": "utf-8",
+    "raw_sha256": "3e1ad2a17d557e0acb17233a2dfe15313f734d93718a6656675c95e655a6e2cd"
+  },
+  {
+    "index": 41,
+    "id": 97657,
+    "name": "Window_Skill",
+    "file": "041.rb",
+    "lines": 82,
+    "encoding": "utf-8",
+    "raw_sha256": "3929fade33810c1c1791a8606fe60d94cce48b3cd102da4de9d0b262113842ae"
+  },
+  {
+    "index": 42,
+    "id": 97927834,
+    "name": "Window_SkillStatus",
+    "file": "042.rb",
+    "lines": 28,
+    "encoding": "utf-8",
+    "raw_sha256": "7908cb65763db5abe27b45b0daa9bce460e520345e9375522a205196c71f5ae4"
+  },
+  {
+    "index": 43,
+    "id": 99822998,
+    "name": "Window_Target",
+    "file": "043.rb",
+    "lines": 48,
+    "encoding": "utf-8",
+    "raw_sha256": "255cff40317b1bf49d4c0af9f1f4cf5d92a6f2ca71be444b318ef5cd807d151b"
+  },
+  {
+    "index": 44,
+    "id": 73541260,
+    "name": "Window_EquipLeft",
+    "file": "044.rb",
+    "lines": 61,
+    "encoding": "utf-8",
+    "raw_sha256": "19716b6cc7f5696528ed6b2349efcf0e72858b93ff32d2825135b212fa62b414"
+  },
+  {
+    "index": 45,
+    "id": 20193482,
+    "name": "Window_EquipRight",
+    "file": "045.rb",
+    "lines": 55,
+    "encoding": "utf-8",
+    "raw_sha256": "85a6993321a77982d338d8d2e04bb6a5bce4687023eabffc6d4591b32d7e4f6c"
+  },
+  {
+    "index": 46,
+    "id": 67379761,
+    "name": "Window_EquipItem",
+    "file": "046.rb",
+    "lines": 93,
+    "encoding": "utf-8",
+    "raw_sha256": "068a22eff8f06ce9f8134e9cb97a9096623333dbcf3465796bfc909ee298e677"
+  },
+  {
+    "index": 47,
+    "id": 42657471,
+    "name": "Window_Status",
+    "file": "047.rb",
+    "lines": 64,
+    "encoding": "utf-8",
+    "raw_sha256": "fe098f3a5bc825fccc8c44108012fd8f9af704d1b436363b2425342fae668a48"
+  },
+  {
+    "index": 48,
+    "id": 81494140,
+    "name": "Window_SaveFile",
+    "file": "048.rb",
+    "lines": 91,
+    "encoding": "utf-8",
+    "raw_sha256": "12b8d1d3484bb3a9fdabd4774360f174f826e171a319b1e631f46bd0a9cdccba"
+  },
+  {
+    "index": 49,
+    "id": 75433349,
+    "name": "Window_ShopCommand",
+    "file": "049.rb",
+    "lines": 37,
+    "encoding": "utf-8",
+    "raw_sha256": "4f2f13399e949b7bb6c9d05dd3873ec0bbab633dd1d4719ee74767443cf9e59b"
+  },
+  {
+    "index": 50,
+    "id": 98941040,
+    "name": "Window_ShopBuy",
+    "file": "050.rb",
+    "lines": 93,
+    "encoding": "utf-8",
+    "raw_sha256": "e9a8de06222bb457ee9c651020b7350aa42ed4d87959d00446353774f00865cd"
+  },
+  {
+    "index": 51,
+    "id": 52413940,
+    "name": "Window_ShopSell",
+    "file": "051.rb",
+    "lines": 93,
+    "encoding": "utf-8",
+    "raw_sha256": "ac3bf6ecf521c69dd0b6850bf884311be928223b7d6f87712b738641a74f7e20"
+  },
+  {
+    "index": 52,
+    "id": 50042725,
+    "name": "Window_ShopNumber",
+    "file": "052.rb",
+    "lines": 86,
+    "encoding": "utf-8",
+    "raw_sha256": "5c75856ef83171d2249f1f79d034feb11ece1607bb20347c498c680e677f1ef0"
+  },
+  {
+    "index": 53,
+    "id": 42938232,
+    "name": "Window_ShopStatus",
+    "file": "053.rb",
+    "lines": 105,
+    "encoding": "utf-8",
+    "raw_sha256": "cf3209e521b261e8141d9248ef7365e25d4eac30d250947d7e8bb64cb0ba06b1"
+  },
+  {
+    "index": 54,
+    "id": 77163696,
+    "name": "Window_NameEdit",
+    "file": "054.rb",
+    "lines": 104,
+    "encoding": "utf-8",
+    "raw_sha256": "2f7259fb14622578a21589dcf92bd6617c7e8b76f00425a5644eee34bd4d7bcd"
+  },
+  {
+    "index": 55,
+    "id": 74963379,
+    "name": "Window_NameInput",
+    "file": "055.rb",
+    "lines": 181,
+    "encoding": "utf-8",
+    "raw_sha256": "c1197f03cdc3ab033c3a8abc82478adc642529e2d286f969376a64047449d801"
+  },
+  {
+    "index": 56,
+    "id": 12512207,
+    "name": "Window_InputNumber",
+    "file": "056.rb",
+    "lines": 93,
+    "encoding": "utf-8",
+    "raw_sha256": "07f84dfedf7b0403f5c88b3833a5a43962cc2f1ccb215a817d5c22a2f122456d"
+  },
+  {
+    "index": 57,
+    "id": 59899902,
+    "name": "Window_Message",
+    "file": "057.rb",
+    "lines": 282,
+    "encoding": "utf-8",
+    "raw_sha256": "df2d69eff088ef3a6dcbd1c5916578051a46511fa3e6d0b839ec45f4e5340f94"
+  },
+  {
+    "index": 58,
+    "id": 63909912,
+    "name": "Window_PartyCommand",
+    "file": "058.rb",
+    "lines": 41,
+    "encoding": "utf-8",
+    "raw_sha256": "a227c00e86101dd5403d3d319a4a7630a7fd941791be12e320cf98ae14dfae31"
+  },
+  {
+    "index": 59,
+    "id": 78381347,
+    "name": "Window_BattleStatus",
+    "file": "059.rb",
+    "lines": 72,
+    "encoding": "utf-8",
+    "raw_sha256": "c73863c7714d12e9962f32e6a7d3be503c3f09fc8159503fc07499746b8a4080"
+  },
+  {
+    "index": 60,
+    "id": 18789673,
+    "name": "Window_BattleResult",
+    "file": "060.rb",
+    "lines": 51,
+    "encoding": "utf-8",
+    "raw_sha256": "46aee763f86452e0a885b3100198630e993bd3de87d6d76688e1d06820cca381"
+  },
+  {
+    "index": 61,
+    "id": 70270804,
+    "name": "Window_DebugLeft",
+    "file": "061.rb",
+    "lines": 57,
+    "encoding": "utf-8",
+    "raw_sha256": "ec80375cf2d3c1fcc7a397c15be5482b59432224c40a91fde3ff14010c8ff8a5"
+  },
+  {
+    "index": 62,
+    "id": 74315432,
+    "name": "Window_DebugRight",
+    "file": "062.rb",
+    "lines": 69,
+    "encoding": "utf-8",
+    "raw_sha256": "fd1daaff4f1e05a3d271fd24d3373b7e5bbfe50f7aee6b86305190222b83949a"
+  },
+  {
+    "index": 63,
+    "id": 15695525,
+    "name": "Arrow_Base",
+    "file": "063.rb",
+    "lines": 65,
+    "encoding": "utf-8",
+    "raw_sha256": "42559239a9ae09cfac4b6da10a1f5470b7c86960d289b2c33521cead06d8dc04"
+  },
+  {
+    "index": 64,
+    "id": 82011983,
+    "name": "Arrow_Enemy",
+    "file": "064.rb",
+    "lines": 58,
+    "encoding": "utf-8",
+    "raw_sha256": "b233bf5506ee50dca28ab1fc77513dd24f761d3106ca126da9ca84fdce1af87a"
+  },
+  {
+    "index": 65,
+    "id": 716537,
+    "name": "Arrow_Actor",
+    "file": "065.rb",
+    "lines": 46,
+    "encoding": "utf-8",
+    "raw_sha256": "2eed3efe68294a5295aa77703105ba625408a158ed0e3b1fac3076ddf86a5f9e"
+  },
+  {
+    "index": 66,
+    "id": 76431274,
+    "name": "Interpreter 1",
+    "file": "066.rb",
+    "lines": 312,
+    "encoding": "utf-8",
+    "raw_sha256": "c020ec786d952bd9ff5e773b84177a3a9e5cc1f27d16c48e2dd512e3e183e301"
+  },
+  {
+    "index": 67,
+    "id": 94946289,
+    "name": "Interpreter 2",
+    "file": "067.rb",
+    "lines": 286,
+    "encoding": "utf-8",
+    "raw_sha256": "2178f010ae99e6593d827feca545f2a2a5ddb6770a8d76a7624aff76f1dffdbe"
+  },
+  {
+    "index": 68,
+    "id": 21948242,
+    "name": "Interpreter 3",
+    "file": "068.rb",
+    "lines": 414,
+    "encoding": "utf-8",
+    "raw_sha256": "862c8a515bedeaf861d5829e45330123b79472a659901c8da9b805000e7c19cf"
+  },
+  {
+    "index": 69,
+    "id": 55160522,
+    "name": "Interpreter 4",
+    "file": "069.rb",
+    "lines": 327,
+    "encoding": "utf-8",
+    "raw_sha256": "dc2716911d31233c7aafc620fb6f0e42204eadb8f43c6c6aff38aa6517f062dc"
+  },
+  {
+    "index": 70,
+    "id": 77288818,
+    "name": "Interpreter 5",
+    "file": "070.rb",
+    "lines": 444,
+    "encoding": "utf-8",
+    "raw_sha256": "9812fa722afa8bfb7100e432f9ffe39c433a3548976b307f0049cd5c094612e9"
+  },
+  {
+    "index": 71,
+    "id": 2407837,
+    "name": "Interpreter 6",
+    "file": "071.rb",
+    "lines": 309,
+    "encoding": "utf-8",
+    "raw_sha256": "e9e5d591e3716c900cdeb7fcac88c4f0549acf836277655aff29031794bc1b74"
+  },
+  {
+    "index": 72,
+    "id": 32165528,
+    "name": "Interpreter 7",
+    "file": "072.rb",
+    "lines": 281,
+    "encoding": "utf-8",
+    "raw_sha256": "74e3d7a08751a2215256cc5f837e78508e36d956aee52d98f3fd0c596568bf6b"
+  },
+  {
+    "index": 73,
+    "id": 48831177,
+    "name": "Scene_Title",
+    "file": "073.rb",
+    "lines": 218,
+    "encoding": "utf-8",
+    "raw_sha256": "82466ad995d71efa40ed38bc725a8c21ce2f22f3ba4d3afca58d95175262c42b"
+  },
+  {
+    "index": 74,
+    "id": 29223633,
+    "name": "Scene_Map",
+    "file": "074.rb",
+    "lines": 284,
+    "encoding": "utf-8",
+    "raw_sha256": "48c3a30e56250ae7a7e1153040953465a45f42de51f76844b29340eff461f62f"
+  },
+  {
+    "index": 75,
+    "id": 95355584,
+    "name": "Scene_Menu",
+    "file": "075.rb",
+    "lines": 214,
+    "encoding": "utf-8",
+    "raw_sha256": "0b4a49cbbffcfbdf9ca7a2a1c48528066cbead70cc006663354041633763332a"
+  },
+  {
+    "index": 76,
+    "id": 21041870,
+    "name": "Scene_Item",
+    "file": "076.rb",
+    "lines": 207,
+    "encoding": "utf-8",
+    "raw_sha256": "c4c090be15d995f23f63007173c063753ec1124294672a48d351113c9b7abb1b"
+  },
+  {
+    "index": 77,
+    "id": 97256469,
+    "name": "Scene_Skill",
+    "file": "077.rb",
+    "lines": 234,
+    "encoding": "utf-8",
+    "raw_sha256": "f77166877754c26bf370ffa7e809296a162e5cfb118ba40abc3c64b93e6ec351"
+  },
+  {
+    "index": 78,
+    "id": 82235717,
+    "name": "Scene_Equip",
+    "file": "078.rb",
+    "lines": 222,
+    "encoding": "utf-8",
+    "raw_sha256": "83196244c318f09d1a4bbe46b3805416ff55f34f4c4e75afcaf7203c00449a43"
+  },
+  {
+    "index": 79,
+    "id": 95739746,
+    "name": "Scene_Status",
+    "file": "079.rb",
+    "lines": 78,
+    "encoding": "utf-8",
+    "raw_sha256": "591ffd326529a221c77e25fbe2f74a4b0a0c8a1fec356527bc581ecab81148bb"
+  },
+  {
+    "index": 80,
+    "id": 71942138,
+    "name": "Scene_File",
+    "file": "080.rb",
+    "lines": 111,
+    "encoding": "utf-8",
+    "raw_sha256": "93afea823b6c58208fbe08e46cc54cd8c9a72c334f7c7b8b83f5e6d0043237d6"
+  },
+  {
+    "index": 81,
+    "id": 77130127,
+    "name": "Scene_Save",
+    "file": "081.rb",
+    "lines": 86,
+    "encoding": "utf-8",
+    "raw_sha256": "4f36bdea4daa284da365c7c5a5a34965a586938990ba32fe03f1f92d44e5bb65"
+  },
+  {
+    "index": 82,
+    "id": 58364868,
+    "name": "Scene_Load",
+    "file": "082.rb",
+    "lines": 94,
+    "encoding": "utf-8",
+    "raw_sha256": "69327bde2215669a5f9ed2a3f5251ec0c79d47ccdb47678362076c712cc96651"
+  },
+  {
+    "index": 83,
+    "id": 79702758,
+    "name": "Scene_End",
+    "file": "083.rb",
+    "lines": 108,
+    "encoding": "utf-8",
+    "raw_sha256": "53d221c2b2cb97275a64e7e15205d691da99f828beeb4fda771a73393d897716"
+  },
+  {
+    "index": 84,
+    "id": 4299927,
+    "name": "Scene_Battle 1set for mouse)",
+    "file": "084.rb",
+    "lines": 326,
+    "encoding": "utf-8",
+    "raw_sha256": "c67d6b4ae9047c0ba409ba05ebcc512d4a5103787a2e70ed3012c29b9678f097"
+  },
+  {
+    "index": 85,
+    "id": 63449097,
+    "name": "Scene_Battle 2",
+    "file": "085.rb",
+    "lines": 214,
+    "encoding": "utf-8",
+    "raw_sha256": "d48e442c219765ef39acb7b99edca2aad3c553db1b82e09f2998a887b1b3d55c"
+  },
+  {
+    "index": 86,
+    "id": 40844727,
+    "name": "Scene_Battle 3",
+    "file": "086.rb",
+    "lines": 441,
+    "encoding": "utf-8",
+    "raw_sha256": "998b087199c55cdc6211aa00df2979621e4c16f15aecdf906fceb3016d467edf"
+  },
+  {
+    "index": 87,
+    "id": 33132935,
+    "name": "Scene_Battle 4",
+    "file": "087.rb",
+    "lines": 501,
+    "encoding": "utf-8",
+    "raw_sha256": "b5ec6b6df6183fee311a0cc439ea39bc431d42480d7cfd5511d68baaad2b3acb"
+  },
+  {
+    "index": 88,
+    "id": 40350342,
+    "name": "Scene_Shop",
+    "file": "088.rb",
+    "lines": 332,
+    "encoding": "utf-8",
+    "raw_sha256": "f9e3cd551e2f3fc220fd27603be792191d3320b039963ab63c71a2bde1cdf773"
+  },
+  {
+    "index": 89,
+    "id": 45690918,
+    "name": "Scene_Name",
+    "file": "089.rb",
+    "lines": 103,
+    "encoding": "utf-8",
+    "raw_sha256": "2c2f8a1327e662db1e399696ae4f72e832ae77d84d147444295c3c8a736154a6"
+  },
+  {
+    "index": 90,
+    "id": 52774048,
+    "name": "Scene_Gameover",
+    "file": "090.rb",
+    "lines": 59,
+    "encoding": "utf-8",
+    "raw_sha256": "fe307567dd7bd402a86f7b6199df23c954ef036b50061bf5d40f656e2241089a"
+  },
+  {
+    "index": 91,
+    "id": 44960761,
+    "name": "Scene_Debug",
+    "file": "091.rb",
+    "lines": 191,
+    "encoding": "utf-8",
+    "raw_sha256": "be9c8b62c2726183869f64b7262f0c2f464f6e07118545cf3d630c8a254e3f0e"
+  },
+  {
+    "index": 92,
+    "id": 82194114,
+    "name": "??:??????",
+    "file": "092.rb",
+    "lines": 1037,
+    "encoding": "utf-8",
+    "raw_sha256": "e4ba3783d89fcfd05049064d8a817828e51f1f30270289c1f4f8d7983615ea8c"
+  },
+  {
+    "index": 93,
+    "id": 64314696,
+    "name": "??:??????",
+    "file": "093.rb",
+    "lines": 13,
+    "encoding": "utf-8",
+    "raw_sha256": "7156a9ea23c86dd2edd81a9ea4d42fe7d139ac040a08744400510ebc35c87d8f"
+  },
+  {
+    "index": 94,
+    "id": 76827112,
+    "name": "??:????",
+    "file": "094.rb",
+    "lines": 179,
+    "encoding": "utf-8",
+    "raw_sha256": "943f94e2b778547697ef40843cfde726192bee41dd9a6d463f901be0e16e3080"
+  },
+  {
+    "index": 95,
+    "id": 19699174,
+    "name": "????",
+    "file": "095.rb",
+    "lines": 87,
+    "encoding": "utf-8",
+    "raw_sha256": "0f89f8698f849e9f879e4f44380128a36437497b15a49f7b09355596b1a916bf"
+  },
+  {
+    "index": 96,
+    "id": 73418830,
+    "name": "debug",
+    "file": "096.rb",
+    "lines": 11,
+    "encoding": "utf-8",
+    "raw_sha256": "68f621b4052929dccf6ca659589b04d354498f6ea3dcd72ab9a27059d8b0dd0a"
+  },
+  {
+    "index": 97,
+    "id": 60268107,
+    "name": "????",
+    "file": "097.rb",
+    "lines": 454,
+    "encoding": "utf-8",
+    "raw_sha256": "326ed0f8582769d9f7ab9afb636c23a9a1f85229a8982e38b5151b763be0a29d"
+  },
+  {
+    "index": 98,
+    "id": 6337396,
+    "name": "??",
+    "file": "098.rb",
+    "lines": 137,
+    "encoding": "utf-8",
+    "raw_sha256": "3bb824519a7f44ccc90f8b7b4b1131c2070247f35283e4bf83933ffcd3262b10"
+  },
+  {
+    "index": 99,
+    "id": 93086184,
+    "name": "???",
+    "file": "099.rb",
+    "lines": 73,
+    "encoding": "utf-8",
+    "raw_sha256": "f98f2da574fb513a7a1b45feaa265849854930e78f337ce39dc1caf0b61d3425"
+  },
+  {
+    "index": 100,
+    "id": 61732461,
+    "name": "??????",
+    "file": "100.rb",
+    "lines": 48,
+    "encoding": "utf-8",
+    "raw_sha256": "e3908b8c3ff349700245c125e7a1a61c180b5b1c893ff9da88e964620e65b28b"
+  },
+  {
+    "index": 101,
+    "id": 61323852,
+    "name": "??????",
+    "file": "101.rb",
+    "lines": 75,
+    "encoding": "utf-8",
+    "raw_sha256": "5279cb7d5e2799806e6874ea3ac3d04af8c1bdcb1ab0c7a45dbfbcdc01ae9dc1"
+  },
+  {
+    "index": 102,
+    "id": 83253179,
+    "name": "????",
+    "file": "102.rb",
+    "lines": 379,
+    "encoding": "utf-8",
+    "raw_sha256": "c0c12995770be8521a068d8daae71b742ab87fd3e20d362bd8fdc6c47cfbb50f"
+  },
+  {
+    "index": 103,
+    "id": 28930784,
+    "name": "??????",
+    "file": "103.rb",
+    "lines": 7,
+    "encoding": "utf-8",
+    "raw_sha256": "03e4b23bdc5083ab856d3806424b5cb5c35104d83b6d7351aee54c09a26ec975"
+  },
+  {
+    "index": 104,
+    "id": 78301188,
+    "name": "before title",
+    "file": "104.rb",
+    "lines": 50,
+    "encoding": "utf-8",
+    "raw_sha256": "6000b7b1dbf1f467e8074eaf1af8db48013e543249cea3abba2d25369a88591f"
+  },
+  {
+    "index": 105,
+    "id": 93420610,
+    "name": "Main",
+    "file": "105.rb",
+    "lines": 36,
+    "encoding": "utf-8",
+    "raw_sha256": "caa28ed002f478875336a0845788b3786d1dc4a73e2b36a5481e3fa03ab16343"
+  }
+]

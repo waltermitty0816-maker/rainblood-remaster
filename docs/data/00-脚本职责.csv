@@ -1,0 +1,107 @@
+﻿编号,归档ID,原脚本名,功能,职责与交叉引用,总行数,定义行数,工作区相对路径
+S000,18843992,disable F1,系统菜单,按窗口标题查找 RGSS Player 并移除系统菜单项 40003，查找结果待实测,18,0,work/scripts/000.rb
+S001,68159971,pause F12,暂停,包装 Graphics.update 与 transition，捕获 Reset，尝试读取 pause 图,141,2,work/scripts/001.rb
+S002,67115172,,空条目,归档保留位置，无 Ruby 代码,0,0,work/scripts/002.rb
+S003,75819864,Game_Temp,临时状态,战斗、事件、场景请求和消息的临时字段，后续扩展见 092、098,107,1,work/scripts/003.rb
+S004,61166382,Game_System,系统状态,解释器、定时器、存档设置和音乐音效控制,210,22,work/scripts/004.rb
+S005,65768432,Game_Switches,开关,按 ID 访问布尔开关,36,3,work/scripts/005.rb
+S006,77770996,Game_Variables,变量,按 ID 读写数值等变量,36,3,work/scripts/006.rb
+S007,93212223,Game_SelfSwitches,独立开关,按地图、事件及字母键管理单个事件状态,30,3,work/scripts/007.rb
+S008,52755737,Game_Screen,画面效果,色调、闪烁、震动、天气与图片更新,148,6,work/scripts/008.rb
+S009,79550171,Game_Picture,图片状态,位置、缩放、旋转与透明度插值,156,7,work/scripts/009.rb
+S010,52884295,Game_Battler 1,战斗者,基础属性、HP/SP、行动速度、可行动条件,308,30,work/scripts/010.rb
+S011,2845129,Game_Battler 2,战斗者,状态叠加、抗性、回合和冲击解除,291,14,work/scripts/011.rb
+S012,83908722,Game_Battler 3★,战斗者,普攻、技能、道具、持续损伤和属性修正，变暗包装见 098,392,6,work/scripts/012.rb
+S013,65931833,Game_BattleAction,战斗行动,目标类型、有效性、随机和上次目标选择,145,9,work/scripts/013.rb
+S014,93706232,Game_Actor,角色,属性成长、装备、技能和经验,595,44,work/scripts/014.rb
+S015,19485474,Game_Enemy,敌人,敌方属性、掉落及行动筛选,317,35,work/scripts/015.rb
+S016,84307861,Game_Actors,角色池,按 ID 延迟构造角色对象,28,2,work/scripts/016.rb
+S017,20162964,Game_Party,队伍,队员、金钱、物品、装备库存及目标选择,358,27,work/scripts/017.rb
+S018,96014404,Game_Troop,敌群,敌群实例及目标选择,84,6,work/scripts/018.rb
+S019,45114136,Game_Map,地图,地图装载、显示坐标、通行、滚动、事件刷新，另见 093,419,25,work/scripts/019.rb
+S020,37136841,Game_CommonEvent,公共事件,并行公共事件启动与更新,69,7,work/scripts/020.rb
+S021,85238647,Game_Character 1,地图角色,通行、跳跃状态、锁定、屏幕坐标,300,15,work/scripts/021.rb
+S022,91992187,Game_Character 2,地图角色,逐帧移动、等待、路线指令,351,8,work/scripts/022.rb
+S023,97808837,Game_Character 3,地图角色,直行、斜行、追踪、转向与跳跃,484,25,work/scripts/023.rb
+S024,75787353,Game_Event,地图事件,按条件选择有效事件页，处理触发与并行执行,224,9,work/scripts/024.rb
+S025,47174434,Game_Player,玩家,四向输入、移动、交互触发及遇敌计数,272,11,work/scripts/025.rb
+S026,76586914,Sprite_Character,角色精灵,行走图裁切及角色显示,77,2,work/scripts/026.rb
+S027,35537720,Sprite_Battler,战斗精灵,位置、可见性、伤害与动画请求,149,3,work/scripts/027.rb
+S028,18621826,Sprite_Picture,图片精灵,将 Game_Picture 映射到画面,72,3,work/scripts/028.rb
+S029,85012817,Sprite_Timer,计时显示,倒计时的文字刷新和显示,53,3,work/scripts/029.rb
+S030,2353947,Spriteset_Map,地图绘制,原始地图视口与精灵组，同名方法另见 094,156,3,work/scripts/030.rb
+S031,92516995,Spriteset_Battle,战斗绘制,战斗背景、角色和效果视口，另见 098,155,4,work/scripts/031.rb
+S032,30856323,Window_Base,通用窗口,颜色、角色属性和物品绘制，状态条另见 097,322,20,work/scripts/032.rb
+S033,61843872,Window_Selectable,选择窗口,列表、滚动、翻页、光标与帮助,198,10,work/scripts/033.rb
+S034,83996582,Window_Command,命令窗口,文本命令列表与禁用项,49,4,work/scripts/034.rb
+S035,77997554,Window_Help,帮助窗口,说明文字和对象信息,61,4,work/scripts/035.rb
+S036,97998046,Window_Gold,金钱窗口,货币数值显示,27,2,work/scripts/036.rb
+S037,10275269,Window_PlayTime,时间窗口,用帧计数计算游戏时间,40,3,work/scripts/037.rb
+S038,73623657,Window_Steps,步数窗口,队伍步数显示,26,2,work/scripts/038.rb
+S039,19290161,Window_MenuStatus,队伍窗口,菜单角色状态与光标,48,3,work/scripts/039.rb
+S040,82366943,Window_Item,物品窗口,可选物品列表和可用性,103,5,work/scripts/040.rb
+S041,97657,Window_Skill,技能窗口,技能列表、消耗与可用性,82,5,work/scripts/041.rb
+S042,97927834,Window_SkillStatus,技能状态,技能菜单中的人物状态,28,2,work/scripts/042.rb
+S043,99822998,Window_Target,目标窗口,菜单选择使用对象,48,3,work/scripts/043.rb
+S044,73541260,Window_EquipLeft,装备比较,更换前后属性显示,61,3,work/scripts/044.rb
+S045,20193482,Window_EquipRight,装备槽,当前武器和防具,55,4,work/scripts/045.rb
+S046,67379761,Window_EquipItem,装备候选,可装备列表和卸下选项,93,5,work/scripts/046.rb
+S047,42657471,Window_Status,状态窗口,角色详细状态,64,3,work/scripts/047.rb
+S048,81494140,Window_SaveFile,原存档窗口,基础存档预览，当前自定义界面见 102,91,4,work/scripts/048.rb
+S049,75433349,Window_ShopCommand,商店命令,购买、出售与取消选项,37,3,work/scripts/049.rb
+S050,98941040,Window_ShopBuy,购买窗口,商店商品及价格,93,5,work/scripts/050.rb
+S051,52413940,Window_ShopSell,出售窗口,可售库存与可用性,93,5,work/scripts/051.rb
+S052,50042725,Window_ShopNumber,数量窗口,买卖数量和总价,86,5,work/scripts/052.rb
+S053,42938232,Window_ShopStatus,商店状态,持有数量及装备比较,105,3,work/scripts/053.rb
+S054,77163696,Window_NameEdit,名字编辑,输入内容、退格和恢复,104,7,work/scripts/054.rb
+S055,74963379,Window_NameInput,名字输入,字符选择与光标,181,5,work/scripts/055.rb
+S056,12512207,Window_InputNumber,数字输入,数字位数编辑，后续初始化见 092,93,6,work/scripts/056.rb
+S057,59899902,Window_Message,消息窗口,原消息与选项逻辑，地图气泡及文本拼接见 092、095,282,7,work/scripts/057.rb
+S058,63909912,Window_PartyCommand,队伍命令,战斗与撤退选择,41,3,work/scripts/058.rb
+S059,78381347,Window_BattleStatus,战斗状态,队员战斗状态刷新,72,5,work/scripts/059.rb
+S060,18789673,Window_BattleResult,结算窗口,经验、金钱和战利品,51,2,work/scripts/060.rb
+S061,70270804,Window_DebugLeft,调试列表,开关和变量编号分组,57,4,work/scripts/061.rb
+S062,74315432,Window_DebugRight,调试值,调试分组下的具体值,69,4,work/scripts/062.rb
+S063,15695525,Arrow_Base,目标箭头,目标光标公共行为,65,4,work/scripts/063.rb
+S064,82011983,Arrow_Enemy,敌方箭头,切换敌方目标,58,3,work/scripts/064.rb
+S065,716537,Arrow_Actor,我方箭头,切换我方目标,46,3,work/scripts/065.rb
+S066,76431274,Interpreter 1,事件解释器,事件调度、等待、选项和对象迭代,312,11,work/scripts/066.rb
+S067,94946289,Interpreter 2,事件解释器,按事件指令号分派、跳转和操作数取值,286,5,work/scripts/067.rb
+S068,21948242,Interpreter 3,事件解释器,文章、分支、循环及公共事件，文章覆盖见 095,414,18,work/scripts/068.rb
+S069,55160522,Interpreter 4,事件解释器,开关、变量、计时器、库存和队伍状态,327,15,work/scripts/069.rb
+S070,77288818,Interpreter 5,事件解释器,转场、移动、图片、天气和音频命令,444,30,work/scripts/070.rb
+S071,2407837,Interpreter 6,事件解释器,战斗、商店、命名与角色修改命令,309,18,work/scripts/071.rb
+S072,32165528,Interpreter 7,事件解释器,敌人、战斗控制、菜单、标题与脚本命令，存档另见 102,281,15,work/scripts/072.rb
+S073,48831177,Scene_Title,标题,新游戏、继续、退出及战斗测试入口,218,6,work/scripts/073.rb
+S074,29223633,Scene_Map,地图场景,地图循环和场景切换，后续还要看 092、095、103,284,9,work/scripts/074.rb
+S075,95355584,Scene_Menu,菜单,菜单命令与队员选择，截图包装见 102,214,5,work/scripts/075.rb
+S076,21041870,Scene_Item,道具场景,使用物品及目标选择,207,4,work/scripts/076.rb
+S077,97256469,Scene_Skill,技能场景,选择并使用角色技能,234,5,work/scripts/077.rb
+S078,82235717,Scene_Equip,装备场景,更换和能力预览,222,6,work/scripts/078.rb
+S079,95739746,Scene_Status,状态场景,切换和查看角色,78,3,work/scripts/079.rb
+S080,71942138,Scene_File,原存读档场景,原槽位导航，实际自定义存读档见 102,111,4,work/scripts/080.rb
+S081,77130127,Scene_Save,原存档场景,原存档数据写入，后续同名定义见 102,86,4,work/scripts/081.rb
+S082,58364868,Scene_Load,原读档场景,原读取和恢复，后续同名定义见 102,94,4,work/scripts/082.rb
+S083,79702758,Scene_End,退出场景,回到标题、结束或取消,108,5,work/scripts/083.rb
+S084,4299927,Scene_Battle 1set for mouse),战斗场景,主循环、胜败、战斗事件和逐帧调度,326,5,work/scripts/084.rb
+S085,63449097,Scene_Battle 2,战斗场景,战斗开始、队伍命令、撤退与胜利结算,214,7,work/scripts/085.rb
+S086,40844727,Scene_Battle 3,战斗场景,人物命令、技能、物品和目标选择,441,18,work/scripts/086.rb
+S087,33132935,Scene_Battle 4,战斗场景,行动排序、目标分配、结算与演出步骤,501,14,work/scripts/087.rb
+S088,40350342,Scene_Shop,商店场景,买卖流程和库存变动,332,6,work/scripts/088.rb
+S089,45690918,Scene_Name,命名场景,角色姓名录入与确认,103,2,work/scripts/089.rb
+S090,52774048,Scene_Gameover,失败场景,失败画面和返回标题,59,2,work/scripts/090.rb
+S091,44960761,Scene_Debug,调试场景,运行时修改开关与变量的调试入口,191,4,work/scripts/091.rb
+S092,82194114,??:??????,对话气泡,FUKI 对话定位、姓名、选项、头像相关显示与地图主循环,1037,26,work/scripts/092.rb
+S093,64314696,??:??????,地图扩展,增加 map 和 map_id 读写访问器,13,0,work/scripts/093.rb
+S094,76827112,??:????,多层远景,重开 Spriteset_Map，重设视口与远景滚动,179,3,work/scripts/094.rb
+S095,19699174,????,阅读系统,按开关 50 改变文章拼接与消息窗口高度,87,1,work/scripts/095.rb
+S096,73418830,debug,调试帧率,仅在调试条件下将帧率乘以 1,11,0,work/scripts/096.rb
+S097,60268107,????,状态与动画,经验值、渐变状态条及早期伤害动画定义，另见 099～101,454,11,work/scripts/097.rb
+S098,6337396,??,战斗色调,按属性标记让战斗背景变暗并复原,137,7,work/scripts/098.rb
+S099,93086184,???,战斗动画,重设动画构建、帧和音效时机,73,2,work/scripts/099.rb
+S100,61732461,??????,伤害数字,伤害、恢复和会心文字的颜色及位置,48,1,work/scripts/100.rb
+S101,61323852,??????,动画单元,图块裁切、锚点、缩放和循环动画显示,75,2,work/scripts/101.rb
+S102,83253179,????,截图存档,截图 DLL、十二卷、存取、菜单包装及事件存档,379,14,work/scripts/102.rb
+S103,28930784,??????,战斗环境音,包装进入战斗和战斗主循环以切换 BGS 音量,7,2,work/scripts/103.rb
+S104,78301188,before title,序幕场景,初始化数据库与队伍，指定地图 63,50,1,work/scripts/104.rb
+S105,93420610,Main,主入口,选择字体、进入序幕、调度场景并捕获缺文件异常,36,0,work/scripts/105.rb

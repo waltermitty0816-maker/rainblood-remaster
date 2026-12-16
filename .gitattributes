@@ -1,0 +1,9 @@
+# Preserve byte-for-byte game data and original script encodings on checkout.
+* -text
+*.rxdata binary
+*.dll binary
+*.exe binary
+*.ogg binary
+*.wav binary
+*.png binary
+*.jpg binary

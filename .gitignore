@@ -1,0 +1,8 @@
+__pycache__/
+*.py[cod]
+.env
+.env.*
+/work/review-*/
+/work/startup-*/
+Thumbs.db
+.DS_Store

@@ -1,0 +1,75 @@
+{
+  "os": "Windows-11-10.0.26300-SP0",
+  "local_time": "2026-12-16T15:06:53+08:00",
+  "saves_copied": 0,
+  "samples": [
+    {
+      "elapsed": 0.5,
+      "exit": null,
+      "windows": [
+        {
+          "kind": "RGSS Player",
+          "title": "雨血之死镇",
+          "client": [
+            640,
+            480
+          ],
+          "visible": false,
+          "hung": false
+        }
+      ]
+    },
+    {
+      "elapsed": 2.0,
+      "exit": null,
+      "windows": [
+        {
+          "kind": "RGSS Player",
+          "title": "雨血之死镇",
+          "client": [
+            640,
+            480
+          ],
+          "visible": false,
+          "hung": false
+        }
+      ]
+    },
+    {
+      "elapsed": 5.0,
+      "exit": null,
+      "windows": [
+        {
+          "kind": "RGSS Player",
+          "title": "雨血之死镇",
+          "client": [
+            640,
+            480
+          ],
+          "visible": false,
+          "hung": false
+        }
+      ]
+    },
+    {
+      "elapsed": 8.0,
+      "exit": null,
+      "windows": [
+        {
+          "kind": "RGSS Player",
+          "title": "雨血之死镇",
+          "client": [
+            640,
+            480
+          ],
+          "visible": false,
+          "hung": false
+        }
+      ]
+    }
+  ],
+  "copied": 838,
+  "close": "WM_CLOSE",
+  "exit_after_close": 0,
+  "save_files_created": 0
+}
