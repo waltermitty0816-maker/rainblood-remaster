@@ -14,11 +14,11 @@ def install(engine,dest,test):
     fonts.mkdir(exist_ok=True)
     for font in ['simkai.ttf','simhei.ttf']:
         shutil.copy2(Path(os.environ['WINDIR'])/'Fonts'/font,fonts/font)
-    cfg=dict(rgssVersion=1,defScreenW=640,defScreenH=480,windowTitle='雨血之死镇 · v0.2.1',execName='Game',
+    cfg=dict(rgssVersion=1,defScreenW=640,defScreenH=480,windowTitle='雨血之死镇 · v0.3.0-alpha1',execName='Game',
              enableHires=False,textureScalingFactor=1.0,framebufferScalingFactor=1.0,atlasScalingFactor=1.0,
              fixedAspectRatio=True,winResizable=True,smoothScaling=3,fontHinting=0,smoothScalingDown=2,enableSettings=False,enableReset=False,
              fontSub=['楷体>KaiTi','黑体>SimHei','宋体>SimHei'],fontKerning=False,
-             dataPathOrg='RainbloodLocal',dataPathApp='Preview021',useScriptNames=True,
+             dataPathOrg='RainbloodLocal',dataPathApp='Preview030a1',useScriptNames=True,
              pathCache=False,showCursor=True,vsync=True)
     (dest/'mkxp.json').write_text(json.dumps(cfg,ensure_ascii=False,indent=2),encoding='utf-8')
     (dest/'mkxp-source.txt').write_text('https://github.com/mkxp-z/mkxp-z/tree/a8f9d9ee331034b7778d0f6c3a5603de8b87388f\nLocal Windows fonts in Fonts/ are specific to this installation.\n',encoding='ascii')

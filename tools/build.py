@@ -29,7 +29,7 @@ def pack(items):
     return out
 
 def text(p):return p.read_text(encoding='utf-8-sig')
-def plugin(i,p):return [50000000+i,p.stem.encode(),zlib.compress(text(p).encode())]
+def plugin(i,p,label=None):return [50000000+i,(label or p.stem).encode(),zlib.compress(text(p).encode())]
 
 def assemble(test=None,modern=False,full=False):
     items=ScriptArchive((BASE/'Data/Scripts.rxdata').read_bytes()).read()
@@ -38,8 +38,10 @@ def assemble(test=None,modern=False,full=False):
         adapt(items)
     extra=[]
     if full:
-        for f in ['controls','input','fx','save_features','reader','intro','auto','enemy_bars','battle']:
-            extra.append(plugin(len(extra),SRC/(f+'.rb')))
+        base_mods=['controls','input','fx','save_features','reader','intro','auto','enemy_bars','battle']
+        ui_mods=['ui/theme','ui/typography','ui/animation','ui/components','ui/title','ui/dialogue','ui/battle']
+        for f in base_mods+ui_mods:
+            extra.append(plugin(len(extra),SRC/(f+'.rb'),f.replace('/','_')))
     if test:
         suite={'skip':['playthrough','bars_check','auto_check'],
                'combat':['playthrough','bars_check','auto_check']}.get(test,[test])
