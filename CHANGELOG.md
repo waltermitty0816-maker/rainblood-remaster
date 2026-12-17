@@ -1,8 +1,11 @@
 # CHANGELOG.md — 《雨血：死镇 Remastered》更新日志
 
-## [Unreleased] — v0.3.1（开发中）
-- 建立 10 份项目治理与持续追踪文件及 `assets/`、`work/` 规范目录体系。
-- 升级 `tools/build.py`（支持同步 `assets/ui/` 至 `Graphics/UI/` 及 `assets/hd/` 可选同步）与 `tools/modern.py`（打包 `STXINGKA.TTF`、`STSONG.TTF`、`STFANGSO.TTF` 字体族）。
+## [v0.3.1-preview] — Sprint 1 核心 UI 二次重制与技术验证
+- 建立 `docs/design/AAA-UI视觉研究.md` 与 v2.0 视觉规范，落地 17 张原创透明水墨资产（`assets/ui/`）并完成 A/B/C 三套构图方案对比（`assets/previews/proposals/`）。
+- 重制标题（开放构图 + 悬丝牵引）、对白与 F1 回看（漫散墨云 + 笔锋甩尾 + 说话者头像归档）与战斗 HUD（暗雾底 + 血痕/残剑气槽 + `456px` 不遮挡技能栏 + 真实战斗文案修正）。
+- 提取全量 62 图/163 转移/69 技能/53 道具/34 装备规则至 `assets/original-index/`，产出 `v0.4-扩展存档与剧情数据架构.md` 与 `v0.5-高清渲染管线研究报告.md`。
+- 完成全角色美术档案与主角“魂”头像/行走图/战斗图三路线 HD 验证（`assets/hd/`、`work/comparisons/soul_hd/`）。
+- 通过全部 6 项回归测试及 Agent 12 第二轮独立视觉审查（89 / 100）。
 
 ## [v0.3.0-alpha1] — 已归档基线 (`941524a`)
 - 建立 `src/ui/` 框架（`theme.rb`, `typography.rb`, `animation.rb`, `components.rb`）。

@@ -6,13 +6,13 @@ module RB
   module UI
     module DialogueHelper
       PAD_X        = 16
-      PAD_Y        = 16
+      PAD_Y        = 14
       LINE_H       = 27
       CHOICE_H     = 30
-      FONT_SIZE    = 19
-      PORTRAIT_W   = 84
-      PORTRAIT_H   = 105
-      PORTRAIT_GAP = 8
+      FONT_SIZE    = 18
+      PORTRAIT_W   = 82
+      PORTRAIT_H   = 102
+      PORTRAIT_GAP = -2
 
       # 解析消息文本：展开变量与角色名，拆分正文行与选项行
       def self.prepare_text(raw)
@@ -35,53 +35,78 @@ module RB
       # 剥离控制码计算纯文本宽度
       def self.plain_width(bmp, line, size = FONT_SIZE)
         s = line.gsub('\\\\', "\x01").gsub(/\\[Cc]\[\d+\]/, '').gsub(/\\[Gg]/, '').tr("\x01", '\\')
-        Type.measure(bmp, s, size: size).width
+        Type.measure(bmp, s, size: size, role: :dialogue).width
       end
 
-      # 绘制呼吸感菱形继续提示精灵位图
+      # 极简枯金墨点停顿标（取代纯红几何菱形）
       def self.make_pause_bitmap
-        b = Bitmap.new(14, 14)
-        cx, cy = 7, 7
-        (-4..4).each do |dy|
-          span = 4 - dy.abs
-          b.fill_rect(cx - span, cy + dy, span * 2 + 1, 1, Theme::INK_BLACK)
-        end
-        (-3..3).each do |dy|
-          span = 3 - dy.abs
-          col = dy.abs <= 1 ? Theme::VERMILION_BRIGHT : Theme::VERMILION
-          b.fill_rect(cx - span, cy + dy, span * 2 + 1, 1, col)
-        end
-        b.fill_rect(cx, cy, 1, 1, Theme::PAPER_BRIGHT)
+        b = Bitmap.new(10, 10)
+        b.fill_rect(2, 3, 6, 4, Theme::INK_DEEP)
+        b.fill_rect(3, 2, 4, 6, Theme::INK_DEEP)
+        b.fill_rect(3, 3, 4, 4, Theme::GOLD_MUTED)
+        b.fill_rect(4, 4, 2, 2, Theme::GOLD_TEXT)
         b
       end
 
-      # 绘制气泡水墨尖角位图（dir = :down 或 :up）
+      # 笔锋甩尾水墨气泡尖角位图（dir = :down 或 :up）
       def self.make_tail_bitmap(dir)
-        b = Bitmap.new(18, 10)
-        if dir == :down
-          9.times do |y|
-            hw = 8 - y
-            b.fill_rect(9 - hw, y, hw * 2, 1, Theme::ASH_BORDER)
-            if hw >= 2 && y < 7
-              b.fill_rect(10 - hw, y, (hw - 1) * 2, 1, Theme::INK_PANEL)
+        src = Assets.get("frames/dialogue_tail_ink.png")
+        if src && !src.disposed?
+          b = Bitmap.new(src.width, src.height)
+          if dir == :down
+            b.blt(0, 0, src, Rect.new(0, 0, src.width, src.height))
+          else
+            src.height.times do |y|
+              b.blt(0, src.height - 1 - y, src, Rect.new(0, y, src.width, 1))
             end
+          end
+          return b
+        end
+        b = Bitmap.new(18, 12)
+        if dir == :down
+          10.times do |y|
+            hw = [8 - y, 1].max
+            b.fill_rect(9 - hw, y, hw * 2, 1, Theme.with_alpha(Theme::INK_BASE, 224))
           end
         else
-          9.times do |y|
-            hw = y
-            b.fill_rect(9 - hw, y + 1, [hw * 2, 2].max, 1, Theme::ASH_BORDER)
-            if hw >= 2 && y > 1
-              b.fill_rect(10 - hw, y + 1, (hw - 1) * 2, 1, Theme::INK_PANEL)
-            end
+          10.times do |y|
+            hw = [y, 1].max
+            b.fill_rect(9 - hw, y + 2, hw * 2, 1, Theme.with_alpha(Theme::INK_BASE, 224))
           end
         end
         b
       end
 
-      # 逐字绘制单行（严格保持正文 5 参数 draw_text 供测试与色值钩子识别）
+      # 绘制水墨漫散气泡背景（无硬矩形边框）
+      def self.draw_bubble_backdrop(panel_sp, x, y, w, h, book_mode: false)
+        if book_mode
+          panel_sp.set(x, y, w, h, bg: Theme::INK_PANEL_SOLID, corners: true, accent: :top)
+          b = panel_sp.sprite.bitmap
+          Draw.ink_divider(b, 18, h - 8, [w - 36, 16].max, 180)
+          return
+        end
+        pad_w, pad_h = 16, 10
+        bw, bh = w + pad_w * 2, h + pad_h * 2
+        panel_sp.sprite.x = x - pad_w
+        panel_sp.sprite.y = y - pad_h
+        sp = panel_sp.sprite
+        if !sp.bitmap || sp.bitmap.disposed? || sp.bitmap.width != bw || sp.bitmap.height != bh
+          sp.bitmap.dispose if sp.bitmap && !sp.bitmap.disposed?
+          sp.bitmap = Bitmap.new(bw, bh)
+        else
+          sp.bitmap.clear
+        end
+        unless Assets.blit_fit(sp.bitmap, 0, 0, bw, bh, "frames/dialogue_ink_wash.png", 246)
+          Draw.ink_wash(sp.bitmap, 4, 4, bw - 8, bh - 8, alpha: 236, accent: :none)
+        end
+        Draw.ink_divider(sp.bitmap, pad_w + 10, pad_h - 1, [w * 0.55, 48].max.round, 155)
+        sp.visible = true
+      end
+
+      # 逐字绘制单行（严格保持正文 5 参数 draw_text 供 tests/dialogue.rb 识别）
       def self.draw_styled_char(contents, dx, y, line_h, ch, size, current_color, shadow: true)
         return dx if ch.nil? || ch.empty? || ch.ord < 32
-        contents.font.name = Type.font_name
+        contents.font.name = Type.font_name(:dialogue)
         contents.font.size = size
         contents.font.bold = false
         contents.font.italic = false
@@ -195,7 +220,9 @@ class Window_FukiMessage < Window_Selectable
                  end
 
     dummy = self.contents
-    wrapped_prompt = RB::UI::Type.wrap(dummy, prompt_raw.join("\n"), max_text_w, size: RB::UI::DialogueHelper::FONT_SIZE)
+    txt_role = @rb_book_mode ? :body : :dialogue
+    wrapped_prompt = RB::UI::Type.wrap(dummy, prompt_raw.join("\n"), max_text_w,
+                                       size: RB::UI::DialogueHelper::FONT_SIZE, role: txt_role)
     wrapped_prompt = [] if prompt_raw.empty?
 
     # 书籍超长文本自动分页（普通 4 行对话不分页）
@@ -266,18 +293,8 @@ class Window_FukiMessage < Window_Selectable
     self.opacity = 0
     self.back_opacity = 0
 
-    # 绘制水墨面板背景
-    @rb_bg.set(self.x, self.y, win_w, win_h,
-               bg: @rb_book_mode ? RB::UI::Theme::INK_PANEL_SOLID : RB::UI::Theme::INK_PANEL,
-               border: RB::UI::Theme::ASH_BORDER,
-               corners: true,
-               accent: @rb_book_mode ? :top : :left)
-
-    if @rb_book_mode
-      # 书籍阅读上下卷轴金线
-      @rb_bg.sprite.bitmap.fill_rect(14, 6, win_w - 28, 1, RB::UI::Theme::GOLD_LINE)
-      @rb_bg.sprite.bitmap.fill_rect(14, win_h - 7, win_w - 28, 1, RB::UI::Theme::GOLD_LINE)
-    end
+    # 绘制无硬框水墨漫散底（书籍模式采用残卷宣纸纹理）
+    RB::UI::DialogueHelper.draw_bubble_backdrop(@rb_bg, self.x, self.y, win_w, win_h, book_mode: @rb_book_mode)
 
     # 设置尾巴与头像/名字牌
     setup_tail_sprite
@@ -457,7 +474,7 @@ class Window_FukiMessage < Window_Selectable
          @rb_choice_hl.bitmap.width != cw || @rb_choice_hl.bitmap.height != ch
         @rb_choice_hl.bitmap.dispose if @rb_choice_hl.bitmap && !@rb_choice_hl.bitmap.disposed?
         @rb_choice_hl.bitmap = Bitmap.new(cw, ch)
-        RB::UI::Draw.selection_wash(@rb_choice_hl.bitmap, 0, 0, cw, ch, accent: true)
+        RB::UI::Draw.brush_focus(@rb_choice_hl.bitmap, 0, 0, cw, ch, scar_w: [cw * 0.24, 52].min.round)
       end
       @rb_choice_hl.x = self.x + 12
       @rb_choice_hl.y = self.y + 16 + @rb_choice_ys[@index] + 2
@@ -652,8 +669,8 @@ class Window_FukiMessage < Window_Selectable
   def position_tail
     return unless @tale && !@tale.disposed? && @character
     cx = (@character.real_x - $game_map.display_x + 64) * 32 / 128
-    @tale.x = (cx - 9).clamp(self.x + 14, self.x + self.width - 32)
-    @tale.y = (@rb_tail_dir == :down) ? (self.y + self.height - 1) : (self.y - 9)
+    @tale.x = (cx - 11).clamp(self.x + 14, self.x + self.width - 36)
+    @tale.y = (@rb_tail_dir == :down) ? (self.y + self.height + 1) : (self.y - 16)
   end
 
   def setup_portrait_or_nameplate
@@ -664,31 +681,29 @@ class Window_FukiMessage < Window_Selectable
       ph = RB::UI::DialogueHelper::PORTRAIT_H
       @name_contents = Sprite.new
       @name_contents.z = self.z + 1
-      @name_contents.bitmap = Bitmap.new(pw + 1, ph + 1)
-      raw = Bitmap.new(path)
-      begin
-        # 裁掉原图四周 2px 黑框后等比映入水墨头像框
-        sr = raw.width > 12 && raw.height > 12 ? Rect.new(2, 2, raw.width - 4, raw.height - 4) : nil
-        RB::UI::Draw.portrait_frame(@name_contents.bitmap, 0, 0, pw, ph, raw, src_rect: sr)
-      ensure
-        raw.dispose
+      @name_contents.bitmap = Bitmap.new(pw, ph)
+      unless RB::UI::Draw.masked_portrait(@name_contents.bitmap, 0, 0, pw, ph, path)
+        raw = Bitmap.new(path)
+        begin
+          sr = raw.width > 12 && raw.height > 12 ? Rect.new(2, 2, raw.width - 4, raw.height - 4) : nil
+          RB::UI::Draw.portrait_frame(@name_contents.bitmap, 0, 0, pw, ph, raw, src_rect: sr)
+        ensure
+          raw.dispose
+        end
       end
       position_portrait_or_nameplate
     else
-      # 纯文本姓名牌（无头图角色）
+      # 无头像角色：轻盈水墨姓名牌（无闭合方框），说话者已由头像明确时不再冗余叠加
       @name_contents = Sprite.new
       @name_contents.z = self.z + 1
       tmp = Bitmap.new(8, 8)
-      nw = [RB::UI::Type.measure(tmp, $mes_name, size: 16, bold: true).width + 26, 68].max
+      nw = [RB::UI::Type.measure(tmp, $mes_name, size: 17, role: :heading).width + 30, 74].max
       tmp.dispose
       nh = 26
-      @name_contents.bitmap = Bitmap.new(nw + 1, nh + 1)
-      RB::UI::Draw.panel(@name_contents.bitmap, 0, 0, nw, nh,
-                         bg: RB::UI::Theme::INK_PANEL_SOLID,
-                         border: RB::UI::Theme::ASH_BORDER, corners: false, accent: :left)
-      @name_contents.bitmap.fill_rect(0, 0, 3, nh, RB::UI::Theme::VERMILION)
-      RB::UI::Type.draw(@name_contents.bitmap, 8, 2, nw - 12, nh - 4, $mes_name, 0,
-                        size: 16, color: RB::UI::Theme::GOLD_MUTED, bold: true)
+      @name_contents.bitmap = Bitmap.new(nw, nh)
+      RB::UI::Draw.ink_wash(@name_contents.bitmap, 0, 0, nw, nh, alpha: 224, accent: :left)
+      RB::UI::Type.draw(@name_contents.bitmap, 10, 2, nw - 16, nh - 4, $mes_name, 0,
+                        size: 17, role: :heading, color: RB::UI::Theme::GOLD_TEXT)
       position_portrait_or_nameplate
     end
   end
@@ -712,8 +727,15 @@ class Window_FukiMessage < Window_Selectable
   def update_follow_positions
     pos = get_fuki_pos_cached
     self.x, self.y = pos[0], pos[1]
-    @rb_bg.sprite.x = self.x if @rb_bg && !@rb_bg.disposed?
-    @rb_bg.sprite.y = self.y if @rb_bg && !@rb_bg.disposed?
+    if @rb_bg && !@rb_bg.disposed?
+      if @rb_book_mode
+        @rb_bg.sprite.x = self.x
+        @rb_bg.sprite.y = self.y
+      else
+        @rb_bg.sprite.x = self.x - 16
+        @rb_bg.sprite.y = self.y - 10
+      end
+    end
     position_tail
     position_portrait_or_nameplate
     update_cursor_rect
@@ -800,10 +822,6 @@ class Window_FukiMessage < Window_Selectable
     if !@rb_choice_lines.empty?
       @rb_choice_lines.each_with_index do |cl, i|
         cy = @rb_choice_ys[i]
-        # 选项前留出菱形小标记（2参数 Rect，不干扰正文字符计数）
-        RB::UI::Type.draw(self.contents, @rb_inner_x + 4, cy + 1, 16, RB::UI::DialogueHelper::CHOICE_H - 2,
-                          '◆', 1, size: 11, color: RB::UI::Theme::VERMILION_DARK)
-        # 绘制选项文字
         tx = @rb_inner_x + 22
         t = cl.gsub('\\\\', "\x01").gsub(/\\[Cc]\[(\d+)\]/) { "\x02[#{$1}]" }.gsub(/\\[Gg]/, '')
         col = RB::UI::Theme::PAPER_WHITE
@@ -860,7 +878,7 @@ end
 # ─────────────────────────────────────────────────────────────
 class Window_Message < Window_Selectable
   def initialize
-    super(56, 12, 528, 108)
+    super(26, 10, 412, 100)
     self.contents = Bitmap.new(width - 32, height - 32)
     self.opacity = 0
     self.back_opacity = 0
@@ -906,22 +924,20 @@ class Window_Message < Window_Selectable
     self.contents.clear
     @rb_choice_ys = []
     prompt_raw, choice_raw, _ = RB::UI::DialogueHelper.prepare_text($game_temp.message_text)
-    wrapped = RB::UI::Type.wrap(self.contents, prompt_raw.join("\n"), 484, size: RB::UI::DialogueHelper::FONT_SIZE)
+    wrapped = RB::UI::Type.wrap(self.contents, prompt_raw.join("\n"), 376, size: RB::UI::DialogueHelper::FONT_SIZE)
     wrapped = [] if prompt_raw.empty?
 
     line_h = RB::UI::DialogueHelper::LINE_H
     choice_h = RB::UI::DialogueHelper::CHOICE_H
-    h = [wrapped.size * line_h + choice_raw.size * choice_h + 26, 86].max
-    h = [h, 152].min
-    self.x = 56
-    self.y = 12
-    self.width = 528
+    h = [wrapped.size * line_h + choice_raw.size * choice_h + 26, 78].max
+    h = [h, 148].min
+    self.x = 26
+    self.y = 10
+    self.width = 412
     self.height = h
     self.contents.dispose if self.contents && !self.contents.disposed?
     self.contents = Bitmap.new(self.width - 32, self.height - 32)
-    @rb_bg.set(self.x, self.y, self.width, self.height,
-               bg: RB::UI::Theme::INK_PANEL, border: RB::UI::Theme::ASH_BORDER,
-               corners: true, accent: :left)
+    RB::UI::DialogueHelper.draw_bubble_backdrop(@rb_bg, self.x, self.y, self.width, self.height, book_mode: false)
 
     col = RB::UI::Theme::PAPER_WHITE
     wrapped.each_with_index do |line, li|
@@ -944,7 +960,6 @@ class Window_Message < Window_Selectable
     choice_raw.each_with_index do |cl, i|
       ry = cy + i * choice_h
       @rb_choice_ys << ry
-      RB::UI::Type.draw(self.contents, 6, ry, 16, choice_h - 2, '◆', 1, size: 11, color: RB::UI::Theme::VERMILION_DARK)
       tx = 24
       col_c = RB::UI::Theme::PAPER_WHITE
       s = cl.gsub('\\\\', "\x01").gsub(/\\[Cc]\[(\d+)\]/) { "\x02[#{$1}]" }.gsub(/\\[Gg]/, '')
@@ -1039,7 +1054,7 @@ class Window_Message < Window_Selectable
          @rb_choice_hl.bitmap.width != cw || @rb_choice_hl.bitmap.height != ch
         @rb_choice_hl.bitmap.dispose if @rb_choice_hl.bitmap && !@rb_choice_hl.bitmap.disposed?
         @rb_choice_hl.bitmap = Bitmap.new(cw, ch)
-        RB::UI::Draw.selection_wash(@rb_choice_hl.bitmap, 0, 0, cw, ch, accent: true)
+        RB::UI::Draw.brush_focus(@rb_choice_hl.bitmap, 0, 0, cw, ch, scar_w: [cw * 0.24, 52].min.round)
       end
       @rb_choice_hl.x = self.x + 12
       @rb_choice_hl.y = self.y + 16 + @rb_choice_ys[@index] + 2

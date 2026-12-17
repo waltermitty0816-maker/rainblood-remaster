@@ -1,21 +1,17 @@
 # frozen_string_literal: true
-# 《雨血：死镇 Remastered》v0.3 标题界面重制
+# 《雨血：死镇 Remastered》v0.3.1 标题界面二次艺术重制
+# 方案 A（极简东方留白 + 红丝牵引）与方案 C（非对称暗墨与锐利血痕）融合定案
 module RB
   module UI
     class TitleMenu
-      ITEMS = [
-        ['拔剑', '新的旅程'],
-        ['旅程', '继续游戏'],
-        ['设置', '游戏设置'],
-        ['葬剑', '退出游戏']
-      ].freeze
+      ITEMS = %w[拔剑 旅程 设置 葬剑].freeze
 
-      X = 368
-      Y = 148
-      W = 236
-      ROW_H = 44
-      AUTO_Y = 342
-      AUTO_H = 44
+      X = 434
+      Y = 162
+      W = 164
+      ROW_H = 46
+      AUTO_Y = 368
+      AUTO_H = 34
 
       attr_reader :index
       attr_accessor :active, :visible
@@ -35,29 +31,33 @@ module RB
 
         @sel_y = Anim::SmoothValue.new(Y + @index * ROW_H)
 
-        # 右侧微弱水墨压暗留白带
+        # 右侧极柔和的非对称水墨烟雾托底（无硬边、无矩形块）
         @backdrop = Sprite.new
         @backdrop.z = 40
         @backdrop.x = 340
         @backdrop.y = 0
         bb = Bitmap.new(300, 480)
-        8.times do |i|
-          a = ((i + 1) / 8.0 * 96).round
-          bb.fill_rect(i * 6, 0, 6, 480, Theme.with_alpha(Theme::INK_BLACK, a))
+        unless Assets.blit_fit(bb, 0, 0, 300, 480, "textures/ink_vignette_side.png", 118)
+          12.times do |i|
+            a = ((i + 1) / 12.0 * 78).round
+            bb.fill_rect(i * 8, 0, 8, 480, Theme.with_alpha(Theme::INK_DEEP, a))
+          end
+          bb.fill_rect(96, 0, 204, 480, Theme.with_alpha(Theme::INK_DEEP, 78))
         end
-        bb.fill_rect(48, 0, 252, 480, Theme.with_alpha(Theme::INK_BLACK, 96))
         @backdrop.bitmap = bb
 
-        # 滑动朱砂水墨晕染选区
+        # 滑动聚焦层：红丝剑痕牵引（起点 x=306 避让题字，丝滑衔接微印）+ 淡枯笔扫痕
         @sel_sp = Sprite.new
         @sel_sp.z = 60
-        @sel_sp.x = X
+        @sel_sp.x = 306
         @sel_sp.y = @sel_y.current.round
-        sb = Bitmap.new(W, ROW_H - 4)
-        Draw.selection_wash(sb, 0, 0, W, ROW_H - 4, accent: true)
+        sb = Bitmap.new(280, 36)
+        Assets.blit_fit(sb, 108, 2, 168, 32, "brushes/focus_ink_sweep.png", 142)
+        Draw.sword_scar(sb, 0, 17, 114, 3, 228)
+        Draw.seal(sb, 110, 11, 14, 235)
         @sel_sp.bitmap = sb
 
-        # 菜单文字与结构层
+        # 菜单题字与低权重落款层
         @text_sp = Sprite.new
         @text_sp.z = 70
         @text_sp.x = 0
@@ -89,19 +89,19 @@ module RB
       end
 
       def refresh_theme
+        Type.clear_cache
         if @last_font != RB.font
           @last_font = RB.font
-          redraw_all
         end
+        redraw_all
       end
 
       def update
-        refresh_theme
         if @fade < 255
           @fade = Anim.enabled? ? [@fade + 32, 255].min : 255
         end
         if @sel_y.moving?
-          @sel_y.step(0.35, 0.4)
+          @sel_y.step(0.34, 0.4)
           @sel_sp.y = @sel_y.current.round unless @sel_sp.disposed?
         end
 
@@ -144,7 +144,7 @@ module RB
       def update_mouse
         return unless RB.option('Mouse', true) && Input.rb_mouse_in?
         mx, my = Input.mouse_x, Input.mouse_y
-        if mx.between?(X, X + W) && my.between?(Y, Y + ITEMS.size * ROW_H - 1)
+        if mx.between?(X - 24, X + W) && my.between?(Y, Y + ITEMS.size * ROW_H - 1)
           row = (my - Y) / ROW_H
           if row.between?(0, ITEMS.size - 1)
             if Input.rb_mouse[2] && row != @index
@@ -160,7 +160,7 @@ module RB
         end
 
         if @auto_available
-          hover = mx.between?(X, X + W) && my.between?(AUTO_Y, AUTO_Y + AUTO_H)
+          hover = mx.between?(X - 10, X + W) && my.between?(AUTO_Y, AUTO_Y + AUTO_H)
           if hover != @auto_hover
             @auto_hover = hover
             play_cursor if hover && Input.rb_mouse[2]
@@ -176,50 +176,41 @@ module RB
       def redraw_all
         b = @text_sp.bitmap
         b.clear
-        # 左侧青灰骨线
-        b.fill_rect(X - 6, Y + 4, 1, ITEMS.size * ROW_H - 12, Theme::ASH_LINE)
-        b.fill_rect(X - 6, Y + 4, 1, 20, Theme::VERMILION_DARK)
 
-        ITEMS.each_with_index do |(main_lbl, sub_lbl), i|
+        ITEMS.each_with_index do |main_lbl, i|
           ry = Y + i * ROW_H
           sel = (i == @index)
           dis = @disabled[i]
-          ox = sel ? 4 : 0
+          ox = sel ? 5 : 0
           main_col = if dis
                        Theme::PAPER_DIM
+                     elsif sel && i == 3
+                       Theme::VERMILION_TEXT
                      elsif sel
                        Theme::PAPER_BRIGHT
                      else
-                       Theme::PAPER_WHITE
+                       Theme::PAPER_MUTED
                      end
-          sub_col = if dis
-                      Theme::PAPER_DIM
-                    elsif sel
-                      Theme::GOLD_MUTED
-                    else
-                      Theme::PAPER_MUTED
-                    end
-          Type.draw(b, X + 14 + ox, ry + 5, 84, 30, main_lbl, 0,
-                    size: Type::TITLE_LG, color: main_col, bold: sel)
-          b.fill_rect(X + 94 + ox, ry + 18, 12, 1, sel ? Theme::VERMILION : Theme::ASH_LINE)
-          Type.draw(b, X + 114 + ox, ry + 10, 112, 22, sub_lbl, 0,
-                    size: Type::SUB, color: sub_col)
+          Type.draw(b, X + ox, ry + 2, 130, 36, main_lbl, 0,
+                    size: sel ? 29 : 25, role: :inscription, color: main_col)
         end
 
         if @auto_available
-          bg = @auto_hover ? Theme::INK_PANEL_SOLID : Theme::INK_PANEL_SOFT
-          bd = @auto_hover ? Theme::VERMILION : Theme::ASH_BORDER
-          Draw.panel(b, X, AUTO_Y, W, AUTO_H, bg: bg, border: bd, corners: true, accent: :left)
-          Type.draw(b, X + 14, AUTO_Y + 5, 148, 20, '续行 · 自动存档', 0,
-                    size: Type::UI, color: @auto_hover ? Theme::PAPER_BRIGHT : Theme::PAPER_WHITE, bold: @auto_hover)
-          Type.draw(b, X + 14, AUTO_Y + 23, 160, 16, '点击或双按 F8 快速继续', 0,
-                    size: Type::MICRO, color: Theme::PAPER_MUTED)
-          Draw.badge(b, X + W - 40, AUTO_Y + 13, 'F8', active: @auto_hover, color: Theme::GOLD_MUTED)
+          Draw.ink_divider(b, X - 4, AUTO_Y - 4, 152, 195)
+          lbl_col = @auto_hover ? Theme::PAPER_BRIGHT : Theme::PAPER_MUTED
+          key_col = @auto_hover ? Theme::GOLD_TEXT : Theme::GOLD_MUTED
+          if @auto_hover
+            Assets.blit_fit(b, X - 12, AUTO_Y + 2, 168, 28, "brushes/focus_ink_sweep.png", 145)
+          end
+          Type.draw(b, X, AUTO_Y + 6, 114, 22, '续行 · 自动存档', 0,
+                    size: 14, role: :body, color: lbl_col)
+          Type.draw(b, X + 114, AUTO_Y + 7, 36, 20, 'F8', 2,
+                    size: 12, role: :num, color: key_col)
         end
 
-        # 右下角克制版本徽标与微提示
-        ver = defined?(RB::UI_VERSION) ? "v#{RB::UI_VERSION}" : 'v0.3'
-        Type.draw(b, 356, 448, 268, 20, "#{ver}  ·  水墨重制版", 2, size: Type::MICRO, color: Theme::PAPER_DIM)
+        # 右下角极低权重版本落款
+        ver = defined?(RB::UI_VERSION) ? "v#{RB::UI_VERSION}" : 'v0.3.1'
+        Type.draw(b, 480, 446, 144, 20, ver, 2, size: 11, role: :num, color: Theme.with_alpha(Theme::PAPER_MUTED, 195))
       end
     end
   end
@@ -253,7 +244,7 @@ class Scene_Title
     @continue_enabled = (0..11).any? { |i| FileTest.exist?("Save/Yuxue1_#{i}.rxdata") }
     auto_ok = defined?(RB::Saves) && RB::Saves.valid?(RB::Saves::AUTO)
 
-    @rain_layer = RB::UI::RainLayer.new(25, 46)
+    @rain_layer = RB::UI::RainLayer.new(25, 44)
     @command_window = RB::UI::TitleMenu.new(@continue_enabled, auto_ok)
 
     $game_system.bgm_play($data_system.title_bgm)
@@ -297,7 +288,9 @@ class Scene_Title
   def command_settings
     $game_system.se_play($data_system.decision_se)
     @command_window.active = false
+    @command_window.visible = false
     RB::UI::QuickSettingsModal.new(24000).run
+    @command_window.visible = true
     @command_window.refresh_theme
     @command_window.active = true
   end

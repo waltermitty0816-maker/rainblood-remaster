@@ -1,0 +1,2 @@
+https://github.com/mkxp-z/mkxp-z/tree/a8f9d9ee331034b7778d0f6c3a5603de8b87388f
+Local Windows fonts in Fonts/ are specific to this installation.

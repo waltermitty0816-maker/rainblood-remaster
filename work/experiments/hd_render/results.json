@@ -1,0 +1,358 @@
+{
+  "font_probe": {
+    "exist": {
+      "KaiTi": true,
+      "SimHei": true,
+      "STXingkai": true,
+      "STSong": true,
+      "STFangsong": true,
+      "FangSong": false,
+      "SimSun": false,
+      "楷体": true,
+      "黑体": true,
+      "华文行楷": true,
+      "宋体": true,
+      "华文宋体": true,
+      "华文仿宋": true
+    },
+    "metrics_20px": {
+      "KaiTi": {
+        "w": 350,
+        "h": 20
+      },
+      "SimHei": {
+        "w": 350,
+        "h": 20
+      },
+      "STXingkai": {
+        "w": 305,
+        "h": 21
+      },
+      "STSong": {
+        "w": 294,
+        "h": 24
+      },
+      "STFangsong": {
+        "w": 294,
+        "h": 24
+      },
+      "FangSong": {
+        "w": 255,
+        "h": 21
+      },
+      "SimSun": {
+        "w": 255,
+        "h": 21
+      },
+      "楷体": {
+        "w": 350,
+        "h": 20
+      },
+      "黑体": {
+        "w": 350,
+        "h": 20
+      },
+      "华文行楷": {
+        "w": 305,
+        "h": 21
+      },
+      "宋体": {
+        "w": 350,
+        "h": 20
+      },
+      "华文宋体": {
+        "w": 294,
+        "h": 24
+      },
+      "华文仿宋": {
+        "w": 294,
+        "h": 24
+      }
+    },
+    "graphics": [
+      640,
+      480,
+      2240,
+      1400,
+      2.0
+    ],
+    "copied_fonts": {
+      "STXINGKA.TTF": 4016288,
+      "STSONG.TTF": 11697600,
+      "STFANGSO.TTF": 11362788,
+      "simkai.ttf": 11779732,
+      "simhei.ttf": 9745792
+    },
+    "capture_size": [
+      1280,
+      960
+    ],
+    "engine_log_lines": 14
+  },
+  "exp_a": {
+    "exp_a_default": {
+      "capture": "D:\\phantom blade\\Rainblood-Workspace\\work\\experiments\\hd_render\\captures\\exp_a_default.png",
+      "size": [
+        1280,
+        960
+      ],
+      "metrics": {
+        "1_orig_80x101": {
+          "lap_var": 895.36,
+          "grad_mean": 23.16
+        },
+        "2_4x_soul_z025": {
+          "lap_var": 3678.05,
+          "grad_mean": 40.32
+        },
+        "3_4x_chart_z025": {
+          "lap_var": 2312.31,
+          "grad_mean": 21.04
+        },
+        "4_4x_soul_z060": {
+          "lap_var": 618.72,
+          "grad_mean": 19.24
+        },
+        "5_4x_chart_z060": {
+          "lap_var": 2433.18,
+          "grad_mean": 25.13
+        },
+        "6_orig_soul_z240": {
+          "lap_var": 354.4,
+          "grad_mean": 11.62
+        }
+      },
+      "bug_count": 0,
+      "bugs": []
+    },
+    "exp_a_lanczos_down": {
+      "capture": "D:\\phantom blade\\Rainblood-Workspace\\work\\experiments\\hd_render\\captures\\exp_a_lanczos_down.png",
+      "size": [
+        1280,
+        960
+      ],
+      "metrics": {
+        "1_orig_80x101": {
+          "lap_var": 895.36,
+          "grad_mean": 23.16
+        },
+        "2_4x_soul_z025": {
+          "lap_var": 3733.56,
+          "grad_mean": 41.88
+        },
+        "3_4x_chart_z025": {
+          "lap_var": 1500.16,
+          "grad_mean": 18.05
+        },
+        "4_4x_soul_z060": {
+          "lap_var": 633.84,
+          "grad_mean": 19.87
+        },
+        "5_4x_chart_z060": {
+          "lap_var": 2095.32,
+          "grad_mean": 24.53
+        },
+        "6_orig_soul_z240": {
+          "lap_var": 35.78,
+          "grad_mean": 9.94
+        }
+      },
+      "bug_count": 0,
+      "bugs": []
+    },
+    "exp_a_mipmap_down": {
+      "capture": "D:\\phantom blade\\Rainblood-Workspace\\work\\experiments\\hd_render\\captures\\exp_a_mipmap_down.png",
+      "size": [
+        1280,
+        960
+      ],
+      "metrics": {
+        "1_orig_80x101": {
+          "lap_var": 895.36,
+          "grad_mean": 23.16
+        },
+        "2_4x_soul_z025": {
+          "lap_var": 1915.63,
+          "grad_mean": 33.06
+        },
+        "3_4x_chart_z025": {
+          "lap_var": 447.49,
+          "grad_mean": 11.43
+        },
+        "4_4x_soul_z060": {
+          "lap_var": 225.41,
+          "grad_mean": 16.96
+        },
+        "5_4x_chart_z060": {
+          "lap_var": 587.53,
+          "grad_mean": 13.1
+        },
+        "6_orig_soul_z240": {
+          "lap_var": 30.3,
+          "grad_mean": 8.03
+        }
+      },
+      "bug_count": 0,
+      "bugs": []
+    }
+  },
+  "exp_b0_noprobe": {
+    "name": "exp_b0_noprobe",
+    "with_probe": false,
+    "stress_fill_rect": false,
+    "window_size": [
+      1280,
+      960
+    ],
+    "total_frames": 178,
+    "anomalous_frames": 103,
+    "flicker_transitions": 6,
+    "phases": {
+      "01_intro": {
+        "total": 20,
+        "anomalous": 20,
+        "flips": 0
+      },
+      "02_title": {
+        "total": 8,
+        "anomalous": 0,
+        "flips": 0
+      },
+      "03_map_idle": {
+        "total": 25,
+        "anomalous": 25,
+        "flips": 0
+      },
+      "04_map_walk": {
+        "total": 30,
+        "anomalous": 30,
+        "flips": 0
+      },
+      "05_f5_toast": {
+        "total": 25,
+        "anomalous": 25,
+        "flips": 0
+      },
+      "06_battle": {
+        "total": 70,
+        "anomalous": 3,
+        "flips": 6
+      }
+    },
+    "warnings": {
+      "total_lines": 175,
+      "megaSurface": 105,
+      "tilemap_autotiles": 21,
+      "no_hires_bitmap": 38,
+      "save_to_file_lowres": 0,
+      "other_bug": 0
+    },
+    "perf": "frames=1490 avg_ms=24.957 fps=40.07"
+  },
+  "exp_b1_probe": {
+    "name": "exp_b1_probe",
+    "with_probe": true,
+    "stress_fill_rect": false,
+    "window_size": [
+      1280,
+      960
+    ],
+    "total_frames": 178,
+    "anomalous_frames": 0,
+    "flicker_transitions": 0,
+    "phases": {
+      "01_intro": {
+        "total": 20,
+        "anomalous": 0,
+        "flips": 0
+      },
+      "02_title": {
+        "total": 8,
+        "anomalous": 0,
+        "flips": 0
+      },
+      "03_map_idle": {
+        "total": 25,
+        "anomalous": 0,
+        "flips": 0
+      },
+      "04_map_walk": {
+        "total": 30,
+        "anomalous": 0,
+        "flips": 0
+      },
+      "05_f5_toast": {
+        "total": 25,
+        "anomalous": 0,
+        "flips": 0
+      },
+      "06_battle": {
+        "total": 70,
+        "anomalous": 0,
+        "flips": 0
+      }
+    },
+    "warnings": {
+      "total_lines": 179,
+      "megaSurface": 105,
+      "tilemap_autotiles": 21,
+      "no_hires_bitmap": 42,
+      "save_to_file_lowres": 0,
+      "other_bug": 0
+    },
+    "perf": "frames=1859 avg_ms=24.603 fps=40.64"
+  },
+  "exp_b2_probe_stress": {
+    "name": "exp_b2_probe_stress",
+    "with_probe": true,
+    "stress_fill_rect": true,
+    "window_size": [
+      1280,
+      960
+    ],
+    "total_frames": 178,
+    "anomalous_frames": 0,
+    "flicker_transitions": 0,
+    "phases": {
+      "01_intro": {
+        "total": 20,
+        "anomalous": 0,
+        "flips": 0
+      },
+      "02_title": {
+        "total": 8,
+        "anomalous": 0,
+        "flips": 0
+      },
+      "03_map_idle": {
+        "total": 25,
+        "anomalous": 0,
+        "flips": 0
+      },
+      "04_map_walk": {
+        "total": 30,
+        "anomalous": 0,
+        "flips": 0
+      },
+      "05_f5_toast": {
+        "total": 25,
+        "anomalous": 0,
+        "flips": 0
+      },
+      "06_battle": {
+        "total": 70,
+        "anomalous": 0,
+        "flips": 0
+      }
+    },
+    "warnings": {
+      "total_lines": 182,
+      "megaSurface": 105,
+      "tilemap_autotiles": 21,
+      "no_hires_bitmap": 45,
+      "save_to_file_lowres": 0,
+      "other_bug": 0
+    },
+    "perf": "frames=1556 avg_ms=24.41 fps=40.97"
+  }
+}

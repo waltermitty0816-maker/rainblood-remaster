@@ -1,0 +1,182 @@
+RGSS version 1 (RPG Maker XP) 
+ALC_SOFT_pause_device present 
+GL Vendor    : Google Inc. (Intel) 
+GL Renderer  : ANGLE (Intel, Intel(R) UHD Graphics (0x0000A720) Direct3D11 vs_5_0 ps_5_0, D3D11-32.0.101.7088) 
+GL Version   : OpenGL ES 3.0 (ANGLE 2.1.8037 git hash: 8efd15f71c27) 
+GLSL Version : OpenGL ES GLSL ES 3.00 (ANGLE 2.1.8037 git hash: 8efd15f71c27) 
+Warning: No soundfont specified, sound might be mute 
+Warning: No soundfont specified, sound might be mute 
+Primary font not found: Arial 
+No high-res Bitmap found at Hires/Graphics/Tilesets/041-EvilCastle01 
+BUG: Called megaSurface() on low-res Bitmap; graphics quality will be degraded. 
+BUG: Called megaSurface() on low-res Bitmap; graphics quality will be degraded. 
+BUG: Called megaSurface() on low-res Bitmap; graphics quality will be degraded. 
+BUG: Called megaSurface() on low-res Bitmap; graphics quality will be degraded. 
+BUG: Called megaSurface() on low-res Bitmap; graphics quality will be degraded. 
+BUG: Called megaSurface() on low-res Bitmap; graphics quality will be degraded. 
+BUG: Called megaSurface() on low-res Bitmap; graphics quality will be degraded. 
+BUG: Called megaSurface() on low-res Bitmap; graphics quality will be degraded. 
+BUG: Called megaSurface() on low-res Bitmap; graphics quality will be degraded. 
+BUG: Called megaSurface() on low-res Bitmap; graphics quality will be degraded. 
+BUG: Called megaSurface() on low-res Bitmap; graphics quality will be degraded. 
+BUG: Called megaSurface() on low-res Bitmap; graphics quality will be degraded. 
+BUG: Called megaSurface() on low-res Bitmap; graphics quality will be degraded. 
+BUG: Called megaSurface() on low-res Bitmap; graphics quality will be degraded. 
+BUG: Called megaSurface() on low-res Bitmap; graphics quality will be degraded. 
+BUG: Called megaSurface() on low-res Bitmap; graphics quality will be degraded. 
+BUG: Called megaSurface() on low-res Bitmap; graphics quality will be degraded. 
+BUG: Called megaSurface() on low-res Bitmap; graphics quality will be degraded. 
+BUG: Called megaSurface() on low-res Bitmap; graphics quality will be degraded. 
+BUG: Called megaSurface() on low-res Bitmap; graphics quality will be degraded. 
+BUG: Called megaSurface() on low-res Bitmap; graphics quality will be degraded. 
+BUG: Called megaSurface() on low-res Bitmap; graphics quality will be degraded. 
+BUG: Called megaSurface() on low-res Bitmap; graphics quality will be degraded. 
+BUG: Called megaSurface() on low-res Bitmap; graphics quality will be degraded. 
+BUG: Called megaSurface() on low-res Bitmap; graphics quality will be degraded. 
+BUG: Called megaSurface() on low-res Bitmap; graphics quality will be degraded. 
+BUG: Called megaSurface() on low-res Bitmap; graphics quality will be degraded. 
+BUG: Called megaSurface() on low-res Bitmap; graphics quality will be degraded. 
+No high-res Bitmap found at Hires/Graphics/Characters/soul4 
+No high-res Bitmap found at Hires/Graphics/Windowskins/fuki 
+BUG: Called megaSurface() on low-res Bitmap; graphics quality will be degraded. 
+BUG: Called megaSurface() on low-res Bitmap; graphics quality will be degraded. 
+BUG: Called megaSurface() on low-res Bitmap; graphics quality will be degraded. 
+BUG: Called megaSurface() on low-res Bitmap; graphics quality will be degraded. 
+BUG: Called megaSurface() on low-res Bitmap; graphics quality will be degraded. 
+BUG: Called megaSurface() on low-res Bitmap; graphics quality will be degraded. 
+BUG: Called megaSurface() on low-res Bitmap; graphics quality will be degraded. 
+BUG: High-res Tilemap blit autotiles not implemented 
+BUG: High-res Tilemap blit autotiles not implemented 
+BUG: High-res Tilemap blit autotiles not implemented 
+BUG: High-res Tilemap blit autotiles not implemented 
+BUG: High-res Tilemap blit autotiles not implemented 
+BUG: High-res Tilemap blit autotiles not implemented 
+BUG: High-res Tilemap blit autotiles not implemented 
+No high-res Bitmap found at Hires/Graphics/Fogs/Fog01 
+No high-res Bitmap found at Hires/Graphics/Pictures/intro 
+No high-res Bitmap found at Hires/Graphics/Titles/1title 
+No high-res Bitmap found at Hires/Save/Yuxue1_0.png 
+No high-res Bitmap found at Hires/Graphics/Battlers/soulbattler 
+No high-res Bitmap found at Hires/Graphics/Tilesets/bigmap 
+BUG: Called megaSurface() on low-res Bitmap; graphics quality will be degraded. 
+BUG: Called megaSurface() on low-res Bitmap; graphics quality will be degraded. 
+BUG: Called megaSurface() on low-res Bitmap; graphics quality will be degraded. 
+BUG: Called megaSurface() on low-res Bitmap; graphics quality will be degraded. 
+BUG: Called megaSurface() on low-res Bitmap; graphics quality will be degraded. 
+BUG: Called megaSurface() on low-res Bitmap; graphics quality will be degraded. 
+BUG: Called megaSurface() on low-res Bitmap; graphics quality will be degraded. 
+BUG: Called megaSurface() on low-res Bitmap; graphics quality will be degraded. 
+BUG: Called megaSurface() on low-res Bitmap; graphics quality will be degraded. 
+BUG: Called megaSurface() on low-res Bitmap; graphics quality will be degraded. 
+BUG: Called megaSurface() on low-res Bitmap; graphics quality will be degraded. 
+BUG: Called megaSurface() on low-res Bitmap; graphics quality will be degraded. 
+BUG: Called megaSurface() on low-res Bitmap; graphics quality will be degraded. 
+BUG: Called megaSurface() on low-res Bitmap; graphics quality will be degraded. 
+BUG: Called megaSurface() on low-res Bitmap; graphics quality will be degraded. 
+BUG: Called megaSurface() on low-res Bitmap; graphics quality will be degraded. 
+BUG: Called megaSurface() on low-res Bitmap; graphics quality will be degraded. 
+BUG: Called megaSurface() on low-res Bitmap; graphics quality will be degraded. 
+BUG: Called megaSurface() on low-res Bitmap; graphics quality will be degraded. 
+BUG: Called megaSurface() on low-res Bitmap; graphics quality will be degraded. 
+BUG: Called megaSurface() on low-res Bitmap; graphics quality will be degraded. 
+BUG: Called megaSurface() on low-res Bitmap; graphics quality will be degraded. 
+BUG: Called megaSurface() on low-res Bitmap; graphics quality will be degraded. 
+BUG: Called megaSurface() on low-res Bitmap; graphics quality will be degraded. 
+BUG: Called megaSurface() on low-res Bitmap; graphics quality will be degraded. 
+BUG: Called megaSurface() on low-res Bitmap; graphics quality will be degraded. 
+BUG: Called megaSurface() on low-res Bitmap; graphics quality will be degraded. 
+BUG: Called megaSurface() on low-res Bitmap; graphics quality will be degraded. 
+No high-res Bitmap found at Hires/Graphics/Characters/maptrans 
+No high-res Bitmap found at Hires/Graphics/Characters/ghostservantsleaderdie 
+No high-res Bitmap found at Hires/Graphics/Characters/tukilled 
+No high-res Bitmap found at Hires/Graphics/Characters/corpses 
+No high-res Bitmap found at Hires/Graphics/Characters/ghostservantcut2 
+No high-res Bitmap found at Hires/Graphics/Panoramas/map1 
+No high-res Bitmap found at Hires/Graphics/Panoramas/map1_2 
+No high-res Bitmap found at Hires/Graphics/Panoramas/map1_3 
+BUG: Called megaSurface() on low-res Bitmap; graphics quality will be degraded. 
+BUG: Called megaSurface() on low-res Bitmap; graphics quality will be degraded. 
+BUG: Called megaSurface() on low-res Bitmap; graphics quality will be degraded. 
+BUG: Called megaSurface() on low-res Bitmap; graphics quality will be degraded. 
+BUG: Called megaSurface() on low-res Bitmap; graphics quality will be degraded. 
+BUG: Called megaSurface() on low-res Bitmap; graphics quality will be degraded. 
+BUG: Called megaSurface() on low-res Bitmap; graphics quality will be degraded. 
+BUG: High-res Tilemap blit autotiles not implemented 
+BUG: High-res Tilemap blit autotiles not implemented 
+BUG: High-res Tilemap blit autotiles not implemented 
+BUG: High-res Tilemap blit autotiles not implemented 
+BUG: High-res Tilemap blit autotiles not implemented 
+BUG: High-res Tilemap blit autotiles not implemented 
+BUG: High-res Tilemap blit autotiles not implemented 
+No high-res Bitmap found at Hires/Graphics/Tilesets/bigmap 
+BUG: Called megaSurface() on low-res Bitmap; graphics quality will be degraded. 
+BUG: Called megaSurface() on low-res Bitmap; graphics quality will be degraded. 
+BUG: Called megaSurface() on low-res Bitmap; graphics quality will be degraded. 
+BUG: Called megaSurface() on low-res Bitmap; graphics quality will be degraded. 
+BUG: Called megaSurface() on low-res Bitmap; graphics quality will be degraded. 
+BUG: Called megaSurface() on low-res Bitmap; graphics quality will be degraded. 
+BUG: Called megaSurface() on low-res Bitmap; graphics quality will be degraded. 
+BUG: Called megaSurface() on low-res Bitmap; graphics quality will be degraded. 
+BUG: Called megaSurface() on low-res Bitmap; graphics quality will be degraded. 
+BUG: Called megaSurface() on low-res Bitmap; graphics quality will be degraded. 
+BUG: Called megaSurface() on low-res Bitmap; graphics quality will be degraded. 
+BUG: Called megaSurface() on low-res Bitmap; graphics quality will be degraded. 
+BUG: Called megaSurface() on low-res Bitmap; graphics quality will be degraded. 
+BUG: Called megaSurface() on low-res Bitmap; graphics quality will be degraded. 
+BUG: Called megaSurface() on low-res Bitmap; graphics quality will be degraded. 
+BUG: Called megaSurface() on low-res Bitmap; graphics quality will be degraded. 
+BUG: Called megaSurface() on low-res Bitmap; graphics quality will be degraded. 
+BUG: Called megaSurface() on low-res Bitmap; graphics quality will be degraded. 
+BUG: Called megaSurface() on low-res Bitmap; graphics quality will be degraded. 
+BUG: Called megaSurface() on low-res Bitmap; graphics quality will be degraded. 
+BUG: Called megaSurface() on low-res Bitmap; graphics quality will be degraded. 
+BUG: Called megaSurface() on low-res Bitmap; graphics quality will be degraded. 
+BUG: Called megaSurface() on low-res Bitmap; graphics quality will be degraded. 
+BUG: Called megaSurface() on low-res Bitmap; graphics quality will be degraded. 
+BUG: Called megaSurface() on low-res Bitmap; graphics quality will be degraded. 
+BUG: Called megaSurface() on low-res Bitmap; graphics quality will be degraded. 
+BUG: Called megaSurface() on low-res Bitmap; graphics quality will be degraded. 
+BUG: Called megaSurface() on low-res Bitmap; graphics quality will be degraded. 
+No high-res Bitmap found at Hires/Graphics/Characters/ghostservantsleader 
+No high-res Bitmap found at Hires/Graphics/Characters/ghostservants 
+No high-res Bitmap found at Hires/Graphics/Characters/soulbattle 
+BUG: Called megaSurface() on low-res Bitmap; graphics quality will be degraded. 
+BUG: Called megaSurface() on low-res Bitmap; graphics quality will be degraded. 
+BUG: Called megaSurface() on low-res Bitmap; graphics quality will be degraded. 
+BUG: Called megaSurface() on low-res Bitmap; graphics quality will be degraded. 
+BUG: Called megaSurface() on low-res Bitmap; graphics quality will be degraded. 
+BUG: Called megaSurface() on low-res Bitmap; graphics quality will be degraded. 
+BUG: Called megaSurface() on low-res Bitmap; graphics quality will be degraded. 
+BUG: High-res Tilemap blit autotiles not implemented 
+BUG: High-res Tilemap blit autotiles not implemented 
+BUG: High-res Tilemap blit autotiles not implemented 
+BUG: High-res Tilemap blit autotiles not implemented 
+BUG: High-res Tilemap blit autotiles not implemented 
+BUG: High-res Tilemap blit autotiles not implemented 
+BUG: High-res Tilemap blit autotiles not implemented 
+No high-res Bitmap found at Hires/Graphics/Battlers/魂_head.png 
+No high-res Bitmap found at Hires/Graphics/Battlebacks/battle1 
+No high-res Bitmap found at Hires/Graphics/Battlers/ghostservantbattler1 
+No high-res Bitmap found at Hires/Graphics/Transitions/003-Blind03 
+No high-res Bitmap found at Hires/Graphics/Battlers/魂_head.png 
+No high-res Bitmap found at Hires/Graphics/Battlers/魂_head.png 
+No high-res Bitmap found at Hires/Graphics/Animations/soulaction 
+No high-res Bitmap found at Hires/Graphics/Battlers/魂_head.png 
+No high-res Bitmap found at Hires/Graphics/Battlers/魂_head.png 
+No high-res Bitmap found at Hires/Graphics/Battlers/魂_head.png 
+No high-res Bitmap found at Hires/Graphics/Animations/gsskill 
+No high-res Bitmap found at Hires/Graphics/Animations/006-Weapon01 
+No high-res Bitmap found at Hires/Graphics/Battlers/魂_head.png 
+No high-res Bitmap found at Hires/Graphics/Battlers/魂_head.png 
+No high-res Bitmap found at Hires/Graphics/Battlers/魂_head.png 
+No high-res Bitmap found at Hires/Graphics/Animations/gsskill 
+No high-res Bitmap found at Hires/Graphics/Animations/006-Weapon01 
+No high-res Bitmap found at Hires/Graphics/Battlers/魂_head.png 
+No high-res Bitmap found at Hires/Graphics/Battlers/魂_head.png 
+No high-res Bitmap found at Hires/Graphics/Battlers/魂_head.png 
+No high-res Bitmap found at Hires/Graphics/Battlers/魂_head.png 
+No high-res Bitmap found at Hires/Graphics/Battlers/魂_head.png 
+No high-res Bitmap found at Hires/Graphics/Battlers/魂_head.png 
+No high-res Bitmap found at Hires/Graphics/Animations/soulaction 
+RGSS thread ack'd request after 10 ms 
+Shutting down. 

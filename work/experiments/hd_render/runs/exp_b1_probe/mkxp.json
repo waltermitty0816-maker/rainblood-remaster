@@ -1,0 +1,30 @@
+{
+  "rgssVersion": 1,
+  "defScreenW": 640,
+  "defScreenH": 480,
+  "windowTitle": "RB-HD-EXP-exp_b1_probe",
+  "execName": "Game",
+  "enableHires": true,
+  "textureScalingFactor": 2.0,
+  "framebufferScalingFactor": 2.0,
+  "atlasScalingFactor": 2.0,
+  "fixedAspectRatio": true,
+  "winResizable": true,
+  "smoothScaling": 3,
+  "fontHinting": 0,
+  "smoothScalingDown": 2,
+  "enableSettings": false,
+  "enableReset": false,
+  "fontSub": [
+    "楷体>KaiTi",
+    "黑体>SimHei",
+    "宋体>SimHei"
+  ],
+  "fontKerning": false,
+  "dataPathOrg": "RainbloodLocal",
+  "dataPathApp": "Preview021",
+  "useScriptNames": true,
+  "pathCache": false,
+  "showCursor": true,
+  "vsync": true
+}

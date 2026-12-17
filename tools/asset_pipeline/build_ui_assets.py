@@ -138,14 +138,18 @@ def make_portrait_ink_mask():
 
 
 def make_dialogue_tail():
-    # Brush-flick downward speech tail (24x16)
-    w, h = 24, 16
+    # Curved calligraphic brush-flick ink drip tail (zero geometric triangle!)
+    w, h = 28, 18
     im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
-    poly_outer = [(2, 0), (20, 0), (14, 7), (7, 15), (7, 10), (4, 3)]
-    poly_inner = [(4, 0), (17, 0), (12, 6), (8, 11), (6, 4)]
-    d.polygon(poly_outer, fill=(*ASH_CYAN, 220))
-    d.polygon(poly_inner, fill=(*INK_BASE, 238))
+    # Draw smooth curved ink brush stroke tapering to an off-center flick
+    pts = [
+        (4, 0), (22, 0), (17, 4), (13, 8), (11, 13), (8, 17),
+        (9, 12), (8, 7), (6, 3)
+    ]
+    d.polygon(pts, fill=(*INK_BASE, 238))
+    # Subtle cold-slate dry-brush highlight along left edge of stroke
+    d.line([(6, 1), (8, 7), (9, 13), (8, 16)], fill=(*ASH_CYAN, 160), width=1)
     im.save(UI_DIR / "frames" / "dialogue_tail_ink.png")
 
 
@@ -172,25 +176,16 @@ def make_seal_tiny():
 
 
 def make_target_brush_mark(slash_alpha: np.ndarray):
-    # Compose an authentic eastern brush ring + diagonal crimson sword slash (48x48)
+    # Wuxia brush-blade cross + broken crescent target mark (no modern geometric ring)
     s = 96
     ring = Image.new("RGBA", (s, s), (0, 0, 0, 0))
-    d = ImageDraw.Draw(ring)
-    # Tapered broken ink/vermilion brush arc
-    for deg in range(25, 315):
-        rad = np.deg2rad(deg)
-        t = (deg - 25) / 290.0
-        thick = 2.0 + 3.2 * np.sin(t * np.pi)
-        cx, cy = s / 2 + np.cos(rad) * 30, s / 2 + np.sin(rad) * 30
-        col = (*VERM_CORE, int(215 * (0.4 + 0.6 * np.sin(t * np.pi))))
-        d.ellipse([cx - thick, cy - thick, cx + thick, cy + thick], fill=col)
-    # Overlay real hand-painted slash rotated diagonally across center
-    sl = tint_rgba(slash_alpha, VERM_BRIGHT, VERM_CORE, max_alpha=245).resize((76, 12), Image.Resampling.LANCZOS)
-    sl_rot = sl.rotate(38, expand=True, resample=Image.Resampling.BICUBIC)
-    px = (s - sl_rot.width) // 2
-    py = (s - sl_rot.height) // 2
-    ring.alpha_composite(sl_rot, (px, py))
-    ring.resize((44, 44), Image.Resampling.LANCZOS).save(UI_DIR / "symbols" / "target_brush_mark.png")
+    sl_main = tint_rgba(slash_alpha, VERM_BRIGHT, VERM_CORE, max_alpha=245).resize((74, 11), Image.Resampling.LANCZOS)
+    sl_sub = tint_rgba(slash_alpha, ASH_SILVER, VERM_DARK, max_alpha=210).resize((54, 8), Image.Resampling.LANCZOS)
+    r1 = sl_main.rotate(36, expand=True, resample=Image.Resampling.BICUBIC)
+    r2 = sl_sub.rotate(-52, expand=True, resample=Image.Resampling.BICUBIC)
+    ring.alpha_composite(r2, ((s - r2.width) // 2 + 2, (s - r2.height) // 2))
+    ring.alpha_composite(r1, ((s - r1.width) // 2, (s - r1.height) // 2))
+    ring.resize((42, 42), Image.Resampling.LANCZOS).save(UI_DIR / "symbols" / "target_brush_mark.png")
 
 
 def make_battle_glyphs(slash_alpha: np.ndarray):
@@ -239,21 +234,19 @@ def main():
     scar_im = tint_rgba(b2_slash, VERM_CORE, VERM_BRIGHT, max_alpha=245).resize((220, 10), Image.Resampling.LANCZOS)
     scar_im.save(UI_DIR / "brushes" / "sword_scar_red.png")
 
-    # 4. Dialogue ink wash (440x128) - organic wet-ink backdrop with NO rectangular halo
+    # 4. Dialogue ink wash (440x128) - dense organic wet-ink core with NO rectangular halo
     cl_resized = np.array(
         Image.fromarray((b3_cloud * 255).astype(np.uint8), "L").resize((440, 128), Image.Resampling.LANCZOS)
     ).astype(np.float32) / 255.0
-    # Smoothly fill tiny internal pinholes inside the cloud silhouette while preserving all jagged ink boundaries
     cl_blur = gaussian_filter(cl_resized, sigma=6.0)
-    hull_gate = np.clip((cl_blur - 0.12) / 0.35, 0.0, 1.0)
-    wash_alpha = np.clip(np.maximum(cl_resized, hull_gate * 0.88) * np.clip(cl_resized * 1.4 + hull_gate * 0.65, 0.0, 1.0), 0.0, 1.0)
-    tint_rgba(wash_alpha, INK_BASE, INK_INKWELL, max_alpha=228).save(UI_DIR / "frames" / "dialogue_ink_wash.png")
+    hull_gate = np.clip((cl_blur - 0.10) / 0.28, 0.0, 1.0)
+    wash_alpha = np.clip(np.maximum(cl_resized, hull_gate * 0.96) * np.clip(cl_resized * 1.6 + hull_gate * 0.80, 0.0, 1.0), 0.0, 1.0)
+    tint_rgba(wash_alpha, INK_BASE, INK_INKWELL, max_alpha=238).save(UI_DIR / "frames" / "dialogue_ink_wash.png")
 
     # 5. HP trough & blood fill (180x16)
     tint_rgba(b5_trough, INK_DEEP, ASH_SLATE, max_alpha=225).resize((180, 16), Image.Resampling.LANCZOS).save(
         UI_DIR / "brushes" / "hp_trough_ink.png"
     )
-    # Blood fill clipped cleanly from dry-brush sweep with subtle vertical highlight
     hp_a = np.array(
         Image.fromarray((b1_sweep * 255).astype(np.uint8), "L").resize((172, 10), Image.Resampling.LANCZOS)
     ).astype(np.float32) / 255.0
@@ -263,12 +256,14 @@ def main():
     hp_arr[1:3, :, 0] = np.clip(hp_arr[1:3, :, 0].astype(int) + 28, 0, 255).astype(np.uint8)
     Image.fromarray(hp_arr, "RGBA").save(UI_DIR / "brushes" / "hp_fill_blood.png")
 
-    # 6. SP broken-blade frame & cold-cyan fill (180x18, 164x10)
-    tint_rgba(b4_blade, ASH_SILVER, ASH_CYAN, max_alpha=220).resize((180, 18), Image.Resampling.LANCZOS).save(
+    # 6. SP broken-blade frame & luminous cold-cyan-silver fill (180x18, 164x10)
+    tint_rgba(b4_blade, ASH_SILVER, ASH_CYAN, max_alpha=225).resize((180, 18), Image.Resampling.LANCZOS).save(
         UI_DIR / "brushes" / "sp_blade_frame.png"
     )
-    sp_fill = tint_rgba(hp_a, ASH_CYAN, ASH_MIST, max_alpha=240).resize((164, 10), Image.Resampling.LANCZOS)
-    sp_fill.save(UI_DIR / "brushes" / "sp_blade_fill.png")
+    sp_fill = tint_rgba(hp_a, (94, 134, 140), (168, 188, 192), max_alpha=248).resize((164, 10), Image.Resampling.LANCZOS)
+    sp_arr = np.array(sp_fill)
+    sp_arr[1:3, :, :3] = np.clip(sp_arr[1:3, :, :3].astype(int) + 26, 0, 255).astype(np.uint8)
+    Image.fromarray(sp_arr, "RGBA").save(UI_DIR / "brushes" / "sp_blade_fill.png")
 
     # 7. Procedural organic textures & carved symbols
     make_paper_tile()

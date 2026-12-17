@@ -3,7 +3,8 @@
 | 编号 | 发现阶段 | 严重度 | 问题描述 | 复现路径/证据 | 状态 | 修复/应对方案 |
 |---|---|---|---|---|---|---|
 | `BUG-001` | v0.2 | P0 | `enableHires=true` (`fb=2.0`) 导致 `mkxp-z` `GLScissorBox` 1/4 裁切与闪烁 | `docs/technical/v0.2.1-渲染异常排查与修复报告.md` | 已规避（主线关闭 Hires） | v0.5 将在 `work/experiments/hd_render/` 独立验证规避探针或局部高清方案 |
-| `BUG-002` | v0.3-alpha1 | P1 | `src/ui/battle.rb:9` 战斗指令“攻击”文案写为“剑刃直击，积蓄杀气”，与 `012.rb` 不符 | `work/scripts/012.rb` `attack_effect` 不加杀气 | 待修复 (v0.3.1) | 核实真实战斗机制后全面修正为准确武侠描述 |
-| `BUG-003` | v0.3-alpha1 | P1 | 标题、对白、战斗 UI 存在过多规则矩形框、机械细边框、重复副标题与软件控制栏感 | `docs/design/screenshots/alpha1/*.png` | 待修复 (v0.3.1) | 制作 `assets/ui/` 透明水墨素材并进行二次艺术重构 |
-| `BUG-004` | v0.3-alpha1 | P2 | `src/reader.rb`（F1 对白回顾）尚未接入新水墨视觉规范，且未关联说话者与头像，也缺少完整菜单/背包/技能/装备/统一存读档/结算界面 | `docs/v0.3-已知问题与更新日志.md` (`UI-01`, `UI-02`) | 规划中 (v0.3.1–v0.3.9) | Sprint 1 升级 `src/reader.rb`；Sprint 2 完成剩余全套界面 |
+| `BUG-002` | v0.3-alpha1 | P1 | `src/ui/battle.rb:9` 战斗指令“攻击”文案写为“剑刃直击，积蓄杀气”，与 `012.rb` 不符 | `work/scripts/012.rb` `attack_effect` 不加杀气 | 已修复 (v0.3.1) | 改为真实描述 `"挥剑斩击单个敌人（几率触发会心）"` |
+| `BUG-003` | v0.3-alpha1 | P1 | 标题、对白、战斗 UI 存在过多规则矩形框、机械细边框、重复副标题与软件控制栏感 | `docs/design/screenshots/alpha1/*.png` | 已修复 (v0.3.1) | 标题、对白与战斗 HUD 已全面水墨化重制并过 R2 独立审查（89/100）；菜单/背包等其余页面于 Sprint 2 继续重制 |
+| `BUG-004` | v0.3-alpha1 | P2 | `src/reader.rb`（F1 对白回顾）尚未接入新水墨视觉规范，且未关联说话者与头像，也缺少完整菜单/背包/技能/装备/统一存读档/结算界面 | `docs/v0.3-已知问题与更新日志.md` (`UI-01`, `UI-02`) | 部分完成（`reader.rb` 已解决，其余归入 v0.3.2–v0.3.9） | `src/reader.rb` 已落地；Sprint 2 补齐 T04–T12 全部界面 |
 | `BUG-005` | 原版遗留 | P2 | `Launcher.cs` 暂未暴露 `UIAnim` / `TextSpeed` 等全部新增设置项 | `src/Launcher.cs` vs `src/Rainblood.ini` | 待修复 (v0.3.6) | Task 10 统一游戏内设置与启动器控件 |
+| `BUG-006` | v0.3.1 R2 | P3 | 标题设置遮罩打开时底层主菜单文字微有透出，战斗技能说明分割线右端收口偏直，选项框弹出时偶见底层地图事件 `▽` | `VISUAL_REVIEW.md` 第 5 节 | 待微调 (v0.3.2) | Sprint 2 一并优化遮罩淡隐与飞白线条 |

@@ -1,0 +1,14 @@
+GRAPHICS	640	480	2240	1400	2.0
+FONT	KaiTi	true	350	20
+FONT	SimHei	true	350	20
+FONT	STXingkai	true	305	21
+FONT	STSong	true	294	24
+FONT	STFangsong	true	294	24
+FONT	FangSong	false	255	21
+FONT	SimSun	false	255	21
+FONT	楷体	true	350	20
+FONT	黑体	true	350	20
+FONT	华文行楷	true	305	21
+FONT	宋体	true	350	20
+FONT	华文宋体	true	294	24
+FONT	华文仿宋	true	294	24

@@ -1,0 +1,86 @@
+{
+  "soul4": {
+    "orig_size": "145x250",
+    "orig_cell": "36x62",
+    "orig_rem": [
+      1,
+      2
+    ],
+    "hd_4x_sheet": "576x992",
+    "hd_4x_cell": "144x248",
+    "max_foot_drift_px_4x": 3,
+    "max_cx_drift_px_4x": 1.96
+  },
+  "soul42": {
+    "orig_size": "145x250",
+    "orig_cell": "36x62",
+    "orig_rem": [
+      1,
+      2
+    ],
+    "hd_4x_sheet": "576x992",
+    "hd_4x_cell": "144x248",
+    "max_foot_drift_px_4x": 3,
+    "max_cx_drift_px_4x": 1.95
+  },
+  "soul5": {
+    "orig_size": "212x180",
+    "orig_cell": "53x45",
+    "orig_rem": [
+      0,
+      0
+    ],
+    "hd_4x_sheet": "848x720",
+    "hd_4x_cell": "212x180",
+    "max_foot_drift_px_4x": 3,
+    "max_cx_drift_px_4x": 1.65
+  },
+  "soulbattle": {
+    "orig_size": "292x250",
+    "orig_cell": "73x62",
+    "orig_rem": [
+      0,
+      2
+    ],
+    "hd_4x_sheet": "1168x992",
+    "hd_4x_cell": "292x248",
+    "max_foot_drift_px_4x": 1,
+    "max_cx_drift_px_4x": 3.09
+  },
+  "soulbattle2": {
+    "orig_size": "292x250",
+    "orig_cell": "73x62",
+    "orig_rem": [
+      0,
+      2
+    ],
+    "hd_4x_sheet": "1168x992",
+    "hd_4x_cell": "292x248",
+    "max_foot_drift_px_4x": 1,
+    "max_cx_drift_px_4x": 2.35
+  },
+  "soulbattle3": {
+    "orig_size": "292x250",
+    "orig_cell": "73x62",
+    "orig_rem": [
+      0,
+      2
+    ],
+    "hd_4x_sheet": "1168x992",
+    "hd_4x_cell": "292x248",
+    "max_foot_drift_px_4x": 1,
+    "max_cx_drift_px_4x": 3.09
+  },
+  "soulwalking": {
+    "orig_size": "293x250",
+    "orig_cell": "73x62",
+    "orig_rem": [
+      1,
+      2
+    ],
+    "hd_4x_sheet": "1168x992",
+    "hd_4x_cell": "292x248",
+    "max_foot_drift_px_4x": 3,
+    "max_cx_drift_px_4x": 1.88
+  }
+}

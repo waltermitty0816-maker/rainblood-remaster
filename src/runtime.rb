@@ -1,5 +1,5 @@
 module RB
-  UI_VERSION = "0.3.0-alpha1"
+  UI_VERSION = "0.3.1"
   @settings = {}
   if File.file?("Rainblood.ini")
     File.readlines("Rainblood.ini", encoding: "UTF-8").each do |l|
@@ -88,26 +88,25 @@ module RB
     end
     b = @note.bitmap
     b.clear
-    b.font.name = font
-    b.font.size = compact ? 15 : 17
     msg = msg.gsub(/ +F([89]) 读取/) { " · F#{$1} 读取" }
-    w = [b.text_size(msg).width + (compact ? 26 : 38), 540].min
-    h = compact ? 26 : 34
-    @note.x = compact ? 12 : (640 - w) / 2
-    @note.y = compact ? 480 - h - 12 : 12
+    b.font.name = font
+    b.font.size = compact ? 14 : 16
+    w = [b.text_size(msg).width + (compact ? 36 : 48), 540].min
+    h = compact ? 28 : 34
+    @note.x = compact ? 14 : (640 - w) / 2
+    @note.y = compact ? 480 - h - 14 : 14
     if defined?(RB::UI::Draw) && defined?(RB::UI::Theme)
       t = RB::UI::Theme
-      RB::UI::Draw.panel(b, 0, 0, w, h, bg: t::INK_PANEL, border: t::ASH_BORDER, corners: false, accent: :left, shadow: false)
-      b.fill_rect(0, 0, 3, h, t::VERMILION)
-      RB::UI::Type.draw(b, 6, 0, w - 8, h, msg, 1, size: compact ? 15 : 17, color: t::PAPER_BRIGHT)
+      RB::UI::Draw.ink_wash(b, 0, 0, w, h, alpha: compact ? 214 : 230, accent: :none)
+      RB::UI::Draw.seal(b, 8, (h - 10) / 2, 10, 225)
+      RB::UI::Draw.sword_scar(b, 8, h - 5, [w * 0.35, 56].min.round, 4, 210)
+      RB::UI::Type.draw(b, 20, 0, w - 26, h, msg, 1,
+                        size: compact ? 14 : 16, role: :body, color: t::PAPER_BRIGHT)
     else
-      b.fill_rect(0, 0, w, h, Color.new(18, 21, 21, 232))
-      b.fill_rect(0, 0, w, 1, Color.new(64, 78, 79, 215))
-      b.fill_rect(0, h - 1, w, 1, Color.new(64, 78, 79, 215))
-      b.fill_rect(w - 1, 0, 1, h, Color.new(64, 78, 79, 215))
-      b.fill_rect(0, 0, 3, h, Color.new(182, 58, 46))
-      b.font.color = Color.new(244, 240, 228)
-      b.draw_text(4, 0, w - 6, h, msg, 1)
+      b.fill_rect(0, 0, w, h, Color.new(19, 24, 28, 224))
+      b.fill_rect(0, 3, 2, h - 6, Color.new(174, 41, 13))
+      b.font.color = Color.new(240, 241, 236)
+      b.draw_text(8, 0, w - 12, h, msg, 1)
     end
     @note.opacity = 255
     @until = Time.now + (compact ? 1.65 : 2.7)

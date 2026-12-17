@@ -1,147 +1,246 @@
 # frozen_string_literal: true
-# 《雨血：死镇 Remastered》通用水墨 UI 组件库与主题窗口接管
+# 《雨血：死镇 Remastered》v0.3.1 水墨残卷通用 UI 组件库
+# 全面废除 1px 闭合方框、四角金标与全行亮红条，改用透明水墨材质与非对称开放构图
 module RB
   module UI
     module Draw
-      # 绘制水墨面板：外影 + 微渐变墨底 + 青灰细框 + 内暗线 + 克制暗金角标 + 可选朱砂点缀
-      def self.panel(bmp, x, y, w, h, bg: Theme::INK_PANEL, border: Theme::ASH_BORDER,
-                     corners: true, accent: :none, shadow: true)
-        return if w < 4 || h < 4
-        if shadow
-          bmp.fill_rect(x + 1, y + h, w, 1, Theme::SHADOW)
-          bmp.fill_rect(x + w, y + 1, 1, h, Theme::SHADOW)
+      # 无硬框水墨底（采用渐隐墨底或真实水墨云底，外缘软化，绝不画四边 1px 矩形框架）
+      def self.ink_wash(bmp, x, y, w, h, alpha: 218, accent: :none, torn: false)
+        return if w < 8 || h < 8
+        if torn && Assets.get("textures/ink_paper_tile.png")
+          tile = Assets.get("textures/ink_paper_tile.png")
+          mask = Assets.get("textures/scroll_torn_mask.png")
+          if tile && mask
+            # 绘制带宣纸纤维质感的墨底并用残边渐隐处理外围
+            tmp = Bitmap.new(w, h)
+            begin
+              tx = 0
+              while tx < w
+                ty = 0
+                while ty < h
+                  cw = [tile.width, w - tx].min
+                  ch = [tile.height, h - ty].min
+                  tmp.blt(tx, ty, tile, Rect.new(0, 0, cw, ch), alpha)
+                  ty += tile.height
+                end
+                tx += tile.width
+              end
+              # 上下边缘柔化 8px，左右各柔化 10px，避免硬切直角
+              fade_edges(tmp, 10, 8)
+              bmp.blt(x, y, tmp, Rect.new(0, 0, w, h))
+            ensure
+              tmp.dispose
+            end
+          end
+        else
+          # 有机水墨梯度底（中心沉稳，上下/左右外缘自然散开）
+          base_c = Theme::INK_BASE
+          edge_h = [h / 6, 8].min
+          edge_w = [w / 10, 10].min
+          # 主体墨池
+          bmp.fill_rect(x + edge_w, y + edge_h, [w - edge_w * 2, 1].max, [h - edge_h * 2, 1].max,
+                        Theme.with_alpha(base_c, alpha))
+          # 上下渐散
+          edge_h.times do |i|
+            a = (alpha * ((i + 1).to_f / (edge_h + 1)) ** 1.3).round
+            col = Theme.with_alpha(base_c, a)
+            bmp.fill_rect(x + edge_w, y + i, [w - edge_w * 2, 1].max, 1, col)
+            bmp.fill_rect(x + edge_w, y + h - 1 - i, [w - edge_w * 2, 1].max, 1, col)
+          end
+          # 左右渐散
+          edge_w.times do |i|
+            a = (alpha * ((i + 1).to_f / (edge_w + 1)) ** 1.4).round
+            col = Theme.with_alpha(base_c, a)
+            bmp.fill_rect(x + i, y + edge_h, 1, [h - edge_h * 2, 1].max, col)
+            bmp.fill_rect(x + w - 1 - i, y + edge_h, 1, [h - edge_h * 2, 1].max, col)
+          end
         end
-        # 微纵深墨底：上半略透，下半略沉
-        top_bg = Theme.with_alpha(bg, [bg.alpha - 8, 120].max)
-        mid = h / 2
-        bmp.fill_rect(x + 1, y + 1, w - 2, mid, top_bg)
-        bmp.fill_rect(x + 1, y + 1 + mid, w - 2, h - 2 - mid, bg)
-        # 内收细墨线，增强宣纸/木框层次
-        if w > 8 && h > 8
-          bmp.fill_rect(x + 2, y + 2, w - 4, 1, Theme::INK_INNER)
-          bmp.fill_rect(x + 2, y + h - 3, w - 4, 1, Theme::INK_INNER)
-        end
-        # 1px 青灰外框
-        bmp.fill_rect(x, y, w, 1, border)
-        bmp.fill_rect(x, y + h - 1, w, 1, border)
-        bmp.fill_rect(x, y, 1, h, border)
-        bmp.fill_rect(x + w - 1, y, 1, h, border)
-        # 克制 5px 暗金角标
-        if corners && w >= 16 && h >= 16
-          c = Theme::GOLD_CORNER
-          l = Theme::CORNER_L
-          bmp.fill_rect(x, y, l, 1, c); bmp.fill_rect(x, y, 1, l, c)
-          bmp.fill_rect(x + w - l, y, l, 1, c); bmp.fill_rect(x + w - 1, y, 1, l, c)
-          bmp.fill_rect(x, y + h - 1, l, 1, c); bmp.fill_rect(x, y + h - l, 1, l, c)
-          bmp.fill_rect(x + w - l, y + h - 1, l, 1, c); bmp.fill_rect(x + w - 1, y + h - l, 1, l, c)
-        end
+
+        # 顶/左极克制笔锋线（非闭合框）
         case accent
-        when :left
-          bmp.fill_rect(x, y + 4, 2, [h - 8, 2].max, Theme::VERMILION_DARK)
         when :top
-          bmp.fill_rect(x + 4, y, [w - 8, 2].max, 2, Theme::VERMILION_DARK)
+          ink_divider(bmp, x + 12, y + 3, [w - 24, 16].max)
+        when :left
+          # 克制淡墨与极短暗血起笔（绝不拉通整高红竖条）
+          lh = [h - 14, 10].min
+          bmp.fill_rect(x + 2, y + 8, 2, [h - 16, 8].max, Theme.with_alpha(Theme::ASH_CYAN, 130))
+          bmp.fill_rect(x + 2, y + 8, 2, lh, Theme::VERMILION_DARK) if lh > 0
         end
       end
 
-      def self.divider(bmp, x, y, w, accent_w: 28)
-        return if w <= 0
-        bmp.fill_rect(x, y, w, 1, Theme::ASH_LINE)
-        aw = [accent_w, w].min
-        bmp.fill_rect(x, y, aw, 1, Theme::VERMILION_DARK) if aw > 0
+      def self.fade_edges(bmp, ex, ey)
+        w, h = bmp.width, bmp.height
+        ey.times do |y|
+          sc = (y + 1).to_f / (ey + 1)
+          w.times do |x|
+            px = bmp.get_pixel(x, y)
+            bmp.set_pixel(x, y, Color.new(px.red, px.green, px.blue, (px.alpha * sc).to_i)) if px.alpha > 0
+            py2 = h - 1 - y
+            px2 = bmp.get_pixel(x, py2)
+            bmp.set_pixel(x, py2, Color.new(px2.red, px2.green, px2.blue, (px2.alpha * sc).to_i)) if px2.alpha > 0
+          end
+        end
+        ex.times do |x|
+          sc = (x + 1).to_f / (ex + 1)
+          (ey...(h - ey)).each do |y|
+            px = bmp.get_pixel(x, y)
+            bmp.set_pixel(x, y, Color.new(px.red, px.green, px.blue, (px.alpha * sc).to_i)) if px.alpha > 0
+            px_r = w - 1 - x
+            px2 = bmp.get_pixel(px_r, y)
+            bmp.set_pixel(px_r, y, Color.new(px2.red, px2.green, px2.blue, (px2.alpha * sc).to_i)) if px2.alpha > 0
+          end
+        end
       end
 
-      # 朱砂水墨晕染选中背景：左实体印记条 + 自左向右 24 段丝滑渐隐水墨晕染
+      # 向下兼容旧接口名，内部已升级为无闭合边框的开放墨池风格
+      def self.panel(bmp, x, y, w, h, bg: Theme::INK_PANEL, border: nil,
+                     corners: false, accent: :none, shadow: false)
+        ink_wash(bmp, x, y, w, h, alpha: bg.alpha, accent: accent, torn: corners)
+      end
+
+      # 底部或局部渐变墨雾（上半柔散过渡，下半文字区保持高对比暗底）
+      def self.bottom_mist(bmp, x, y, w, h, max_alpha: 242)
+        return if w <= 0 || h <= 0
+        h.times do |i|
+          t = i.to_f / [h - 1, 1].max
+          curve = t < 0.36 ? ((t / 0.36) ** 1.5) * 0.78 : (0.78 + ((t - 0.36) / 0.64) * 0.22)
+          a = (max_alpha * curve).round.clamp(0, 255)
+          bmp.fill_rect(x, y + i, w, 1, Theme.with_alpha(Theme::INK_DEEP, a))
+        end
+      end
+
+      # 干笔飞白分隔线
+      def self.ink_divider(bmp, x, y, w, opacity = 220)
+        return if w <= 4
+        return if Assets.blit_fit(bmp, x, y, w, 6, "brushes/ink_divider.png", opacity)
+        half = w / 2
+        w.times do |i|
+          d = 1.0 - ((i - half).abs.to_f / [half, 1].max)
+          a = (150 * (d ** 0.7)).round
+          bmp.fill_rect(x + i, y + 2, 1, 1, Theme.with_alpha(Theme::ASH_CYAN, a))
+        end
+      end
+
+      def self.divider(bmp, x, y, w, accent_w: 0)
+        ink_divider(bmp, x, y, w)
+        if accent_w > 0
+          sword_scar(bmp, x, y + 1, [accent_w, w].min, 4, 180)
+        end
+      end
+
+      # 血红剑痕 / 丝线细笔（仅限核心焦点或危险表达）
+      def self.sword_scar(bmp, x, y, w, h = 5, opacity = 240)
+        return if w <= 4
+        return if Assets.blit_fit(bmp, x, y, w, h, "brushes/sword_scar_red.png", opacity)
+        w.times do |i|
+          t = i.to_f / [w - 1, 1].max
+          a = (opacity * (1.0 - t ** 1.6)).round
+          bmp.fill_rect(x + i, y + h / 2, 1, 2, Theme.with_alpha(Theme::VERMILION_CORE, a))
+        end
+      end
+
+      # 枯笔焦点扫痕（替代机械红色大长条）：冷墨枯笔底 + 左侧小朱砂印 / 剑锋微标
+      def self.brush_focus(bmp, x, y, w, h, danger: false, scar_w: nil)
+        return if w < 12 || h < 8
+        Assets.blit_fit(bmp, x, y, w, h, "brushes/focus_ink_sweep.png", 215)
+        sw = scar_w || [w * 0.28, 72].min.round
+        if danger
+          sword_scar(bmp, x + 2, y + h - 5, sw, 5, 245)
+        else
+          sword_scar(bmp, x + 2, y + h - 4, sw, 4, 210)
+        end
+        seal(bmp, x + 4, y + (h - 12) / 2, 12, danger ? 240 : 205)
+      end
+
+      # 向下兼容 selection_wash 调用，严格禁止拉通全行红色渐变！
       def self.selection_wash(bmp, x, y, w, h, accent: true)
         return if w < 8 || h < 4
-        steps = 24
-        sw = [(w * 0.90 / steps).ceil, 1].max
-        steps.times do |i|
-          sx = x + i * sw
-          break if sx >= x + w
-          cw = [sw, x + w - sx].min
-          alpha = (96 * (1.0 - i.to_f / steps) ** 1.35).round
-          bmp.fill_rect(sx, y, cw, h, Theme.with_alpha(Theme::VERMILION_DARK, alpha))
-        end
-        bmp.fill_rect(x, y, [w * 3 / 4, 8].max, 1, Theme::GOLD_LINE)
-        bmp.fill_rect(x, y + h - 1, [w * 3 / 4, 8].max, 1, Theme::GOLD_LINE)
+        Assets.blit_fit(bmp, x, y, w, h, "brushes/focus_ink_sweep.png", 210)
         if accent
-          bmp.fill_rect(x, y + 2, 3, [h - 4, 2].max, Theme::VERMILION)
-          bmp.fill_rect(x + 3, y + 2, 1, [h - 4, 2].max, Theme::VERMILION_BRIGHT)
+          sw = [w * 0.26, 68].min.round
+          sword_scar(bmp, x + 2, y + h - 4, sw, 4, 220)
+          seal(bmp, x + 4, y + (h - 12) / 2, 12, 210)
         end
       end
 
-      # 生命条 / 杀气条：墨黑凹槽 + 受击残影 + 三段垂直明暗渐变 + 亮端线
+      def self.seal(bmp, x, y, size = 14, opacity = 230)
+        return if Assets.blit_fit(bmp, x, y, size, size, "symbols/seal_tiny.png", opacity)
+        bmp.fill_rect(x, y, size, size, Theme.with_alpha(Theme::VERMILION_CORE, opacity))
+      end
+
+      # 生命槽（手绘墨槽 + 浓血笔触填充） / 杀气槽（残剑剑气轮廓 + 冷青填锋）
       def self.bar(bmp, x, y, w, h, ratio, trail_ratio: nil, style: :hp)
-        return if w < 8 || h < 5
+        return if w < 12 || h < 6
         r = ratio.to_f.clamp(0.0, 1.0)
-        bmp.fill_rect(x + 1, y + h, w - 1, 1, Theme::SHADOW)
-        bmp.fill_rect(x, y, w, h, Theme::ASH_BORDER)
-        bmp.fill_rect(x + 1, y + 1, w - 2, h - 2, Theme::INK_GROOVE)
-        iw = w - 4
-        ih = h - 4
+        if style == :sp
+          Assets.blit_fit(bmp, x, y - 2, w, h + 6, "brushes/sp_blade_frame.png", 220)
+          ix, iy, iw, ih = x + 6, y + 1, w - 12, [h - 1, 4].max
+        else
+          Assets.blit_fit(bmp, x, y - 2, w, h + 5, "brushes/hp_trough_ink.png", 230)
+          ix, iy, iw, ih = x + 3, y + 1, w - 6, [h - 1, 4].max
+        end
         return if iw <= 0 || ih <= 0
         if trail_ratio && trail_ratio > r
           tw = (iw * trail_ratio.to_f.clamp(0.0, 1.0)).round.clamp(0, iw)
           tc = (style == :sp ? Theme::SP_TRAIL : Theme::HP_TRAIL)
-          bmp.fill_rect(x + 2, y + 2, tw, ih, tc) if tw > 0
+          bmp.fill_rect(ix, iy, tw, ih, tc) if tw > 0
         end
         fw = r > 0 ? (iw * r).round.clamp(1, iw) : 0
         fw = iw - 1 if r < 1.0 && fw == iw && iw > 1
         return if fw <= 0
-        hi, mid, lo = if style == :sp
-                        [Theme::SP_HI, Theme::SP_MID, Theme::SP_LO]
-                      else
-                        [Theme::HP_HI, Theme::HP_MID, Theme::HP_LO]
-                      end
-        bmp.fill_rect(x + 2, y + 2, fw, 1, hi)
-        mid_h = [ih / 2, 1].max
-        bmp.fill_rect(x + 2, y + 3, fw, mid_h, mid) if ih >= 2
-        lo_y = y + 3 + mid_h
-        lo_h = (y + 2 + ih) - lo_y
-        bmp.fill_rect(x + 2, lo_y, fw, lo_h, lo) if lo_h > 0
+
+        fill_tex = style == :sp ? Assets.get("brushes/sp_blade_fill.png") : Assets.get("brushes/hp_fill_blood.png")
+        if fill_tex && !fill_tex.disposed?
+          sw = [(fill_tex.width * r).round, 1].max
+          bmp.stretch_blt(Rect.new(ix, iy, fw, ih), fill_tex, Rect.new(0, 0, sw, fill_tex.height))
+        else
+          col = style == :sp ? Theme::SP_MID : Theme::HP_MID
+          bmp.fill_rect(ix, iy, fw, ih, col)
+        end
         if fw > 1 && fw < iw
           tip = style == :sp ? Theme::PAPER_BRIGHT : Theme::VERMILION_BRIGHT
-          bmp.fill_rect(x + 1 + fw, y + 2, 1, ih, tip)
+          bmp.fill_rect(ix + fw - 1, iy, 1, ih, tip)
         end
       end
 
-      # 统一人物头像框
+      # 羽化融合式头像（去双层硬边框）
+      def self.masked_portrait(bmp, x, y, w, h, src_path, crop_rect: nil, opacity: 255)
+        masked = Assets.masked_portrait(src_path, w, h, crop_rect: crop_rect)
+        if masked && !masked.disposed?
+          bmp.blt(x, y, masked, Rect.new(0, 0, w, h), opacity)
+          return true
+        end
+        false
+      end
+
+      # 保留兼容调用，内部不再画外围灰框与底红线
       def self.portrait_frame(bmp, x, y, w, h, head_bmp, src_rect: nil)
-        panel(bmp, x, y, w, h, bg: Theme::INK_DARK, border: Theme::ASH_BORDER, corners: true, shadow: true)
-        if head_bmp && !head_bmp.disposed?
-          sr = src_rect || Rect.new(0, 0, head_bmp.width, head_bmp.height)
-          dst = Rect.new(x + 2, y + 2, w - 4, h - 4)
-          bmp.stretch_blt(dst, head_bmp, sr)
-        end
-        bmp.fill_rect(x + 2, y + h - 3, w - 4, 2, Theme::VERMILION_DARK)
+        return unless head_bmp && !head_bmp.disposed?
+        sr = src_rect || Rect.new(0, 0, head_bmp.width, head_bmp.height)
+        bmp.stretch_blt(Rect.new(x, y, w, h), head_bmp, sr)
       end
 
-      # 按键徽标 + 说明，返回总占用宽度
+      # 克制键盘微标（去网页键帽厚框，采用旧金字符 + 淡墨微标）
       def self.key_hint(bmp, x, y, key, label, size: Type::SUB)
-        kw = [Type.measure(bmp, key, size: Type::MICRO).width + 10, 22].max
-        kh = 18
-        bmp.fill_rect(x, y, kw, kh, Theme::ASH_BORDER)
-        bmp.fill_rect(x + 1, y + 1, kw - 2, kh - 2, Theme::INK_DARK)
-        Type.draw(bmp, x, y, kw, kh, key, 1, size: Type::MICRO, color: Theme::GOLD_MUTED, shadow: false)
-        lw = Type.measure(bmp, label, size: size).width + 6
-        Type.draw(bmp, x + kw + 5, y - 1, lw, 20, label, 0, size: size, color: Theme::PAPER_MUTED)
-        kw + 5 + lw
+        kw = Type.measure(bmp, "[#{key}]", size: Type::MICRO, role: :num).width + 4
+        Type.draw(bmp, x, y + 1, kw, 18, "[#{key}]", 0, size: Type::MICRO, role: :num, color: Theme::GOLD_MUTED)
+        lw = Type.measure(bmp, label, size: size, role: :body).width + 6
+        Type.draw(bmp, x + kw + 2, y, lw, 20, label, 0, size: size, role: :body, color: Theme::PAPER_MUTED)
+        kw + 4 + lw
       end
 
       def self.badge(bmp, x, y, text, active: false, color: nil)
-        tw = Type.measure(bmp, text, size: Type::MICRO).width + 12
+        tw = Type.measure(bmp, text, size: Type::MICRO, role: :ui).width + 14
         bh = 18
-        bg = active ? Theme::VERMILION_DARK : Theme::INK_DARK
-        bd = active ? Theme::VERMILION : Theme::ASH_BORDER
-        fg = color || (active ? Theme::PAPER_BRIGHT : Theme::PAPER_MUTED)
-        bmp.fill_rect(x, y, tw, bh, bd)
-        bmp.fill_rect(x + 1, y + 1, tw - 2, bh - 2, bg)
-        Type.draw(bmp, x, y, tw, bh, text, 1, size: Type::MICRO, color: fg)
+        Assets.blit_fit(bmp, x, y, tw, bh, "brushes/focus_ink_sweep.png", active ? 185 : 130)
+        sword_scar(bmp, x + 1, y + bh - 4, [tw - 2, 24].min, 3, active ? 225 : 110) if active
+        fg = color || (active ? Theme::GOLD_TEXT : Theme::PAPER_MUTED)
+        Type.draw(bmp, x, y, tw, bh, text, 1, size: Type::MICRO, role: :ui, color: fg)
         tw
       end
     end
 
-    # 按需缓存面板精灵：仅在几何或样式键变更时重绘，销毁时自动释放 Bitmap
+    # 按需缓存的无硬框水墨面板精灵
     class PanelSprite
       attr_reader :sprite
 
@@ -152,46 +251,31 @@ module RB
         @key = nil
       end
 
-      def set(x, y, w, h, bg: Theme::INK_PANEL, border: Theme::ASH_BORDER,
-              corners: true, accent: :none, shadow: true)
+      def set(x, y, w, h, bg: Theme::INK_PANEL, border: nil,
+              corners: false, accent: :none, shadow: false)
         @sprite.x = x
         @sprite.y = y
-        key = [w, h, bg.red, bg.green, bg.blue, bg.alpha, border.red, border.alpha, corners, accent, shadow]
+        key = [w, h, bg.red, bg.green, bg.blue, bg.alpha, corners, accent]
         if @key != key || !@sprite.bitmap || @sprite.bitmap.disposed?
           @key = key
-          bw = w + (shadow ? 1 : 0)
-          bh = h + (shadow ? 1 : 0)
+          bw = [w, 8].max
+          bh = [h, 8].max
           if !@sprite.bitmap || @sprite.bitmap.disposed? || @sprite.bitmap.width != bw || @sprite.bitmap.height != bh
             @sprite.bitmap.dispose if @sprite.bitmap && !@sprite.bitmap.disposed?
-            @sprite.bitmap = Bitmap.new([bw, 4].max, [bh, 4].max)
+            @sprite.bitmap = Bitmap.new(bw, bh)
           else
             @sprite.bitmap.clear
           end
-          Draw.panel(@sprite.bitmap, 0, 0, w, h, bg: bg, border: border,
-                     corners: corners, accent: accent, shadow: shadow)
+          Draw.ink_wash(@sprite.bitmap, 0, 0, bw, bh, alpha: bg.alpha, accent: accent, torn: corners)
         end
         @sprite.visible = true
       end
 
-      def opacity=(v)
-        @sprite.opacity = v unless @sprite.disposed?
-      end
-
-      def opacity
-        @sprite.disposed? ? 0 : @sprite.opacity
-      end
-
-      def visible=(v)
-        @sprite.visible = v unless @sprite.disposed?
-      end
-
-      def visible
-        !@sprite.disposed? && @sprite.visible
-      end
-
-      def z=(v)
-        @sprite.z = v unless @sprite.disposed?
-      end
+      def opacity=(v); @sprite.opacity = v unless @sprite.disposed?; end
+      def opacity; @sprite.disposed? ? 0 : @sprite.opacity; end
+      def visible=(v); @sprite.visible = v unless @sprite.disposed?; end
+      def visible; !@sprite.disposed? && @sprite.visible; end
+      def z=(v); @sprite.z = v unless @sprite.disposed?; end
 
       def dispose
         return if !@sprite || @sprite.disposed?
@@ -199,22 +283,20 @@ module RB
         @sprite.dispose
       end
 
-      def disposed?
-        !@sprite || @sprite.disposed?
-      end
+      def disposed?; !@sprite || @sprite.disposed?; end
     end
 
-    # 克制斜雨丝动态层（仅共享一张 3x26 位图，每帧零重绘）
+    # 克制斜雨丝动态层
     class RainLayer
-      COUNT = 16
+      COUNT = 18
 
-      def initialize(z = 25, max_opacity = 58)
+      def initialize(z = 25, max_opacity = 54)
         @max_op = max_opacity
         @bmp = Bitmap.new(3, 28)
         28.times do |i|
           dx = 2 - (i * 2 / 27.0).round
-          a = (Math.sin(i * Math::PI / 27.0) * 195).round
-          @bmp.fill_rect(dx, i, 1, 1, Color.new(196, 206, 208, a))
+          a = (Math.sin(i * Math::PI / 27.0) * 185).round
+          @bmp.fill_rect(dx, i, 1, 1, Color.new(188, 200, 204, a))
         end
         @drops = Array.new(COUNT) do |i|
           sp = Sprite.new
@@ -223,7 +305,7 @@ module RB
           sp.x = (i * 43 + 17) % 640
           sp.y = (i * 67 + 29) % 480
           sp.opacity = (max_opacity * (0.45 + 0.55 * ((i % 4) / 3.0))).round
-          [sp, 5.5 + (i % 3) * 1.4, (i % 4)]
+          [sp, 5.2 + (i % 3) * 1.3, (i % 4)]
         end
       end
 
@@ -254,7 +336,7 @@ module RB
       end
     end
 
-    # 通用确认/取消水墨弹窗
+    # 去 SaaS 化确认弹窗（无硬方框与胶囊按钮，使用残卷墨底 + 行楷题字 + 剑痕焦点）
     class ModalConfirm
       def initialize(title, message, confirm_label = "确认", cancel_label = "取消", z = 26000)
         @title = title
@@ -267,8 +349,8 @@ module RB
         @dim.bitmap = Bitmap.new(640, 480)
         @dim.bitmap.fill_rect(0, 0, 640, 480, Theme::INK_OVERLAY)
 
-        @w = 340
-        @h = 154
+        @w = 356
+        @h = 160
         @x = (640 - @w) / 2
         @y = (480 - @h) / 2
         @box = Sprite.new
@@ -303,9 +385,9 @@ module RB
         elsif RB.option('Mouse', true) && Input.rb_mouse_in?
           mx, my = Input.mouse_x - @x, Input.mouse_y - @y
           2.times do |i|
-            bx = 44 + i * 136
+            bx = 56 + i * 136
             by = @h - 46
-            if mx.between?(bx, bx + 116) && my.between?(by, by + 30)
+            if mx.between?(bx, bx + 108) && my.between?(by, by + 30)
               if @index != i && Input.rb_mouse[2]
                 play_cursor; @index = i; redraw
               end
@@ -344,25 +426,27 @@ module RB
       def redraw
         b = @box.bitmap
         b.clear
-        Draw.panel(b, 0, 0, @w, @h, bg: Theme::INK_PANEL_SOLID, border: Theme::ASH_BORDER, corners: true, accent: :top)
-        Type.draw(b, 20, 14, @w - 40, 26, @title, 0, size: Type::TITLE, color: Theme::PAPER_BRIGHT, bold: true)
-        Draw.divider(b, 20, 44, @w - 40, accent_w: 36)
-        Type.draw(b, 22, 56, @w - 44, 42, @message, 0, size: Type::UI, color: Theme::PAPER_WHITE)
+        Draw.ink_wash(b, 0, 0, @w, @h, alpha: 238, accent: :top, torn: true)
+        Type.draw(b, 26, 16, @w - 52, 28, @title, 0, size: 22, role: :inscription, color: Theme::PAPER_BRIGHT)
+        Draw.ink_divider(b, 24, 48, @w - 48)
+        Type.draw(b, 26, 58, @w - 52, 42, @message, 0, size: Type::UI, role: :body, color: Theme::PAPER_WHITE)
         2.times do |i|
-          bx = 44 + i * 136
+          bx = 56 + i * 136
           by = @h - 46
           sel = (@index == i)
-          Draw.panel(b, bx, by, 116, 30,
-                     bg: sel ? Theme::VERMILION_DARK : Theme::INK_DARK,
-                     border: sel ? Theme::VERMILION : Theme::ASH_BORDER,
-                     corners: false, shadow: false)
-          Type.draw(b, bx, by, 116, 30, @labels[i], 1,
-                    size: Type::UI, color: sel ? Theme::PAPER_BRIGHT : Theme::PAPER_MUTED)
+          if sel
+            Assets.blit_fit(b, bx, by, 108, 30, "brushes/focus_ink_sweep.png", 210)
+            Draw.sword_scar(b, bx + 8, by + 26, 92, 4, i == 0 ? 240 : 190)
+            Draw.seal(b, bx + 6, by + 9, 12, 215)
+          end
+          col = sel ? (i == 0 ? Theme::VERMILION_TEXT : Theme::PAPER_BRIGHT) : Theme::PAPER_MUTED
+          Type.draw(b, bx, by + 2, 108, 26, @labels[i], 1,
+                    size: sel ? 20 : 16, role: sel ? :inscription : :ui, color: col)
         end
       end
     end
 
-    # 标题入口与游戏内复用的精简水墨设置面板（即时生效并写回 Rainblood.ini）
+    # 非对称水墨古卷设置浮层（替代 alpha1 居中 SaaS 模态弹窗）
     class QuickSettingsModal
       SCREENS = %w[auto 1 2 3 full].freeze
       SCREEN_NAMES = { 'auto' => '自动等比', '1' => '1× (640×480)', '2' => '2× (1280×960)', '3' => '3× (1920×1440)', 'full' => '全屏等比' }.freeze
@@ -379,7 +463,7 @@ module RB
         [:run,    '默认奔跑'],
         [:mouse,  '鼠标操作'],
         [:anim,   '界面动效'],
-        [:close,  '保存并关闭']
+        [:close,  '合卷返回']
       ].freeze
 
       def initialize(z = 24000)
@@ -389,8 +473,9 @@ module RB
         @dim.z = z
         @dim.bitmap = Bitmap.new(640, 480)
         @dim.bitmap.fill_rect(0, 0, 640, 480, Theme::INK_OVERLAY)
-        @w, @h = 468, 392
-        @x, @y = (640 - @w) / 2, (480 - @h) / 2
+        # 右偏非对称墨云卷轴展开（x>=292 严格避让左侧竖排“雨血之死镇”题字）
+        @w, @h = 336, 428
+        @x, @y = 292, 26
         @sp = Sprite.new
         @sp.z = z + 1
         @sp.x, @sp.y = @x, @y
@@ -428,8 +513,8 @@ module RB
           close_modal
         elsif RB.option('Mouse', true) && Input.rb_mouse_in?
           mx, my = Input.mouse_x - @x, Input.mouse_y - @y
-          row = (my - 58) / 26
-          if mx.between?(20, @w - 20) && row.between?(0, ITEMS.size - 1)
+          row = (my - 76) / 28
+          if mx.between?(18, @w - 18) && row.between?(0, ITEMS.size - 1)
             if @index != row && Input.rb_mouse[2]
               play_cursor; @index = row; redraw
             end
@@ -439,7 +524,7 @@ module RB
                 close_modal
               else
                 dir = mx < @w - 110 ? -1 : 1
-                dir = 1 if mx < 220
+                dir = 1 if mx < 190
                 @index = row
                 adjust(row, dir)
               end
@@ -484,6 +569,7 @@ module RB
         when :font
           nxt = RB.setting('Font', 'kaiti') == 'kaiti' ? 'hei' : 'kaiti'
           RB.set_setting('Font', nxt)
+          Type.clear_cache
         when :bgm
           v = (RB.setting('BGM', '80').to_i + dir * 10).clamp(0, 100)
           RB.set_setting('BGM', v.to_s)
@@ -518,7 +604,7 @@ module RB
       def value_label(key)
         case key
         when :screen then SCREEN_NAMES[RB.setting('Screen', 'auto')] || '自动等比'
-        when :font   then RB.setting('Font', 'kaiti') == 'hei' ? '黑体' : '楷体'
+        when :font   then RB.setting('Font', 'kaiti') == 'hei' ? '黑体' : '楷体/宋体'
         when :bgm    then "#{RB.setting('BGM', '80').to_i}%"
         when :se     then "#{RB.setting('SE', '90').to_i}%"
         when :bspd   then "#{RB.setting('BattleSpeed', '1').to_i}×"
@@ -534,32 +620,46 @@ module RB
       def redraw
         b = @sp.bitmap
         b.clear
-        Draw.panel(b, 0, 0, @w, @h, bg: Theme::INK_PANEL_SOLID, border: Theme::ASH_BORDER, corners: true, accent: :top)
-        Type.draw(b, 24, 14, 240, 26, '游戏设置', 0, size: Type::TITLE, color: Theme::PAPER_BRIGHT, bold: true)
-        Type.draw(b, 240, 18, @w - 264, 20, '与启动器共用配置', 2, size: Type::MICRO, color: Theme::PAPER_DIM)
-        Draw.divider(b, 24, 46, @w - 48, accent_w: 36)
+        Draw.ink_wash(b, 0, 0, @w, @h, alpha: 244, accent: :top, torn: true)
+        Type.draw(b, 24, 18, 200, 30, '卷宗 · 设置', 0, size: 24, role: :inscription, color: Theme::PAPER_BRIGHT)
+        Type.draw(b, 200, 26, @w - 222, 20, '与启动器同步', 2, size: Type::MICRO, role: :body, color: Theme::PAPER_DIM)
+        Draw.ink_divider(b, 22, 56, @w - 44)
         ITEMS.each_with_index do |(key, label), i|
-          ry = 58 + i * 26
+          ry = 76 + i * 28
           sel = (@index == i)
-          Draw.selection_wash(b, 22, ry, @w - 44, 24) if sel
+          if sel
+            Draw.brush_focus(b, 18, ry - 1, @w - 36, 26, scar_w: 76)
+          end
           if key == :close
-            Draw.divider(b, 24, ry - 4, @w - 48, accent_w: 0)
-            Type.draw(b, 24, ry + 2, @w - 48, 22, label, 1, size: Type::UI,
-                      color: sel ? Theme::PAPER_BRIGHT : Theme::GOLD_MUTED, bold: sel)
+            Draw.ink_divider(b, 24, ry - 5, @w - 48)
+            Type.draw(b, 38, ry + 1, @w - 76, 24, label, 0,
+                      size: sel ? 20 : 17, role: sel ? :inscription : :heading,
+                      color: sel ? Theme::PAPER_BRIGHT : Theme::GOLD_MUTED)
           else
-            Type.draw(b, 34, ry + 1, 210, 22, label, 0, size: Type::UI,
+            Type.draw(b, 38, ry + 2, 146, 22, label, 0,
+                      size: 15, role: :body,
                       color: sel ? Theme::PAPER_BRIGHT : Theme::PAPER_WHITE)
-            val = value_label(key)
-            val_text = sel ? "<  #{val}  >" : val
-            Type.draw(b, 250, ry + 1, @w - 280, 22, val_text, 2, size: Type::UI,
-                      color: sel ? Theme::GOLD_MUTED : Theme::PAPER_MUTED)
+            if key == :bgm || key == :se
+              pct = RB.setting(key == :bgm ? 'BGM' : 'SE', key == :bgm ? '80' : '90').to_i.clamp(0, 100)
+              sx = @w - 134
+              b.fill_rect(sx, ry + 11, 56, 4, Theme::INK_DEEP)
+              b.fill_rect(sx + 1, ry + 12, (54 * pct / 100.0).round, 2, sel ? Theme::GOLD_TEXT : Theme::ASH_MIST)
+              Type.draw(b, sx + 60, ry + 2, 50, 22, "#{pct}%", 2,
+                        size: 14, role: :num, color: sel ? Theme::GOLD_TEXT : Theme::PAPER_MUTED)
+            else
+              val = value_label(key)
+              val_text = sel ? "<  #{val}  >" : val
+              Type.draw(b, 174, ry + 2, @w - 198, 22, val_text, 2,
+                        size: 14, role: :num,
+                        color: sel ? Theme::GOLD_TEXT : Theme::PAPER_MUTED)
+            end
           end
         end
-        Draw.divider(b, 24, @h - 36, @w - 48, accent_w: 24)
+        Draw.ink_divider(b, 24, @h - 38, @w - 48)
         x = 24
-        x += Draw.key_hint(b, x, @h - 27, '↑↓', '选择') + 12
-        x += Draw.key_hint(b, x, @h - 27, '←→', '调整') + 12
-        Draw.key_hint(b, x, @h - 27, 'Esc', '保存返回')
+        x += Draw.key_hint(b, x, @h - 28, '↑↓', '择项') + 10
+        x += Draw.key_hint(b, x, @h - 28, '←→', '调校') + 10
+        Draw.key_hint(b, x, @h - 28, 'Esc', '合卷')
       end
     end
   end
@@ -571,6 +671,6 @@ class Window_Base
   def disabled_color; RB::UI::Theme::PAPER_DIM; end
   def system_color; RB::UI::Theme::GOLD_MUTED; end
   def crisis_color; RB::UI::Theme::CRISIS_AMBER; end
-  def knockout_color; RB::UI::Theme::VERMILION_BRIGHT; end
+  def knockout_color; RB::UI::Theme::VERMILION_TEXT; end
   def text_color(n); RB::UI::Theme.text_color(n); end
 end

@@ -1,23 +1,60 @@
 # frozen_string_literal: true
-# 《雨血：死镇 Remastered》统一字体排版与自动换行器
+# 《雨血：死镇 Remastered》v0.3.1 多字体层级排版与自动换行器
+# 严格分离：题字(STXingkai) / 二级(KaiTi, STFangsong) / 正文(STSong, KaiTi) / 数字(SimHei)
 module RB
   module UI
     module Type
-      TITLE_LG = 24
-      TITLE    = 20
-      BODY     = 19
+      TITLE_LG = 28
+      TITLE    = 21
+      BODY     = 18
       UI       = 16
       SUB      = 14
       MICRO    = 12
 
       NO_HEAD_PUNCT = "、。，．！？；：」』）】》…—".freeze
 
-      def self.font_name
-        defined?(RB) && RB.respond_to?(:font) ? RB.font : "SimHei"
+      @role_cache = {}
+
+      def self.clear_cache
+        @role_cache.clear
       end
 
-      def self.apply(bmp, size: UI, color: Theme::PAPER_WHITE, bold: false)
-        bmp.font.name = font_name
+      def self.pick_font(candidates, fallback)
+        candidates.each do |name|
+          return name if Font.exist?(name)
+        end
+        fallback
+      end
+
+      def self.font_name(role = :body)
+        base = defined?(RB) && RB.respond_to?(:font) ? RB.font : "SimHei"
+        hei_pref = defined?(RB) && RB.respond_to?(:setting) && RB.setting("Font", "kaiti") == "hei"
+        key = [role, hei_pref, base]
+        return @role_cache[key] if @role_cache.key?(key)
+
+        chosen = case role
+                 when :inscription
+                   pick_font(%w[STXingkai KaiTi], base)
+                 when :heading
+                   hei_pref ? pick_font(%w[SimHei KaiTi], base) : pick_font(%w[KaiTi STFangsong], base)
+                 when :archive
+                   pick_font(%w[STFangsong STSong KaiTi], base)
+                 when :body
+                   hei_pref ? pick_font(%w[SimHei STSong], base) : pick_font(%w[STSong KaiTi], base)
+                 when :dialogue
+                   hei_pref ? pick_font(%w[SimHei KaiTi], base) : pick_font(%w[KaiTi STSong], base)
+                 when :ui
+                   hei_pref ? pick_font(%w[SimHei KaiTi], base) : pick_font(%w[KaiTi STSong], base)
+                 when :num
+                   pick_font(%w[SimHei STSong], base)
+                 else
+                   base
+                 end
+        @role_cache[key] = chosen
+      end
+
+      def self.apply(bmp, size: UI, color: Theme::PAPER_WHITE, bold: false, role: :ui)
+        bmp.font.name = font_name(role)
         bmp.font.size = size
         bmp.font.color = color
         bmp.font.bold = bold
@@ -25,9 +62,10 @@ module RB
       end
 
       # 使用 Rect 参数签名绘制文本与 1px 墨影，避免污染 5 参数字符测试钩子
-      def self.draw(bmp, x, y, w, h, str, align = 0, size: UI, color: Theme::PAPER_WHITE, bold: false, shadow: true)
+      def self.draw(bmp, x, y, w, h, str, align = 0, size: UI, color: Theme::PAPER_WHITE,
+                    bold: false, shadow: true, role: :ui)
         return if str.nil? || str.empty? || w <= 0 || h <= 0
-        apply(bmp, size: size, color: color, bold: bold)
+        apply(bmp, size: size, color: color, bold: bold, role: role)
         s = str.to_s
         if shadow
           bmp.font.color = Theme::SHADOW
@@ -37,15 +75,15 @@ module RB
         bmp.draw_text(Rect.new(x, y, w, h), s, align)
       end
 
-      def self.measure(bmp, str, size: UI, bold: false)
-        apply(bmp, size: size, color: Theme::PAPER_WHITE, bold: bold)
+      def self.measure(bmp, str, size: UI, bold: false, role: :ui)
+        apply(bmp, size: size, color: Theme::PAPER_WHITE, bold: bold, role: role)
         bmp.text_size(str.to_s)
       end
 
       # 按像素宽度将含控制符的文本自动换行，并跨行延续 \C[n] 状态
-      def self.wrap(bmp, raw_text, max_w, size: BODY)
+      def self.wrap(bmp, raw_text, max_w, size: BODY, role: :dialogue)
         return [] if raw_text.nil? || raw_text.empty?
-        apply(bmp, size: size, color: Theme::PAPER_WHITE)
+        apply(bmp, size: size, color: Theme::PAPER_WHITE, role: role)
         cw = {}
         out = []
         active_color = nil
