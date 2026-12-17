@@ -11,7 +11,7 @@ using System.Runtime.InteropServices;
 using System.Reflection;
 
 [assembly: AssemblyTitle("雨血：死镇 · 启动器")]
-[assembly: AssemblyVersion("0.2.0.0")]
+[assembly: AssemblyVersion("0.2.1.0")]
 
 internal static class Palette {
     internal static readonly Color Paper = Color.FromArgb(235, 230, 215);
@@ -368,7 +368,7 @@ internal sealed class Launcher : Form {
         StartPosition=FormStartPosition.CenterScreen;
         BackColor=Palette.Ink;
         DoubleBuffered=true;
-        Text="雨血：死镇   ·   试玩版   v0.2";
+        Text="雨血：死镇   ·   试玩版   v0.2.1";
         Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         Rectangle area=Screen.FromPoint(Cursor.Position).WorkingArea;
         using (Graphics desktop=Graphics.FromHwnd(IntPtr.Zero))

@@ -1,5 +1,5 @@
 module RB
-  UI_VERSION = "0.2"
+  UI_VERSION = "0.2.1"
   @settings={}
   File.readlines("Rainblood.ini").each do |l|
     k,v=l.strip.split("=",2)
@@ -49,8 +49,10 @@ module RB
   end
   def self.tick
     if @note && Time.now>@until
-      @note.bitmap.dispose
-      @note.dispose
+      if !@note.disposed?
+        @note.bitmap.dispose if @note.bitmap && !@note.bitmap.disposed?
+        @note.dispose
+      end
       @note=nil
     end
   end

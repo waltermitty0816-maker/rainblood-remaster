@@ -17,11 +17,14 @@ module RB::Intro
   end
   def self.clear
     if @badge
-      @badge.bitmap.dispose
-      @badge.dispose
+      if !@badge.disposed?
+        @badge.bitmap.dispose if @badge.bitmap && !@badge.bitmap.disposed?
+        @badge.dispose
+      end
       @badge=nil
     end
     @held=0
+    @last_held=nil
   end
   def self.requested?
     unless part && free_of_questions?
@@ -39,11 +42,15 @@ module RB::Intro
       b.font.size=17
       b.draw_text(0,0,141,30,"按住 Esc 跳过",1)
       @held=0
+      @last_held=nil
     end
     @held=Input.raw_key_states[41] ? @held+1 : 0
-    b=@badge.bitmap
-    b.fill_rect(0,29,141,3,Color.new(68,62,57))
-    b.fill_rect(0,29,[141,@held*141/16].min,3,Color.new(215,85,63)) if @held>0
+    if @held!=@last_held
+      @last_held=@held
+      b=@badge.bitmap
+      b.fill_rect(0,29,141,3,Color.new(68,62,57))
+      b.fill_rect(0,29,[141,@held*141/16].min,3,Color.new(215,85,63)) if @held>0
+    end
     @held>=16 || (RB.mouse_click? && (483...624).include?(Input.mouse_x) && (433...465).include?(Input.mouse_y))
   end
   def self.advance(scene)
