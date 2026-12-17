@@ -1,0 +1,25 @@
+# DECISIONS.md — 《雨血：死镇 Remastered》技术与设计决策记录
+
+> 整合自 `docs/decisions/v0.3-技术决策记录.md` 并持续追加后续架构决策。
+
+## ADR-001：保留 640×480 逻辑画布与显示端 Lanczos3 高清缩放
+- **背景**：v0.2 启用 `enableHires=true` (`framebufferScalingFactor=2.0`) 触发固定版本 `mkxp-z` (`a8f9d9e`) 内部 `GLScissorBox` 状态缓存与 PingPong FBO 切换不同步缺陷，导致 1/4 裁切黑屏与闪烁。
+- **决策**：稳定主线严格维持 `enableHires=False`、三项缩放因子 `1.0`、`smoothScaling=3` (Lanczos3)、`smoothScalingDown=2`、`fontHinting=0`、`vsync=True`。
+- **影响**：零引擎 `BUG:` 警告、零闪烁、10 分钟稳定运行无内存泄漏。任何 v0.5 高清渲染方案必须先在 `work/experiments/hd_render/` 通过 0 闪烁独立实测，严禁直接污染主线。
+
+## ADR-002：采用独立 Sprite / 材质图册与受管 UI 图层替代原生 Windowskin
+- **背景**：RGSS1 `Window` 默认矩形边框与半透明灰框无法表达《雨血》“雨夜、古卷、残剑、血痕”水墨气质。
+- **决策**：保留原生 `Window_*` 类的状态机、焦点与滚动契约以保证事件解释器与自动化测试兼容，将其默认 `opacity` 置 `0`、清空 `cursor_rect`，由受管 `Sprite` 组合真实水墨透明素材（`Graphics/UI/`）进行非对称、无硬框渲染。
+
+## ADR-003：保障测试契约与原始战斗/对话语义零破坏
+- **决策**：
+  1. `Window_FukiMessage` 主对白逐字绘制维持 5 参数 `draw_text(x, y, w, h, c)`，阴影与装饰文字使用 2 参数 `draw_text(Rect.new(...), str)`；`\C[6]` 保持 `blue == 128`。
+  2. `Scene_Battle` 保留 `@actor_command_window` `0..4` 索引、`@skill_window`/`@item_window` `@data` 与 `RB::EnemyBars#debug_bars` 接口。
+  3. 严禁修改 `phase4` 幻杀反击步骤 `5→7→6`、状态 `20/26` 判定及 `CE10/CE11` 胜利回调。
+  4. **真实机制校准**：`012.rb` `attack_effect` 不增加杀气，所有 UI 说明文案必须以代码实证为准，禁止臆造机制。
+
+## ADR-004：游戏内设置与外部启动器共用 `Rainblood.ini`
+- **决策**：沿用 `Rainblood.ini` 的 `[Options]` 节作为唯一真实配置源，游戏内与启动器双向无损保留各自扩展键。
+
+## ADR-005：UI 视觉升级至 v2.0（禁止 AI 模板化矩形与均质高亮）
+- **决策**：废除 `alpha1` 中通用的 1px 青灰方框 + 5px 金角标 + 红竖线渐隐条模板。全面引入 `assets/ui/` 原创透明水墨素材，区分标题（开放红丝/枯笔牵引）、对白（漫散墨底+融合头像）、战斗（局部压暗无硬框+手绘墨血/剑气槽）各自的构图语法，并严格控制朱砂使用面积。

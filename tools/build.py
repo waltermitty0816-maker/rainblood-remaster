@@ -39,9 +39,11 @@ def assemble(test=None,modern=False,full=False):
     extra=[]
     if full:
         base_mods=['controls','input','fx','save_features','reader','intro','auto','enemy_bars','battle']
-        ui_mods=['ui/theme','ui/typography','ui/animation','ui/components','ui/title','ui/dialogue','ui/battle']
+        ui_mods=['ui/theme','ui/typography','ui/animation','ui/assets','ui/components','ui/title','ui/dialogue','ui/battle']
         for f in base_mods+ui_mods:
-            extra.append(plugin(len(extra),SRC/(f+'.rb'),f.replace('/','_')))
+            p=SRC/(f+'.rb')
+            if p.is_file():
+                extra.append(plugin(len(extra),p,f.replace('/','_')))
     if test:
         suite={'skip':['playthrough','bars_check','auto_check'],
                'combat':['playthrough','bars_check','auto_check']}.get(test,[test])
@@ -67,7 +69,17 @@ def verify():
         if hashlib.sha256((BASE/name).read_bytes()).hexdigest()!=sha:raise ValueError(name)
     return expected
 
-def build(dest,test=None,modern=False,full=False,fast=False):
+def sync_extra_assets(src_dir, dst_dir):
+    if not src_dir.is_dir():
+        return
+    for p in src_dir.rglob('*.png'):
+        rel = p.relative_to(src_dir)
+        t = dst_dir / rel
+        if not t.exists() or hashlib.sha256(t.read_bytes()).hexdigest() != hashlib.sha256(p.read_bytes()).hexdigest():
+            t.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(p, t)
+
+def build(dest,test=None,modern=False,full=False,fast=False,hd=False):
     data=assemble(test,modern,full)
     files=verify()
     if dest.exists():
@@ -84,6 +96,10 @@ def build(dest,test=None,modern=False,full=False,fast=False):
         if not target.exists() or hashlib.sha256(target.read_bytes()).hexdigest()!=sha:
             target.parent.mkdir(exist_ok=True,parents=True)
             shutil.copy2(BASE/name,target)
+    if modern and full:
+        sync_extra_assets(ROOT/'assets'/'ui', dest/'Graphics'/'UI')
+        if hd:
+            sync_extra_assets(ROOT/'assets'/'hd', dest/'Graphics'/'HD')
     (dest/'Data/Scripts.rxdata').write_bytes(data)
     if test=='legacy':
         for slot in (BASE/'Save').glob('Yuxue1_*'):
@@ -103,8 +119,9 @@ if __name__=='__main__':
     p.add_argument('--modern',action='store_true')
     p.add_argument('--full',action='store_true')
     p.add_argument('--fast',action='store_true')
+    p.add_argument('--hd',action='store_true')
     a=p.parse_args()
     if not a.name.replace('-','').replace('_','').replace('.','').isalnum() or a.name.startswith('.') or a.name.endswith('.'):p.error('Invalid directory')
     if not a.test and not (a.modern and a.full and not a.fast):p.error('Incomplete preview')
-    build((WORK if a.test else ROOT/'builds')/a.name,a.test,a.modern,a.full,a.fast)
+    build((WORK if a.test else ROOT/'builds')/a.name,a.test,a.modern,a.full,a.fast,a.hd)
 
