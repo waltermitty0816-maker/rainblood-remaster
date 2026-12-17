@@ -41,6 +41,7 @@ module Input
     def rb_mouse; [@rb_mx || -1, @rb_my || -1, @rb_mmoved]; end
     def rb_mouse_in?; !respond_to?(:mouse_in_window?) || mouse_in_window?; end
     def update
+      RB.begin_input
       rb_orig_update
       rb_sync_keys
       @rb_sim_c = false
@@ -90,8 +91,14 @@ module Input
 end
 
 module RB
+  def self.begin_input
+    @click_used=false
+  end
+  def self.consume_click
+    @click_used=true
+  end
   def self.mouse_click?
-    option('Mouse', true) && Input.rb_mouse_in? && defined?(Input::MOUSELEFT) ? !!Input.rb_orig_trigger?(Input::MOUSELEFT) : false
+    !@click_used && option('Mouse', true) && Input.rb_mouse_in? && defined?(Input::MOUSELEFT) ? !!Input.rb_orig_trigger?(Input::MOUSELEFT) : false
   end
   def self.right_click?
     option('Mouse', true) && Input.rb_mouse_in? && defined?(Input::MOUSERIGHT) ? !!Input.rb_orig_trigger?(Input::MOUSERIGHT) : false

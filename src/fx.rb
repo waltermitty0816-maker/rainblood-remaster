@@ -12,9 +12,18 @@ module RB::FX
     # 仅首次与场景切换同步配置，避免热循环读文件（外部改配置可调 RB::FX.reload）
     def reload
       @bgm, @se = int_cfg('BGM', 80, 0, 100), int_cfg('SE', 90, 0, 100)
-      @run, @bspd = !!RB.option('AlwaysRun', false), int_cfg('BattleSpeed', 1, 1, 3)
+      @run, @bspd = !!RB.option('AlwaysRun', false), @session_speed || int_cfg('BattleSpeed', 1, 1, 3)
     end
     def sync; sid = $scene.object_id; return if @sid == sid; @sid = sid; reload; end
+    def speed
+      sync
+      @bspd
+    end
+    def speed=(value)
+      sync
+      @bspd=value.to_i.clamp(1,3)
+      @session_speed=@bspd
+    end
     def vol(v, k); sync; ((v.nil? ? 100 : v).to_f * (k == :bgm ? @bgm : @se) / 100.0).round.clamp(0, 100); end
     def dash?
       sync; return false if $game_system&.map_interpreter&.running? || $game_temp&.message_window_showing

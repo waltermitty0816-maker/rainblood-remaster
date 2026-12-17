@@ -1,4 +1,5 @@
 module RB
+  UI_VERSION = "0.2"
   @settings={}
   File.readlines("Rainblood.ini").each do |l|
     k,v=l.strip.split("=",2)
@@ -11,30 +12,40 @@ module RB
     setting(k,default ? "1" : "0")=="1"
   end
   def self.font
-    setting("Font","kaiti")=="hei" ? "SimHei" : "KaiTi"
+    @font ||= begin
+      choices = %w[KaiTi SimHei]
+      choices.reverse! if setting("Font","kaiti")=="hei"
+      choices.find { |name| Font.exist?(name) } || "SimSun"
+    end
+  end
+  def self.edge?(scancode)
+    @pressed && @pressed[scancode]
   end
   def self.hit?(vk)
     @pressed && @pressed[vk-112+58]
   end
   def self.toast(msg)
+    compact=msg.start_with?("已自动存档", "已快速存档")
     if !@note || @note.disposed?
       @note=Sprite.new
       @note.z=31000
-      @note.bitmap=Bitmap.new(460,36)
-      @note.x=90
-      @note.y=12
+      @note.bitmap=Bitmap.new(520,36)
     end
     b=@note.bitmap
     b.clear
     b.font.name=font
-    b.font.size=19
-    w=[b.text_size(msg).width+42,460].min
-    x=(460-w)/2
-    b.fill_rect(x,0,w,36,Color.new(18,20,21,238))
-    b.fill_rect(x,0,4,36,Color.new(178,55,40))
-    b.draw_text(x+5,0,w-10,36,msg,1)
+    b.font.size=compact ? 15 : 18
+    msg=msg.gsub(/ +F([89]) 读取/) { " · F#{$1} 读取" }
+    w=[b.text_size(msg).width+(compact ? 22 : 34),520].min
+    h=compact ? 25 : 34
+    @note.x=compact ? 12 : (640-w)/2
+    @note.y=compact ? 480-h-12 : 12
+    b.fill_rect(0,0,w,h,Color.new(17,20,20,224))
+    b.fill_rect(0,0,3,h,Color.new(177,61,46))
+    b.font.color=Color.new(247,241,222)
+    b.draw_text(3,0,w-3,h,msg,1)
     @note.opacity=255
-    @until=Time.now+2.7
+    @until=Time.now+(compact ? 1.65 : 2.7)
   end
   def self.tick
     if @note && Time.now>@until
@@ -57,7 +68,7 @@ class << RB
   def track_keys
     keys=Input.raw_key_states
     @pressed={}
-    [62,65,66].each { |n| @pressed[n]=keys[n] && !(@previous && @previous[n]) }
+    [62,63,64,65,66,30,31,32,89,90,91].each { |n| @pressed[n]=keys[n] && !(@previous && @previous[n]) }
     @previous=keys
   end
 end

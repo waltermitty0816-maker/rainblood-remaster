@@ -11,7 +11,7 @@ using System.Runtime.InteropServices;
 using System.Reflection;
 
 [assembly: AssemblyTitle("雨血：死镇 · 启动器")]
-[assembly: AssemblyVersion("0.1.0.0")]
+[assembly: AssemblyVersion("0.2.0.0")]
 
 internal static class Palette {
     internal static readonly Color Paper = Color.FromArgb(235, 230, 215);
@@ -339,8 +339,8 @@ internal sealed class Launcher : Form {
                 string original=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Fonts),face);
                 if (!File.Exists(path) && File.Exists(original)) File.Copy(original,path);
             }
-            if(!File.Exists(Path.Combine(fonts,prefs["Font"]=="hei"?"simhei.ttf":"simkai.ttf"))) {
-                Note("本机缺少所选字体，请切换字体",true);return;
+            if(!File.Exists(Path.Combine(fonts,"simhei.ttf")) && !File.Exists(Path.Combine(fonts,"simkai.ttf"))) {
+                Note("请先安装楷体或黑体",true);return;
             }
             Directory.CreateDirectory(Path.Combine(folder,"Save"));
             play.Enabled=false;
@@ -368,7 +368,7 @@ internal sealed class Launcher : Form {
         StartPosition=FormStartPosition.CenterScreen;
         BackColor=Palette.Ink;
         DoubleBuffered=true;
-        Text="雨血：死镇   ·   试玩版   v0.1";
+        Text="雨血：死镇   ·   试玩版   v0.2";
         Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         Rectangle area=Screen.FromPoint(Cursor.Position).WorkingArea;
         using (Graphics desktop=Graphics.FromHwnd(IntPtr.Zero))
@@ -403,7 +403,8 @@ internal sealed class Launcher : Form {
         Toggle("AlwaysRun","默认奔跑",432,150);
         Toggle("AutoSave","自动存档",624,150);
         Toggle("Mouse","鼠标菜单",817,160);
-        Caption("常用按键",432,371,158,31,body,Palette.Paper);
+        Caption("常用按键",432,371,140,31,body,Palette.Paper);
+        Caption("F6  自动战斗     F7  调速     长按 Esc  跳片头",634,371,350,31,small,Palette.Warm);
         Hint("Shift","按住切换走跑",432,408,112);
         Hint("Tab","按住加速",432,440,112);
         confirmHint=Hint("空格 / E","确认与对话",432,472,112);

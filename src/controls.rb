@@ -14,12 +14,12 @@ module RB
   def self.patch_guide
     list=$data_common_events[94].list
     keys=setting("MoveKeys","WSAD")
-    list[6].parameters[0]="方向键或 #{keys[0]} #{keys[1]} #{keys[2]} #{keys[3]} 移动，Shift 切换奔跑。"
+    list[6].parameters[0]="方向键或 #{keys[0]} #{keys[1]} #{keys[2]} #{keys[3]} 移动，按住 Shift 切换走跑。"
     list[7].parameters[0]="空格 / #{setting('ActionKey','E')} 确认，Esc 菜单或取消。"
     list[8].parameters[0]="F1 对话回顾，F12 暂停，按住 Tab 加速。"
     list[10].parameters[0]="自由行动时停步按 F5 快存，双按 F9 快读。"
     if list[11].code==0
-      list.insert(11,RPG::EventCommand.new(401,1,["双按 F8 读取自动存档。"]))
+      list.insert(11,RPG::EventCommand.new(401,1,["双按 F8 读取自动存档。F6 自动战斗，F7 调速。"]))
     end
   end
 end

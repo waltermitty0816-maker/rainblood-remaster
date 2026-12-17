@@ -38,10 +38,12 @@ def assemble(test=None,modern=False,full=False):
         adapt(items)
     extra=[]
     if full:
-        for f in ['controls','input','fx','save_features','reader']:
+        for f in ['controls','input','fx','save_features','reader','intro','auto','enemy_bars','battle']:
             extra.append(plugin(len(extra),SRC/(f+'.rb')))
     if test:
-        for f in ['capture',test]:
+        suite={'skip':['playthrough','bars_check','auto_check'],
+               'combat':['playthrough','bars_check','auto_check']}.get(test,[test])
+        for f in ['capture']+suite:
             extra.append(plugin(len(extra),TESTS/(f+'.rb')))
         main=decode(zlib.decompress(items[-1][2]))[0].replace('\r','')
         main=main.split('rescue Errno::ENOENT')[0] + '''
@@ -95,7 +97,7 @@ def build(dest,test=None,modern=False,full=False,fast=False):
 if __name__=='__main__':
     p=argparse.ArgumentParser()
     p.add_argument('name')
-    p.add_argument('--test',choices=['playthrough','smoke','slots','legacy','review'])
+    p.add_argument('--test',choices=['playthrough','smoke','slots','legacy','review','dialogue','skip','combat'])
     p.add_argument('--modern',action='store_true')
     p.add_argument('--full',action='store_true')
     p.add_argument('--fast',action='store_true')
@@ -103,3 +105,4 @@ if __name__=='__main__':
     if not a.name.replace('-','').replace('_','').replace('.','').isalnum() or a.name.startswith('.') or a.name.endswith('.'):p.error('Invalid directory')
     if not a.test and not (a.modern and a.full and not a.fast):p.error('Incomplete preview')
     build((WORK if a.test else ROOT/'builds')/a.name,a.test,a.modern,a.full,a.fast)
+

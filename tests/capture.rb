@@ -1,7 +1,9 @@
 module RBTest
   def self.shot(name)
     if Graphics.respond_to?(:screenshot)
-      Graphics.screenshot(name+".png")
+      snap=Graphics.snap_to_bitmap
+      (snap.hires || snap).to_file(name+".png")
+      snap.dispose
     else
       title = "\0" * 256
       Win32API.new('kernel32','GetPrivateProfileStringA','pppplp','l').call("Game","Title","",title,255,".\\Game.ini")
@@ -14,3 +16,4 @@ module RBTest
     end
   end
 end
+
