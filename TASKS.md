@@ -3,9 +3,9 @@
 | 任务编号 | 所属版本 | 任务名称 | 优先级 | 前置依赖 | 当前状态 | 负责代理 | 修改/产出文件 | 测试结果 | 实际交付位置 | 未解决问题 |
 |---|---|---|---|---|---|---|---|---|---|---|
 | `T00` | v0.3.1 | 项目治理文档、目录与构建升级 | P0 | — | 已完成 | Agent 01 | `AGENTS.md` 等 10 份文档, `tools/build.py`, `tools/modern.py` | PASS (`v31smoke`) | 根目录 & `tools/` | 待确认 `STXingkai`/`STSong` 渲染效果 |
-| `T00b` | v0.3.1 | AAA 游戏 UI 视觉研究与 v2.0 规范 | P0 | `T00` | 进行中 | Agent 02 | `docs/design/AAA-UI视觉研究.md`, `docs/design/v0.3-UI设计规范.md` | — | `docs/design/` | — |
-| `T00c` | v0.3.1 | 原创水墨 UI 素材与 3 套构图方案 | P0 | `T00b` | 待启动 | Agent 02/03/05 | `assets/ui/**`, `assets/previews/proposals/**` | — | `assets/ui/`, `assets/previews/` | — |
-| `T01` | v0.3.1 | 标题界面二次艺术重制 | P0 | `T00c` | 待启动 | Agent 03 | `src/ui/title.rb`, `src/ui/theme.rb`, `src/ui/assets.rb` | 待测 | `src/ui/title.rb` | 需消除 alpha1 右侧矩形框与卡片 |
+| `T00b` | v0.3.1 | AAA 游戏 UI 视觉研究与 v2.0 规范 | P0 | `T00` | 已完成 | Agent 02 | `docs/design/AAA-UI视觉研究.md`, `docs/design/v0.3-UI设计规范.md` | — | `docs/design/` | 完成8款AAA调研与原图实测取样 |
+| `T00c` | v0.3.1 | 原创水墨 UI 素材与 3 套构图方案 | P0 | `T00b` | 已完成 | Agent 02/03/05 | `assets/ui/**` (17 张透明PNG), `assets/previews/proposals/**` (8张图) | 经 `read_file` 视觉验收通过 | `assets/ui/`, `assets/previews/proposals/` | — |
+| `T01` | v0.3.1 | 标题界面二次艺术重制 | P0 | `T00c` | 进行中 | Agent 03 | `src/ui/title.rb`, `src/ui/theme.rb`, `src/ui/assets.rb` | 待测 | `src/ui/title.rb` | — |
 | `T02` | v0.3.1 | 对白系统与 F1 回看二次艺术重制 | P0 | `T00c` | 待启动 | Agent 03 | `src/ui/dialogue.rb`, `src/reader.rb` | 待测 | `src/ui/dialogue.rb` | 需强化头像融合并记录说话者 |
 | `T03` | v0.3.1 | 战斗 HUD 二次艺术重制 | P0 | `T00c` | 待启动 | Agent 05 | `src/ui/battle.rb`, `src/enemy_bars.rb` | 待测 | `src/ui/battle.rb` | 必须移除“攻击积蓄杀气”错误文案 |
 | `T04` | v0.3.2 | 游戏内主菜单重制 | P1 | `T01-T03` | 未开始 | Agent 04 | `src/ui/menu.rb` | — | — | 须按已实现功能裁剪菜单项 |

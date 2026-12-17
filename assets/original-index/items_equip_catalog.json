@@ -1,0 +1,2102 @@
+{
+  "schema_version": "1.0.0",
+  "source": [
+    "Game/Data/Items.rxdata",
+    "Game/Data/Weapons.rxdata",
+    "Game/Data/Armors.rxdata",
+    "Game/Data/Actors.rxdata",
+    "Game/Data/Classes.rxdata",
+    "Game/Data/Enemies.rxdata",
+    "Game/Data/CommonEvents.rxdata"
+  ],
+  "counts": {
+    "item_total_slots": 60,
+    "named_items": 53,
+    "rainblood_active_items": 20,
+    "weapon_total_slots": 33,
+    "named_weapons": 1,
+    "armor_total_slots": 1,
+    "named_armors": 1
+  },
+  "inventory_rules": {
+    "max_stack_per_item": 99,
+    "max_gold": 9999999,
+    "shops_in_game": 0,
+    "hp_sp_formula": "recover = max_stat * rate / 100 + fixed (work/scripts/012.rb#269-270)"
+  },
+  "items": [
+    {
+      "id": 1,
+      "name": "回复剂",
+      "description": "己方单体 HP 回复。",
+      "icon_name": "021-Potion01",
+      "price": 50,
+      "occasion": 0,
+      "occasion_label": "通用(平时与战斗)",
+      "consumable": true,
+      "scope": 3,
+      "scope_label": "己方单体",
+      "hit": 100,
+      "variance": 0,
+      "recover": {
+        "hp_rate": 0,
+        "hp_fixed": 500,
+        "sp_rate": 0,
+        "sp_fixed": 0
+      },
+      "parameter_boost": {
+        "type": 0,
+        "type_label": "无",
+        "points": 0
+      },
+      "plus_state_ids": [],
+      "minus_state_ids": [],
+      "common_event_id": 0,
+      "common_event_name": null,
+      "common_event_summary": null,
+      "category_tag": "消耗品",
+      "secondary_tags": [],
+      "origin_status": "rmxp_template_unused",
+      "event_refs": [],
+      "enemy_drops": []
+    },
+    {
+      "id": 2,
+      "name": "超回复剂",
+      "description": "己方单体 HP 回复。",
+      "icon_name": "021-Potion01",
+      "price": 150,
+      "occasion": 0,
+      "occasion_label": "通用(平时与战斗)",
+      "consumable": true,
+      "scope": 3,
+      "scope_label": "己方单体",
+      "hit": 100,
+      "variance": 0,
+      "recover": {
+        "hp_rate": 0,
+        "hp_fixed": 2000,
+        "sp_rate": 0,
+        "sp_fixed": 0
+      },
+      "parameter_boost": {
+        "type": 0,
+        "type_label": "无",
+        "points": 0
+      },
+      "plus_state_ids": [],
+      "minus_state_ids": [],
+      "common_event_id": 0,
+      "common_event_name": null,
+      "common_event_summary": null,
+      "category_tag": "消耗品",
+      "secondary_tags": [],
+      "origin_status": "rmxp_template_unused",
+      "event_refs": [],
+      "enemy_drops": []
+    },
+    {
+      "id": 3,
+      "name": "完全回复剂",
+      "description": "己方单体 HP 回复。",
+      "icon_name": "021-Potion01",
+      "price": 450,
+      "occasion": 0,
+      "occasion_label": "通用(平时与战斗)",
+      "consumable": true,
+      "scope": 3,
+      "scope_label": "己方单体",
+      "hit": 100,
+      "variance": 0,
+      "recover": {
+        "hp_rate": 0,
+        "hp_fixed": 9999,
+        "sp_rate": 0,
+        "sp_fixed": 0
+      },
+      "parameter_boost": {
+        "type": 0,
+        "type_label": "无",
+        "points": 0
+      },
+      "plus_state_ids": [],
+      "minus_state_ids": [],
+      "common_event_id": 0,
+      "common_event_name": null,
+      "common_event_summary": null,
+      "category_tag": "消耗品",
+      "secondary_tags": [],
+      "origin_status": "rmxp_template_unused",
+      "event_refs": [],
+      "enemy_drops": []
+    },
+    {
+      "id": 4,
+      "name": "香水",
+      "description": "己方单体 SP 回复。",
+      "icon_name": "022-Potion02",
+      "price": 100,
+      "occasion": 0,
+      "occasion_label": "通用(平时与战斗)",
+      "consumable": true,
+      "scope": 3,
+      "scope_label": "己方单体",
+      "hit": 100,
+      "variance": 0,
+      "recover": {
+        "hp_rate": 0,
+        "hp_fixed": 0,
+        "sp_rate": 0,
+        "sp_fixed": 500
+      },
+      "parameter_boost": {
+        "type": 0,
+        "type_label": "无",
+        "points": 0
+      },
+      "plus_state_ids": [],
+      "minus_state_ids": [],
+      "common_event_id": 0,
+      "common_event_name": null,
+      "common_event_summary": null,
+      "category_tag": "消耗品",
+      "secondary_tags": [],
+      "origin_status": "rmxp_template_unused",
+      "event_refs": [],
+      "enemy_drops": []
+    },
+    {
+      "id": 5,
+      "name": "高级香水",
+      "description": "己方单体 SP 回复。",
+      "icon_name": "022-Potion02",
+      "price": 300,
+      "occasion": 0,
+      "occasion_label": "通用(平时与战斗)",
+      "consumable": true,
+      "scope": 3,
+      "scope_label": "己方单体",
+      "hit": 100,
+      "variance": 0,
+      "recover": {
+        "hp_rate": 0,
+        "hp_fixed": 0,
+        "sp_rate": 0,
+        "sp_fixed": 2000
+      },
+      "parameter_boost": {
+        "type": 0,
+        "type_label": "无",
+        "points": 0
+      },
+      "plus_state_ids": [],
+      "minus_state_ids": [],
+      "common_event_id": 0,
+      "common_event_name": null,
+      "common_event_summary": null,
+      "category_tag": "消耗品",
+      "secondary_tags": [],
+      "origin_status": "rmxp_template_unused",
+      "event_refs": [],
+      "enemy_drops": []
+    },
+    {
+      "id": 6,
+      "name": "超级香水",
+      "description": "己方单体 SP 回复。",
+      "icon_name": "022-Potion02",
+      "price": 900,
+      "occasion": 0,
+      "occasion_label": "通用(平时与战斗)",
+      "consumable": true,
+      "scope": 3,
+      "scope_label": "己方单体",
+      "hit": 100,
+      "variance": 0,
+      "recover": {
+        "hp_rate": 0,
+        "hp_fixed": 0,
+        "sp_rate": 0,
+        "sp_fixed": 9999
+      },
+      "parameter_boost": {
+        "type": 0,
+        "type_label": "无",
+        "points": 0
+      },
+      "plus_state_ids": [],
+      "minus_state_ids": [],
+      "common_event_id": 0,
+      "common_event_name": null,
+      "common_event_summary": null,
+      "category_tag": "消耗品",
+      "secondary_tags": [],
+      "origin_status": "rmxp_template_unused",
+      "event_refs": [],
+      "enemy_drops": []
+    },
+    {
+      "id": 7,
+      "name": "圣灵药",
+      "description": "己方单体 HP/SP 回复。",
+      "icon_name": "023-Potion03",
+      "price": 600,
+      "occasion": 0,
+      "occasion_label": "通用(平时与战斗)",
+      "consumable": true,
+      "scope": 3,
+      "scope_label": "己方单体",
+      "hit": 100,
+      "variance": 0,
+      "recover": {
+        "hp_rate": 0,
+        "hp_fixed": 2000,
+        "sp_rate": 0,
+        "sp_fixed": 2000
+      },
+      "parameter_boost": {
+        "type": 0,
+        "type_label": "无",
+        "points": 0
+      },
+      "plus_state_ids": [],
+      "minus_state_ids": [],
+      "common_event_id": 0,
+      "common_event_name": null,
+      "common_event_summary": null,
+      "category_tag": "消耗品",
+      "secondary_tags": [],
+      "origin_status": "rmxp_template_unused",
+      "event_refs": [],
+      "enemy_drops": []
+    },
+    {
+      "id": 8,
+      "name": "完全圣灵药",
+      "description": "己方单体 HP/SP 回复。",
+      "icon_name": "023-Potion03",
+      "price": 1200,
+      "occasion": 0,
+      "occasion_label": "通用(平时与战斗)",
+      "consumable": true,
+      "scope": 3,
+      "scope_label": "己方单体",
+      "hit": 100,
+      "variance": 0,
+      "recover": {
+        "hp_rate": 0,
+        "hp_fixed": 9999,
+        "sp_rate": 0,
+        "sp_fixed": 9999
+      },
+      "parameter_boost": {
+        "type": 0,
+        "type_label": "无",
+        "points": 0
+      },
+      "plus_state_ids": [],
+      "minus_state_ids": [],
+      "common_event_id": 0,
+      "common_event_name": null,
+      "common_event_summary": null,
+      "category_tag": "消耗品",
+      "secondary_tags": [],
+      "origin_status": "rmxp_template_unused",
+      "event_refs": [],
+      "enemy_drops": []
+    },
+    {
+      "id": 9,
+      "name": "滋补剂",
+      "description": "己方单体战斗不能回复。",
+      "icon_name": "024-Potion04",
+      "price": 150,
+      "occasion": 0,
+      "occasion_label": "通用(平时与战斗)",
+      "consumable": true,
+      "scope": 5,
+      "scope_label": "己方单体(HP 0)",
+      "hit": 100,
+      "variance": 0,
+      "recover": {
+        "hp_rate": 50,
+        "hp_fixed": 0,
+        "sp_rate": 0,
+        "sp_fixed": 0
+      },
+      "parameter_boost": {
+        "type": 0,
+        "type_label": "无",
+        "points": 0
+      },
+      "plus_state_ids": [],
+      "minus_state_ids": [
+        1
+      ],
+      "common_event_id": 0,
+      "common_event_name": null,
+      "common_event_summary": null,
+      "category_tag": "消耗品",
+      "secondary_tags": [],
+      "origin_status": "rmxp_template_unused",
+      "event_refs": [],
+      "enemy_drops": []
+    },
+    {
+      "id": 10,
+      "name": "完全滋补剂",
+      "description": "己方单体战斗不能回复。",
+      "icon_name": "024-Potion04",
+      "price": 350,
+      "occasion": 0,
+      "occasion_label": "通用(平时与战斗)",
+      "consumable": true,
+      "scope": 5,
+      "scope_label": "己方单体(HP 0)",
+      "hit": 100,
+      "variance": 0,
+      "recover": {
+        "hp_rate": 100,
+        "hp_fixed": 0,
+        "sp_rate": 0,
+        "sp_fixed": 0
+      },
+      "parameter_boost": {
+        "type": 0,
+        "type_label": "无",
+        "points": 0
+      },
+      "plus_state_ids": [],
+      "minus_state_ids": [
+        1
+      ],
+      "common_event_id": 0,
+      "common_event_name": null,
+      "common_event_summary": null,
+      "category_tag": "消耗品",
+      "secondary_tags": [],
+      "origin_status": "rmxp_template_unused",
+      "event_refs": [],
+      "enemy_drops": []
+    },
+    {
+      "id": 11,
+      "name": "解毒剂",
+      "description": "已方单体毒状态回复。",
+      "icon_name": "025-Herb01",
+      "price": 40,
+      "occasion": 0,
+      "occasion_label": "通用(平时与战斗)",
+      "consumable": true,
+      "scope": 3,
+      "scope_label": "己方单体",
+      "hit": 100,
+      "variance": 0,
+      "recover": {
+        "hp_rate": 0,
+        "hp_fixed": 0,
+        "sp_rate": 0,
+        "sp_fixed": 0
+      },
+      "parameter_boost": {
+        "type": 0,
+        "type_label": "无",
+        "points": 0
+      },
+      "plus_state_ids": [],
+      "minus_state_ids": [
+        3
+      ],
+      "common_event_id": 0,
+      "common_event_name": null,
+      "common_event_summary": null,
+      "category_tag": "消耗品",
+      "secondary_tags": [],
+      "origin_status": "rmxp_template_unused",
+      "event_refs": [],
+      "enemy_drops": []
+    },
+    {
+      "id": 12,
+      "name": "还原草",
+      "description": "已方单体状态回复。",
+      "icon_name": "026-Herb02",
+      "price": 120,
+      "occasion": 0,
+      "occasion_label": "通用(平时与战斗)",
+      "consumable": true,
+      "scope": 3,
+      "scope_label": "己方单体",
+      "hit": 100,
+      "variance": 0,
+      "recover": {
+        "hp_rate": 0,
+        "hp_fixed": 0,
+        "sp_rate": 0,
+        "sp_fixed": 0
+      },
+      "parameter_boost": {
+        "type": 0,
+        "type_label": "无",
+        "points": 0
+      },
+      "plus_state_ids": [],
+      "minus_state_ids": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "common_event_id": 0,
+      "common_event_name": null,
+      "common_event_summary": null,
+      "category_tag": "消耗品",
+      "secondary_tags": [],
+      "origin_status": "rmxp_template_unused",
+      "event_refs": [],
+      "enemy_drops": []
+    },
+    {
+      "id": 13,
+      "name": "力量之石",
+      "description": "己方全体攻击力上升。",
+      "icon_name": "035-Item04",
+      "price": 200,
+      "occasion": 1,
+      "occasion_label": "仅战斗",
+      "consumable": true,
+      "scope": 4,
+      "scope_label": "己方全体",
+      "hit": 100,
+      "variance": 0,
+      "recover": {
+        "hp_rate": 0,
+        "hp_fixed": 0,
+        "sp_rate": 0,
+        "sp_fixed": 0
+      },
+      "parameter_boost": {
+        "type": 0,
+        "type_label": "无",
+        "points": 0
+      },
+      "plus_state_ids": [
+        13
+      ],
+      "minus_state_ids": [],
+      "common_event_id": 0,
+      "common_event_name": null,
+      "common_event_summary": null,
+      "category_tag": "消耗品",
+      "secondary_tags": [],
+      "origin_status": "rmxp_template_unused",
+      "event_refs": [],
+      "enemy_drops": []
+    },
+    {
+      "id": 14,
+      "name": "屏障之石",
+      "description": "己方全体物理防御上升。",
+      "icon_name": "035-Item04",
+      "price": 200,
+      "occasion": 1,
+      "occasion_label": "仅战斗",
+      "consumable": true,
+      "scope": 4,
+      "scope_label": "己方全体",
+      "hit": 100,
+      "variance": 0,
+      "recover": {
+        "hp_rate": 0,
+        "hp_fixed": 0,
+        "sp_rate": 0,
+        "sp_fixed": 0
+      },
+      "parameter_boost": {
+        "type": 0,
+        "type_label": "无",
+        "points": 0
+      },
+      "plus_state_ids": [
+        14
+      ],
+      "minus_state_ids": [],
+      "common_event_id": 0,
+      "common_event_name": null,
+      "common_event_summary": null,
+      "category_tag": "消耗品",
+      "secondary_tags": [],
+      "origin_status": "rmxp_template_unused",
+      "event_refs": [],
+      "enemy_drops": []
+    },
+    {
+      "id": 15,
+      "name": "祈祷之石",
+      "description": "己方全体魔法防御上升。",
+      "icon_name": "035-Item04",
+      "price": 200,
+      "occasion": 1,
+      "occasion_label": "仅战斗",
+      "consumable": true,
+      "scope": 4,
+      "scope_label": "己方全体",
+      "hit": 100,
+      "variance": 0,
+      "recover": {
+        "hp_rate": 0,
+        "hp_fixed": 0,
+        "sp_rate": 0,
+        "sp_fixed": 0
+      },
+      "parameter_boost": {
+        "type": 0,
+        "type_label": "无",
+        "points": 0
+      },
+      "plus_state_ids": [
+        15
+      ],
+      "minus_state_ids": [],
+      "common_event_id": 0,
+      "common_event_name": null,
+      "common_event_summary": null,
+      "category_tag": "消耗品",
+      "secondary_tags": [],
+      "origin_status": "rmxp_template_unused",
+      "event_refs": [],
+      "enemy_drops": []
+    },
+    {
+      "id": 16,
+      "name": "沉重之石",
+      "description": "己方全体回避率上升。",
+      "icon_name": "035-Item04",
+      "price": 200,
+      "occasion": 1,
+      "occasion_label": "仅战斗",
+      "consumable": true,
+      "scope": 4,
+      "scope_label": "己方全体",
+      "hit": 100,
+      "variance": 0,
+      "recover": {
+        "hp_rate": 0,
+        "hp_fixed": 0,
+        "sp_rate": 0,
+        "sp_fixed": 0
+      },
+      "parameter_boost": {
+        "type": 0,
+        "type_label": "无",
+        "points": 0
+      },
+      "plus_state_ids": [
+        16
+      ],
+      "minus_state_ids": [],
+      "common_event_id": 0,
+      "common_event_name": null,
+      "common_event_summary": null,
+      "category_tag": "消耗品",
+      "secondary_tags": [],
+      "origin_status": "rmxp_template_unused",
+      "event_refs": [],
+      "enemy_drops": []
+    },
+    {
+      "id": 17,
+      "name": "生命之种",
+      "description": "己方单体 MaxHP 上升 50。",
+      "icon_name": "042-Item11",
+      "price": 200,
+      "occasion": 2,
+      "occasion_label": "仅菜单",
+      "consumable": true,
+      "scope": 3,
+      "scope_label": "己方单体",
+      "hit": 100,
+      "variance": 0,
+      "recover": {
+        "hp_rate": 0,
+        "hp_fixed": 0,
+        "sp_rate": 0,
+        "sp_fixed": 0
+      },
+      "parameter_boost": {
+        "type": 1,
+        "type_label": "MaxHP",
+        "points": 50
+      },
+      "plus_state_ids": [],
+      "minus_state_ids": [],
+      "common_event_id": 0,
+      "common_event_name": null,
+      "common_event_summary": null,
+      "category_tag": "消耗品",
+      "secondary_tags": [],
+      "origin_status": "rmxp_template_unused",
+      "event_refs": [],
+      "enemy_drops": []
+    },
+    {
+      "id": 18,
+      "name": "技术之种",
+      "description": "己方单体 MaxSP 上升 50。",
+      "icon_name": "042-Item11",
+      "price": 200,
+      "occasion": 2,
+      "occasion_label": "仅菜单",
+      "consumable": true,
+      "scope": 3,
+      "scope_label": "己方单体",
+      "hit": 100,
+      "variance": 0,
+      "recover": {
+        "hp_rate": 0,
+        "hp_fixed": 0,
+        "sp_rate": 0,
+        "sp_fixed": 0
+      },
+      "parameter_boost": {
+        "type": 2,
+        "type_label": "MaxSP(最大杀气)",
+        "points": 50
+      },
+      "plus_state_ids": [],
+      "minus_state_ids": [],
+      "common_event_id": 0,
+      "common_event_name": null,
+      "common_event_summary": null,
+      "category_tag": "消耗品",
+      "secondary_tags": [],
+      "origin_status": "rmxp_template_unused",
+      "event_refs": [],
+      "enemy_drops": []
+    },
+    {
+      "id": 19,
+      "name": "力量之种",
+      "description": "己方单体力量上升 5。",
+      "icon_name": "042-Item11",
+      "price": 200,
+      "occasion": 2,
+      "occasion_label": "仅菜单",
+      "consumable": true,
+      "scope": 3,
+      "scope_label": "己方单体",
+      "hit": 100,
+      "variance": 0,
+      "recover": {
+        "hp_rate": 0,
+        "hp_fixed": 0,
+        "sp_rate": 0,
+        "sp_fixed": 0
+      },
+      "parameter_boost": {
+        "type": 3,
+        "type_label": "力量(STR)",
+        "points": 5
+      },
+      "plus_state_ids": [],
+      "minus_state_ids": [],
+      "common_event_id": 0,
+      "common_event_name": null,
+      "common_event_summary": null,
+      "category_tag": "消耗品",
+      "secondary_tags": [],
+      "origin_status": "rmxp_template_unused",
+      "event_refs": [],
+      "enemy_drops": []
+    },
+    {
+      "id": 20,
+      "name": "灵巧之种",
+      "description": "己方单体灵巧上升 5。",
+      "icon_name": "042-Item11",
+      "price": 200,
+      "occasion": 2,
+      "occasion_label": "仅菜单",
+      "consumable": true,
+      "scope": 3,
+      "scope_label": "己方单体",
+      "hit": 100,
+      "variance": 0,
+      "recover": {
+        "hp_rate": 0,
+        "hp_fixed": 0,
+        "sp_rate": 0,
+        "sp_fixed": 0
+      },
+      "parameter_boost": {
+        "type": 4,
+        "type_label": "灵巧(DEX)",
+        "points": 5
+      },
+      "plus_state_ids": [],
+      "minus_state_ids": [],
+      "common_event_id": 0,
+      "common_event_name": null,
+      "common_event_summary": null,
+      "category_tag": "消耗品",
+      "secondary_tags": [],
+      "origin_status": "rmxp_template_unused",
+      "event_refs": [],
+      "enemy_drops": []
+    },
+    {
+      "id": 21,
+      "name": "速度之种",
+      "description": "己方单体速度上升 5。",
+      "icon_name": "042-Item11",
+      "price": 200,
+      "occasion": 2,
+      "occasion_label": "仅菜单",
+      "consumable": true,
+      "scope": 3,
+      "scope_label": "己方单体",
+      "hit": 100,
+      "variance": 0,
+      "recover": {
+        "hp_rate": 0,
+        "hp_fixed": 0,
+        "sp_rate": 0,
+        "sp_fixed": 0
+      },
+      "parameter_boost": {
+        "type": 5,
+        "type_label": "速度(AGI)",
+        "points": 5
+      },
+      "plus_state_ids": [],
+      "minus_state_ids": [],
+      "common_event_id": 0,
+      "common_event_name": null,
+      "common_event_summary": null,
+      "category_tag": "消耗品",
+      "secondary_tags": [],
+      "origin_status": "rmxp_template_unused",
+      "event_refs": [],
+      "enemy_drops": []
+    },
+    {
+      "id": 22,
+      "name": "魔力之种",
+      "description": "己方单体魔力上升 5。",
+      "icon_name": "042-Item11",
+      "price": 200,
+      "occasion": 2,
+      "occasion_label": "仅菜单",
+      "consumable": true,
+      "scope": 3,
+      "scope_label": "己方单体",
+      "hit": 100,
+      "variance": 0,
+      "recover": {
+        "hp_rate": 0,
+        "hp_fixed": 0,
+        "sp_rate": 0,
+        "sp_fixed": 0
+      },
+      "parameter_boost": {
+        "type": 6,
+        "type_label": "内力(INT)",
+        "points": 5
+      },
+      "plus_state_ids": [],
+      "minus_state_ids": [],
+      "common_event_id": 0,
+      "common_event_name": null,
+      "common_event_summary": null,
+      "category_tag": "消耗品",
+      "secondary_tags": [],
+      "origin_status": "rmxp_template_unused",
+      "event_refs": [],
+      "enemy_drops": []
+    },
+    {
+      "id": 23,
+      "name": "门的钥匙",
+      "description": "事件物品。",
+      "icon_name": "029-Key01",
+      "price": 0,
+      "occasion": 3,
+      "occasion_label": "不可直接使用(事件物品)",
+      "consumable": true,
+      "scope": 0,
+      "scope_label": "无目标(依赖公共事件)",
+      "hit": 100,
+      "variance": 0,
+      "recover": {
+        "hp_rate": 0,
+        "hp_fixed": 0,
+        "sp_rate": 0,
+        "sp_fixed": 0
+      },
+      "parameter_boost": {
+        "type": 0,
+        "type_label": "无",
+        "points": 0
+      },
+      "plus_state_ids": [],
+      "minus_state_ids": [],
+      "common_event_id": 0,
+      "common_event_name": null,
+      "common_event_summary": null,
+      "category_tag": "关键物品",
+      "secondary_tags": [],
+      "origin_status": "rmxp_template_unused",
+      "event_refs": [],
+      "enemy_drops": []
+    },
+    {
+      "id": 24,
+      "name": "宝箱的钥匙",
+      "description": "事件物品。",
+      "icon_name": "029-Key01",
+      "price": 0,
+      "occasion": 3,
+      "occasion_label": "不可直接使用(事件物品)",
+      "consumable": true,
+      "scope": 0,
+      "scope_label": "无目标(依赖公共事件)",
+      "hit": 100,
+      "variance": 0,
+      "recover": {
+        "hp_rate": 0,
+        "hp_fixed": 0,
+        "sp_rate": 0,
+        "sp_fixed": 0
+      },
+      "parameter_boost": {
+        "type": 0,
+        "type_label": "无",
+        "points": 0
+      },
+      "plus_state_ids": [],
+      "minus_state_ids": [],
+      "common_event_id": 0,
+      "common_event_name": null,
+      "common_event_summary": null,
+      "category_tag": "关键物品",
+      "secondary_tags": [],
+      "origin_status": "rmxp_template_unused",
+      "event_refs": [],
+      "enemy_drops": []
+    },
+    {
+      "id": 25,
+      "name": "牢房的钥匙",
+      "description": "事件物品。",
+      "icon_name": "029-Key01",
+      "price": 0,
+      "occasion": 3,
+      "occasion_label": "不可直接使用(事件物品)",
+      "consumable": true,
+      "scope": 0,
+      "scope_label": "无目标(依赖公共事件)",
+      "hit": 100,
+      "variance": 0,
+      "recover": {
+        "hp_rate": 0,
+        "hp_fixed": 0,
+        "sp_rate": 0,
+        "sp_fixed": 0
+      },
+      "parameter_boost": {
+        "type": 0,
+        "type_label": "无",
+        "points": 0
+      },
+      "plus_state_ids": [],
+      "minus_state_ids": [],
+      "common_event_id": 0,
+      "common_event_name": null,
+      "common_event_summary": null,
+      "category_tag": "关键物品",
+      "secondary_tags": [],
+      "origin_status": "rmxp_template_unused",
+      "event_refs": [],
+      "enemy_drops": []
+    },
+    {
+      "id": 26,
+      "name": "皮袋",
+      "description": "事件物品。",
+      "icon_name": "032-Item01",
+      "price": 0,
+      "occasion": 3,
+      "occasion_label": "不可直接使用(事件物品)",
+      "consumable": true,
+      "scope": 0,
+      "scope_label": "无目标(依赖公共事件)",
+      "hit": 100,
+      "variance": 0,
+      "recover": {
+        "hp_rate": 0,
+        "hp_fixed": 0,
+        "sp_rate": 0,
+        "sp_fixed": 0
+      },
+      "parameter_boost": {
+        "type": 0,
+        "type_label": "无",
+        "points": 0
+      },
+      "plus_state_ids": [],
+      "minus_state_ids": [],
+      "common_event_id": 0,
+      "common_event_name": null,
+      "common_event_summary": null,
+      "category_tag": "关键物品",
+      "secondary_tags": [],
+      "origin_status": "rmxp_template_unused",
+      "event_refs": [],
+      "enemy_drops": []
+    },
+    {
+      "id": 27,
+      "name": "信",
+      "description": "事件物品。",
+      "icon_name": "033-Item02",
+      "price": 0,
+      "occasion": 3,
+      "occasion_label": "不可直接使用(事件物品)",
+      "consumable": true,
+      "scope": 0,
+      "scope_label": "无目标(依赖公共事件)",
+      "hit": 100,
+      "variance": 0,
+      "recover": {
+        "hp_rate": 0,
+        "hp_fixed": 0,
+        "sp_rate": 0,
+        "sp_fixed": 0
+      },
+      "parameter_boost": {
+        "type": 0,
+        "type_label": "无",
+        "points": 0
+      },
+      "plus_state_ids": [],
+      "minus_state_ids": [],
+      "common_event_id": 0,
+      "common_event_name": null,
+      "common_event_summary": null,
+      "category_tag": "关键物品",
+      "secondary_tags": [],
+      "origin_status": "rmxp_template_unused",
+      "event_refs": [],
+      "enemy_drops": []
+    },
+    {
+      "id": 28,
+      "name": "羽毛",
+      "description": "事件物品。",
+      "icon_name": "037-Item06",
+      "price": 0,
+      "occasion": 3,
+      "occasion_label": "不可直接使用(事件物品)",
+      "consumable": true,
+      "scope": 0,
+      "scope_label": "无目标(依赖公共事件)",
+      "hit": 100,
+      "variance": 0,
+      "recover": {
+        "hp_rate": 0,
+        "hp_fixed": 0,
+        "sp_rate": 0,
+        "sp_fixed": 0
+      },
+      "parameter_boost": {
+        "type": 0,
+        "type_label": "无",
+        "points": 0
+      },
+      "plus_state_ids": [],
+      "minus_state_ids": [],
+      "common_event_id": 0,
+      "common_event_name": null,
+      "common_event_summary": null,
+      "category_tag": "关键物品",
+      "secondary_tags": [],
+      "origin_status": "rmxp_template_unused",
+      "event_refs": [],
+      "enemy_drops": []
+    },
+    {
+      "id": 29,
+      "name": "地图",
+      "description": "事件物品。",
+      "icon_name": "038-Item07",
+      "price": 0,
+      "occasion": 3,
+      "occasion_label": "不可直接使用(事件物品)",
+      "consumable": true,
+      "scope": 0,
+      "scope_label": "无目标(依赖公共事件)",
+      "hit": 100,
+      "variance": 0,
+      "recover": {
+        "hp_rate": 0,
+        "hp_fixed": 0,
+        "sp_rate": 0,
+        "sp_fixed": 0
+      },
+      "parameter_boost": {
+        "type": 0,
+        "type_label": "无",
+        "points": 0
+      },
+      "plus_state_ids": [],
+      "minus_state_ids": [],
+      "common_event_id": 0,
+      "common_event_name": null,
+      "common_event_summary": null,
+      "category_tag": "关键物品",
+      "secondary_tags": [],
+      "origin_status": "rmxp_template_unused",
+      "event_refs": [],
+      "enemy_drops": []
+    },
+    {
+      "id": 30,
+      "name": "石版",
+      "description": "事件物品。",
+      "icon_name": "039-Item08",
+      "price": 0,
+      "occasion": 3,
+      "occasion_label": "不可直接使用(事件物品)",
+      "consumable": true,
+      "scope": 0,
+      "scope_label": "无目标(依赖公共事件)",
+      "hit": 100,
+      "variance": 0,
+      "recover": {
+        "hp_rate": 0,
+        "hp_fixed": 0,
+        "sp_rate": 0,
+        "sp_fixed": 0
+      },
+      "parameter_boost": {
+        "type": 0,
+        "type_label": "无",
+        "points": 0
+      },
+      "plus_state_ids": [],
+      "minus_state_ids": [],
+      "common_event_id": 0,
+      "common_event_name": null,
+      "common_event_summary": null,
+      "category_tag": "关键物品",
+      "secondary_tags": [],
+      "origin_status": "rmxp_template_unused",
+      "event_refs": [],
+      "enemy_drops": []
+    },
+    {
+      "id": 31,
+      "name": "卡片",
+      "description": "事件物品。",
+      "icon_name": "040-Item09",
+      "price": 0,
+      "occasion": 3,
+      "occasion_label": "不可直接使用(事件物品)",
+      "consumable": true,
+      "scope": 0,
+      "scope_label": "无目标(依赖公共事件)",
+      "hit": 100,
+      "variance": 0,
+      "recover": {
+        "hp_rate": 0,
+        "hp_fixed": 0,
+        "sp_rate": 0,
+        "sp_fixed": 0
+      },
+      "parameter_boost": {
+        "type": 0,
+        "type_label": "无",
+        "points": 0
+      },
+      "plus_state_ids": [],
+      "minus_state_ids": [],
+      "common_event_id": 0,
+      "common_event_name": null,
+      "common_event_summary": null,
+      "category_tag": "关键物品",
+      "secondary_tags": [],
+      "origin_status": "rmxp_template_unused",
+      "event_refs": [],
+      "enemy_drops": []
+    },
+    {
+      "id": 32,
+      "name": "果实",
+      "description": "事件物品。",
+      "icon_name": "041-Item10",
+      "price": 0,
+      "occasion": 3,
+      "occasion_label": "不可直接使用(事件物品)",
+      "consumable": true,
+      "scope": 0,
+      "scope_label": "无目标(依赖公共事件)",
+      "hit": 100,
+      "variance": 0,
+      "recover": {
+        "hp_rate": 0,
+        "hp_fixed": 0,
+        "sp_rate": 0,
+        "sp_fixed": 0
+      },
+      "parameter_boost": {
+        "type": 0,
+        "type_label": "无",
+        "points": 0
+      },
+      "plus_state_ids": [],
+      "minus_state_ids": [],
+      "common_event_id": 0,
+      "common_event_name": null,
+      "common_event_summary": null,
+      "category_tag": "关键物品",
+      "secondary_tags": [],
+      "origin_status": "rmxp_template_unused",
+      "event_refs": [],
+      "enemy_drops": []
+    },
+    {
+      "id": 34,
+      "name": "给父亲的药",
+      "description": "从小女孩身体上得到的药。",
+      "icon_name": "medicine",
+      "price": 0,
+      "occasion": 3,
+      "occasion_label": "不可直接使用(事件物品)",
+      "consumable": false,
+      "scope": 0,
+      "scope_label": "无目标(依赖公共事件)",
+      "hit": 100,
+      "variance": 0,
+      "recover": {
+        "hp_rate": 0,
+        "hp_fixed": 0,
+        "sp_rate": 0,
+        "sp_fixed": 0
+      },
+      "parameter_boost": {
+        "type": 0,
+        "type_label": "无",
+        "points": 0
+      },
+      "plus_state_ids": [],
+      "minus_state_ids": [],
+      "common_event_id": 0,
+      "common_event_name": null,
+      "common_event_summary": null,
+      "category_tag": "关键物品",
+      "secondary_tags": [],
+      "origin_status": "rainblood_active",
+      "event_refs": [
+        "M001E010P03#4: +1",
+        "M003E001P01#2: 条件持有检查",
+        "M010E001P01#1: 条件持有检查",
+        "M010E001P01#27: -1"
+      ],
+      "enemy_drops": []
+    },
+    {
+      "id": 35,
+      "name": "药方",
+      "description": "“蛇屋”给药房的治瘟疫方子，事实上是……",
+      "icon_name": "recipie",
+      "price": 0,
+      "occasion": 3,
+      "occasion_label": "不可直接使用(事件物品)",
+      "consumable": false,
+      "scope": 0,
+      "scope_label": "无目标(依赖公共事件)",
+      "hit": 100,
+      "variance": 0,
+      "recover": {
+        "hp_rate": 0,
+        "hp_fixed": 0,
+        "sp_rate": 0,
+        "sp_fixed": 0
+      },
+      "parameter_boost": {
+        "type": 0,
+        "type_label": "无",
+        "points": 0
+      },
+      "plus_state_ids": [],
+      "minus_state_ids": [],
+      "common_event_id": 0,
+      "common_event_name": null,
+      "common_event_summary": null,
+      "category_tag": "关键物品",
+      "secondary_tags": [],
+      "origin_status": "rainblood_active",
+      "event_refs": [
+        "M009E004P01#12: +1",
+        "M051E027P01#1: 条件持有检查"
+      ],
+      "enemy_drops": []
+    },
+    {
+      "id": 36,
+      "name": "debug item",
+      "description": "",
+      "icon_name": "",
+      "price": 0,
+      "occasion": 3,
+      "occasion_label": "不可直接使用(事件物品)",
+      "consumable": false,
+      "scope": 0,
+      "scope_label": "无目标(依赖公共事件)",
+      "hit": 100,
+      "variance": 0,
+      "recover": {
+        "hp_rate": 0,
+        "hp_fixed": 0,
+        "sp_rate": 0,
+        "sp_fixed": 0
+      },
+      "parameter_boost": {
+        "type": 0,
+        "type_label": "无",
+        "points": 0
+      },
+      "plus_state_ids": [],
+      "minus_state_ids": [],
+      "common_event_id": 3,
+      "common_event_name": "不遇敌",
+      "common_event_summary": "CE3(不遇敌): 设置禁止遇敌标志(指令136)，关联 debug item。",
+      "category_tag": "关键物品",
+      "secondary_tags": [],
+      "origin_status": "debug",
+      "event_refs": [],
+      "enemy_drops": []
+    },
+    {
+      "id": 37,
+      "name": "密信",
+      "description": "冷荼有变，将遣他人接替，见机立除之。——左殇呈",
+      "icon_name": "sletter",
+      "price": 0,
+      "occasion": 3,
+      "occasion_label": "不可直接使用(事件物品)",
+      "consumable": false,
+      "scope": 0,
+      "scope_label": "无目标(依赖公共事件)",
+      "hit": 100,
+      "variance": 0,
+      "recover": {
+        "hp_rate": 0,
+        "hp_fixed": 0,
+        "sp_rate": 0,
+        "sp_fixed": 0
+      },
+      "parameter_boost": {
+        "type": 0,
+        "type_label": "无",
+        "points": 0
+      },
+      "plus_state_ids": [],
+      "minus_state_ids": [],
+      "common_event_id": 0,
+      "common_event_name": null,
+      "common_event_summary": null,
+      "category_tag": "关键物品",
+      "secondary_tags": [],
+      "origin_status": "rainblood_active",
+      "event_refs": [
+        "M028E001P01#2: 条件持有检查",
+        "M028E002P01#2: 条件持有检查",
+        "M028E019P02#7: +1"
+      ],
+      "enemy_drops": []
+    },
+    {
+      "id": 38,
+      "name": "蛇心",
+      "description": "蛇雕像的一部分。",
+      "icon_name": "heart",
+      "price": 0,
+      "occasion": 3,
+      "occasion_label": "不可直接使用(事件物品)",
+      "consumable": true,
+      "scope": 0,
+      "scope_label": "无目标(依赖公共事件)",
+      "hit": 100,
+      "variance": 0,
+      "recover": {
+        "hp_rate": 0,
+        "hp_fixed": 0,
+        "sp_rate": 0,
+        "sp_fixed": 0
+      },
+      "parameter_boost": {
+        "type": 0,
+        "type_label": "无",
+        "points": 0
+      },
+      "plus_state_ids": [],
+      "minus_state_ids": [],
+      "common_event_id": 0,
+      "common_event_name": null,
+      "common_event_summary": null,
+      "category_tag": "关键物品",
+      "secondary_tags": [],
+      "origin_status": "rainblood_active",
+      "event_refs": [
+        "M033E005P01#6: +1",
+        "M033E010P02#6: 条件持有检查",
+        "M033E010P02#13: -1"
+      ],
+      "enemy_drops": []
+    },
+    {
+      "id": 39,
+      "name": "蛇信",
+      "description": "蛇雕像的一部分。",
+      "icon_name": "tougne",
+      "price": 0,
+      "occasion": 3,
+      "occasion_label": "不可直接使用(事件物品)",
+      "consumable": true,
+      "scope": 0,
+      "scope_label": "无目标(依赖公共事件)",
+      "hit": 100,
+      "variance": 0,
+      "recover": {
+        "hp_rate": 0,
+        "hp_fixed": 0,
+        "sp_rate": 0,
+        "sp_fixed": 0
+      },
+      "parameter_boost": {
+        "type": 0,
+        "type_label": "无",
+        "points": 0
+      },
+      "plus_state_ids": [],
+      "minus_state_ids": [],
+      "common_event_id": 0,
+      "common_event_name": null,
+      "common_event_summary": null,
+      "category_tag": "关键物品",
+      "secondary_tags": [],
+      "origin_status": "rainblood_active",
+      "event_refs": [
+        "M033E002P01#6: +1",
+        "M033E010P02#57: 条件持有检查",
+        "M033E010P02#64: -1"
+      ],
+      "enemy_drops": []
+    },
+    {
+      "id": 40,
+      "name": "蛇胆",
+      "description": "蛇雕像的一部分。",
+      "icon_name": "bile",
+      "price": 0,
+      "occasion": 3,
+      "occasion_label": "不可直接使用(事件物品)",
+      "consumable": true,
+      "scope": 0,
+      "scope_label": "无目标(依赖公共事件)",
+      "hit": 100,
+      "variance": 0,
+      "recover": {
+        "hp_rate": 0,
+        "hp_fixed": 0,
+        "sp_rate": 0,
+        "sp_fixed": 0
+      },
+      "parameter_boost": {
+        "type": 0,
+        "type_label": "无",
+        "points": 0
+      },
+      "plus_state_ids": [],
+      "minus_state_ids": [],
+      "common_event_id": 0,
+      "common_event_name": null,
+      "common_event_summary": null,
+      "category_tag": "关键物品",
+      "secondary_tags": [],
+      "origin_status": "rainblood_active",
+      "event_refs": [
+        "M033E004P01#6: +1",
+        "M033E010P02#23: 条件持有检查",
+        "M033E010P02#30: -1"
+      ],
+      "enemy_drops": []
+    },
+    {
+      "id": 41,
+      "name": "蛇牙",
+      "description": "蛇雕像的一部分。",
+      "icon_name": "venom",
+      "price": 0,
+      "occasion": 3,
+      "occasion_label": "不可直接使用(事件物品)",
+      "consumable": true,
+      "scope": 0,
+      "scope_label": "无目标(依赖公共事件)",
+      "hit": 100,
+      "variance": 0,
+      "recover": {
+        "hp_rate": 0,
+        "hp_fixed": 0,
+        "sp_rate": 0,
+        "sp_fixed": 0
+      },
+      "parameter_boost": {
+        "type": 0,
+        "type_label": "无",
+        "points": 0
+      },
+      "plus_state_ids": [],
+      "minus_state_ids": [],
+      "common_event_id": 0,
+      "common_event_name": null,
+      "common_event_summary": null,
+      "category_tag": "关键物品",
+      "secondary_tags": [],
+      "origin_status": "rainblood_active",
+      "event_refs": [
+        "M033E003P01#6: +1",
+        "M033E010P02#40: 条件持有检查",
+        "M033E010P02#47: -1"
+      ],
+      "enemy_drops": []
+    },
+    {
+      "id": 42,
+      "name": "黑铁钥匙",
+      "description": "一把黑铁制成的钥匙。",
+      "icon_name": "blackiron",
+      "price": 0,
+      "occasion": 3,
+      "occasion_label": "不可直接使用(事件物品)",
+      "consumable": true,
+      "scope": 0,
+      "scope_label": "无目标(依赖公共事件)",
+      "hit": 100,
+      "variance": 0,
+      "recover": {
+        "hp_rate": 0,
+        "hp_fixed": 0,
+        "sp_rate": 0,
+        "sp_fixed": 0
+      },
+      "parameter_boost": {
+        "type": 0,
+        "type_label": "无",
+        "points": 0
+      },
+      "plus_state_ids": [],
+      "minus_state_ids": [],
+      "common_event_id": 0,
+      "common_event_name": null,
+      "common_event_summary": null,
+      "category_tag": "关键物品",
+      "secondary_tags": [],
+      "origin_status": "rainblood_active",
+      "event_refs": [
+        "M033E008P01#2: 条件持有检查",
+        "M033E008P01#7: -1",
+        "M033E015P01#6: +1",
+        "M033E021P01#2: 条件持有检查",
+        "M033E021P01#7: -1",
+        "M033E022P01#2: 条件持有检查",
+        "M033E022P01#7: -1"
+      ],
+      "enemy_drops": []
+    },
+    {
+      "id": 43,
+      "name": "赤铜钥匙",
+      "description": "一把赤铜制成的钥匙。",
+      "icon_name": "red",
+      "price": 0,
+      "occasion": 3,
+      "occasion_label": "不可直接使用(事件物品)",
+      "consumable": true,
+      "scope": 0,
+      "scope_label": "无目标(依赖公共事件)",
+      "hit": 100,
+      "variance": 0,
+      "recover": {
+        "hp_rate": 0,
+        "hp_fixed": 0,
+        "sp_rate": 0,
+        "sp_fixed": 0
+      },
+      "parameter_boost": {
+        "type": 0,
+        "type_label": "无",
+        "points": 0
+      },
+      "plus_state_ids": [],
+      "minus_state_ids": [],
+      "common_event_id": 0,
+      "common_event_name": null,
+      "common_event_summary": null,
+      "category_tag": "关键物品",
+      "secondary_tags": [],
+      "origin_status": "rainblood_active",
+      "event_refs": [
+        "M033E009P01#2: 条件持有检查",
+        "M033E009P01#7: -1",
+        "M033E014P01#7: +1",
+        "M033E019P01#2: 条件持有检查",
+        "M033E019P01#7: -1",
+        "M033E020P01#2: 条件持有检查",
+        "M033E020P01#7: -1"
+      ],
+      "enemy_drops": []
+    },
+    {
+      "id": 44,
+      "name": "灰钢钥匙",
+      "description": "一把灰钢制成的钥匙。",
+      "icon_name": "grey",
+      "price": 0,
+      "occasion": 3,
+      "occasion_label": "不可直接使用(事件物品)",
+      "consumable": true,
+      "scope": 0,
+      "scope_label": "无目标(依赖公共事件)",
+      "hit": 100,
+      "variance": 0,
+      "recover": {
+        "hp_rate": 0,
+        "hp_fixed": 0,
+        "sp_rate": 0,
+        "sp_fixed": 0
+      },
+      "parameter_boost": {
+        "type": 0,
+        "type_label": "无",
+        "points": 0
+      },
+      "plus_state_ids": [],
+      "minus_state_ids": [],
+      "common_event_id": 0,
+      "common_event_name": null,
+      "common_event_summary": null,
+      "category_tag": "关键物品",
+      "secondary_tags": [],
+      "origin_status": "rainblood_active",
+      "event_refs": [
+        "M033E007P01#2: 条件持有检查",
+        "M033E007P01#7: -1",
+        "M033E016P01#6: +1",
+        "M033E024P01#2: 条件持有检查",
+        "M033E024P01#7: -1",
+        "M033E025P01#2: 条件持有检查",
+        "M033E025P01#7: -1"
+      ],
+      "enemy_drops": []
+    },
+    {
+      "id": 45,
+      "name": "魔杀令",
+      "description": "一块曾经震惊武林的漆黑铁牌。",
+      "icon_name": "mossa",
+      "price": 0,
+      "occasion": 3,
+      "occasion_label": "不可直接使用(事件物品)",
+      "consumable": true,
+      "scope": 0,
+      "scope_label": "无目标(依赖公共事件)",
+      "hit": 100,
+      "variance": 0,
+      "recover": {
+        "hp_rate": 0,
+        "hp_fixed": 0,
+        "sp_rate": 0,
+        "sp_fixed": 0
+      },
+      "parameter_boost": {
+        "type": 0,
+        "type_label": "无",
+        "points": 0
+      },
+      "plus_state_ids": [],
+      "minus_state_ids": [],
+      "common_event_id": 0,
+      "common_event_name": null,
+      "common_event_summary": null,
+      "category_tag": "关键物品",
+      "secondary_tags": [],
+      "origin_status": "rainblood_active",
+      "event_refs": [
+        "M006E003P07#21: +1"
+      ],
+      "enemy_drops": []
+    },
+    {
+      "id": 49,
+      "name": "合成器",
+      "description": "一个可以合成药剂的小装置。",
+      "icon_name": "combiner",
+      "price": 0,
+      "occasion": 2,
+      "occasion_label": "仅菜单",
+      "consumable": false,
+      "scope": 0,
+      "scope_label": "无目标(依赖公共事件)",
+      "hit": 100,
+      "variance": 0,
+      "recover": {
+        "hp_rate": 0,
+        "hp_fixed": 0,
+        "sp_rate": 0,
+        "sp_fixed": 0
+      },
+      "parameter_boost": {
+        "type": 0,
+        "type_label": "无",
+        "points": 0
+      },
+      "plus_state_ids": [],
+      "minus_state_ids": [],
+      "common_event_id": 62,
+      "common_event_name": "Combiner",
+      "common_event_summary": "CE62(Combiner): 炼药合成菜单——3个悲鸣药(55)合1个幽冥鬼药(54)；3个幽冥鬼药(54)合1个神药(59)。",
+      "category_tag": "关键物品",
+      "secondary_tags": [],
+      "origin_status": "rainblood_active",
+      "event_refs": [
+        "M029E001P01#8: +1"
+      ],
+      "enemy_drops": []
+    },
+    {
+      "id": 50,
+      "name": "血刃书",
+      "description": "神秘客留下的神秘武学书。",
+      "icon_name": "blood",
+      "price": 0,
+      "occasion": 2,
+      "occasion_label": "仅菜单",
+      "consumable": false,
+      "scope": 0,
+      "scope_label": "无目标(依赖公共事件)",
+      "hit": 100,
+      "variance": 0,
+      "recover": {
+        "hp_rate": 0,
+        "hp_fixed": 0,
+        "sp_rate": 0,
+        "sp_fixed": 0
+      },
+      "parameter_boost": {
+        "type": 0,
+        "type_label": "无",
+        "points": 0
+      },
+      "plus_state_ids": [],
+      "minus_state_ids": [],
+      "common_event_id": 63,
+      "common_event_name": "bloodybladebook",
+      "common_event_summary": "CE63(bloodybladebook): 检查是否已学技能8(血刃)，未学时可选择习得技能8。",
+      "category_tag": "武学秘籍",
+      "secondary_tags": [],
+      "origin_status": "rainblood_active",
+      "event_refs": [
+        "M003E002P01#62: +1"
+      ],
+      "enemy_drops": []
+    },
+    {
+      "id": 51,
+      "name": "组织行册",
+      "description": "“组织”的高级首领携带之书册。",
+      "icon_name": "manuel",
+      "price": 0,
+      "occasion": 2,
+      "occasion_label": "仅菜单",
+      "consumable": false,
+      "scope": 0,
+      "scope_label": "无目标(依赖公共事件)",
+      "hit": 100,
+      "variance": 0,
+      "recover": {
+        "hp_rate": 0,
+        "hp_fixed": 0,
+        "sp_rate": 0,
+        "sp_fixed": 0
+      },
+      "parameter_boost": {
+        "type": 0,
+        "type_label": "无",
+        "points": 0
+      },
+      "plus_state_ids": [],
+      "minus_state_ids": [],
+      "common_event_id": 2,
+      "common_event_name": "组织行册",
+      "common_event_summary": "CE2(组织行册): 打开 S050 阅读模式，展示“组织”简介、主要人物(卷一)、人员分级、各地分部(五座蛇屋方位)。",
+      "category_tag": "关键物品",
+      "secondary_tags": [],
+      "origin_status": "rainblood_active",
+      "event_refs": [
+        "M004E001P03#9: +1"
+      ],
+      "enemy_drops": []
+    },
+    {
+      "id": 52,
+      "name": "黑伤武学",
+      "description": "“黑伤”独门武学记载及招式提升。",
+      "icon_name": "arts",
+      "price": 0,
+      "occasion": 2,
+      "occasion_label": "仅菜单",
+      "consumable": false,
+      "scope": 0,
+      "scope_label": "无目标(依赖公共事件)",
+      "hit": 100,
+      "variance": 0,
+      "recover": {
+        "hp_rate": 0,
+        "hp_fixed": 0,
+        "sp_rate": 0,
+        "sp_fixed": 0
+      },
+      "parameter_boost": {
+        "type": 0,
+        "type_label": "无",
+        "points": 0
+      },
+      "plus_state_ids": [],
+      "minus_state_ids": [],
+      "common_event_id": 12,
+      "common_event_name": "Blade Art",
+      "common_event_summary": "CE12(Blade Art): 打开 S050 阅读“黑伤独门武学”说明，并提供“武技增强”分支，消耗20/25/20/25个悲鸣药习得技能35/36/37/38。",
+      "category_tag": "武学秘籍",
+      "secondary_tags": [],
+      "origin_status": "rainblood_active",
+      "event_refs": [
+        "M004E001P03#10: +1"
+      ],
+      "enemy_drops": []
+    },
+    {
+      "id": 54,
+      "name": "幽冥鬼药",
+      "description": "能提升大量杀气的药。",
+      "icon_name": "mourn2",
+      "price": 900,
+      "occasion": 0,
+      "occasion_label": "通用(平时与战斗)",
+      "consumable": true,
+      "scope": 3,
+      "scope_label": "己方单体",
+      "hit": 100,
+      "variance": 0,
+      "recover": {
+        "hp_rate": 0,
+        "hp_fixed": 0,
+        "sp_rate": 0,
+        "sp_fixed": 6000
+      },
+      "parameter_boost": {
+        "type": 0,
+        "type_label": "无",
+        "points": 0
+      },
+      "plus_state_ids": [],
+      "minus_state_ids": [],
+      "common_event_id": 0,
+      "common_event_name": null,
+      "common_event_summary": null,
+      "category_tag": "消耗品",
+      "secondary_tags": [
+        "合成材料"
+      ],
+      "origin_status": "rainblood_active",
+      "event_refs": [
+        "C062#13: +1",
+        "C062#38: 计数写入V022",
+        "C062#40: -3",
+        "M020E003P02#2: 计数写入V022",
+        "M020E003P02#16: -66",
+        "M028E006P02#2: +10",
+        "M033E027P01#6: +10",
+        "M033E028P01#6: +10",
+        "M033E029P01#6: +10"
+      ],
+      "enemy_drops": [
+        "敌人3(强力丙级鬼差) 掉落率 60%",
+        "敌人9(影魅) 掉落率 100%",
+        "敌人10(影魅（隐身）) 掉落率 100%"
+      ]
+    },
+    {
+      "id": 55,
+      "name": "悲鸣药",
+      "description": "能提升少量杀气的药。",
+      "icon_name": "mourn",
+      "price": 900,
+      "occasion": 0,
+      "occasion_label": "通用(平时与战斗)",
+      "consumable": true,
+      "scope": 3,
+      "scope_label": "己方单体",
+      "hit": 100,
+      "variance": 0,
+      "recover": {
+        "hp_rate": 0,
+        "hp_fixed": 0,
+        "sp_rate": 0,
+        "sp_fixed": 1800
+      },
+      "parameter_boost": {
+        "type": 0,
+        "type_label": "无",
+        "points": 0
+      },
+      "plus_state_ids": [],
+      "minus_state_ids": [],
+      "common_event_id": 0,
+      "common_event_name": null,
+      "common_event_summary": null,
+      "category_tag": "消耗品",
+      "secondary_tags": [
+        "合成材料"
+      ],
+      "origin_status": "rainblood_active",
+      "event_refs": [
+        "C012#42: 计数写入V024",
+        "C012#62: -20",
+        "C012#95: -25",
+        "C012#128: -20",
+        "C012#161: -25",
+        "C062#10: 计数写入V024",
+        "C062#12: -3"
+      ],
+      "enemy_drops": [
+        "敌人2(丙级鬼差) 掉落率 100%"
+      ]
+    },
+    {
+      "id": 56,
+      "name": "黑石",
+      "description": "能提升攻击力的怪石，但似乎不止如此……",
+      "icon_name": "blacks",
+      "price": 200,
+      "occasion": 1,
+      "occasion_label": "仅战斗",
+      "consumable": true,
+      "scope": 4,
+      "scope_label": "己方全体",
+      "hit": 100,
+      "variance": 0,
+      "recover": {
+        "hp_rate": 0,
+        "hp_fixed": 0,
+        "sp_rate": 0,
+        "sp_fixed": 0
+      },
+      "parameter_boost": {
+        "type": 0,
+        "type_label": "无",
+        "points": 0
+      },
+      "plus_state_ids": [
+        13
+      ],
+      "minus_state_ids": [],
+      "common_event_id": 40,
+      "common_event_name": "黑石",
+      "common_event_summary": "CE40(黑石): 战斗演出提示“力道上涨！”。",
+      "category_tag": "消耗品",
+      "secondary_tags": [
+        "关键物品"
+      ],
+      "origin_status": "rainblood_active",
+      "event_refs": [
+        "M006E003P02#75: 计数写入V023",
+        "M006E003P02#85: -2",
+        "M006E003P05#23: 计数写入V023",
+        "M006E003P05#33: -2",
+        "M006E003P07#26: +2",
+        "M020E003P02#3: 计数写入V023",
+        "M020E003P02#17: -4",
+        "M026E003P02#6: +1",
+        "M033E026P01#6: +1"
+      ],
+      "enemy_drops": [
+        "敌人4(丙级鬼差队长) 掉落率 100%",
+        "敌人12(雷当) 掉落率 100%"
+      ]
+    },
+    {
+      "id": 57,
+      "name": "魔天之御",
+      "description": "能提升防御力的石头。",
+      "icon_name": "hardening",
+      "price": 200,
+      "occasion": 1,
+      "occasion_label": "仅战斗",
+      "consumable": true,
+      "scope": 4,
+      "scope_label": "己方全体",
+      "hit": 100,
+      "variance": 0,
+      "recover": {
+        "hp_rate": 0,
+        "hp_fixed": 0,
+        "sp_rate": 0,
+        "sp_fixed": 0
+      },
+      "parameter_boost": {
+        "type": 0,
+        "type_label": "无",
+        "points": 0
+      },
+      "plus_state_ids": [
+        14
+      ],
+      "minus_state_ids": [],
+      "common_event_id": 41,
+      "common_event_name": "魔天之御",
+      "common_event_summary": "CE41(魔天之御): 战斗演出提示“防御上涨！”。",
+      "category_tag": "消耗品",
+      "secondary_tags": [
+        "关键物品"
+      ],
+      "origin_status": "rainblood_active",
+      "event_refs": [
+        "M006E003P02#116: 计数写入V027",
+        "M006E003P02#127: -2",
+        "M006E003P05#64: 计数写入V027",
+        "M006E003P05#75: -2",
+        "M006E003P07#33: +2"
+      ],
+      "enemy_drops": [
+        "敌人5(锯者) 掉落率 100%"
+      ]
+    },
+    {
+      "id": 59,
+      "name": "神药",
+      "description": "恢复全部生命与杀气并提升攻防的究极药。",
+      "icon_name": "exl",
+      "price": 1200,
+      "occasion": 0,
+      "occasion_label": "通用(平时与战斗)",
+      "consumable": true,
+      "scope": 3,
+      "scope_label": "己方单体",
+      "hit": 100,
+      "variance": 0,
+      "recover": {
+        "hp_rate": 0,
+        "hp_fixed": 9999,
+        "sp_rate": 0,
+        "sp_fixed": 9999
+      },
+      "parameter_boost": {
+        "type": 0,
+        "type_label": "无",
+        "points": 0
+      },
+      "plus_state_ids": [
+        13,
+        14
+      ],
+      "minus_state_ids": [],
+      "common_event_id": 0,
+      "common_event_name": null,
+      "common_event_summary": null,
+      "category_tag": "消耗品",
+      "secondary_tags": [],
+      "origin_status": "rainblood_active",
+      "event_refs": [
+        "C062#41: +1",
+        "M013E001P01#1: +99",
+        "M032E010P01#7: +1",
+        "M032E011P01#7: +1",
+        "M037E014P01#7: +1",
+        "M037E016P01#7: +1",
+        "M037E017P01#7: +1"
+      ],
+      "enemy_drops": []
+    }
+  ],
+  "weapons": [
+    {
+      "id": 33,
+      "name": "黑伤",
+      "description": "魂的独门兵刃，兼备刀的刚猛与剑的灵动，曾饮过无数鲜血，刃面呈血色。",
+      "icon_name": "blade",
+      "price": 0,
+      "atk": 300,
+      "pdef": 0,
+      "mdef": 0,
+      "str_plus": 200,
+      "dex_plus": 300,
+      "agi_plus": 100,
+      "int_plus": 0,
+      "element_set": [],
+      "plus_state_set": [],
+      "minus_state_set": []
+    }
+  ],
+  "armors": [
+    {
+      "id": 1,
+      "name": "黑之心",
+      "description": "当年刻骨铭心的饰品。",
+      "icon_name": "jew",
+      "kind": 3,
+      "kind_label": "饰品",
+      "price": 0,
+      "pdef": 45,
+      "mdef": 360,
+      "eva": 0,
+      "str_plus": 0,
+      "dex_plus": 0,
+      "agi_plus": 0,
+      "int_plus": 0,
+      "auto_state_id": 0,
+      "guard_element_set": [],
+      "guard_state_set": []
+    }
+  ],
+  "actor1_equippable": {
+    "actor_id": 1,
+    "actor_name": "魂",
+    "class_id": 1,
+    "class_name": "黑伤",
+    "equippable_weapon_ids": [
+      33
+    ],
+    "equippable_armor_ids": [
+      1
+    ],
+    "initial_equipment": {
+      "weapon_id": 33,
+      "armor1_shield_id": 0,
+      "armor2_helmet_id": 0,
+      "armor3_body_id": 0,
+      "armor4_accessory_id": 1
+    },
+    "fixed_slots": {
+      "weapon_fix": false,
+      "armor1_fix": false,
+      "armor2_fix": false,
+      "armor3_fix": false,
+      "armor4_fix": false
+    },
+    "notes": "职业1(黑伤) 仅允许装备武器 33(黑伤) 与防具 1(黑之心，kind=3 饰品)；M006E003P07#39 在交易中出现“拿回了黑之心”台词。"
+  }
+}

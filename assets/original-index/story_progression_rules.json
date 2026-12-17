@@ -1,0 +1,2645 @@
+{
+  "schema_version": "1.0.0",
+  "source": [
+    "docs/data/02-状态字典.csv",
+    "docs/data/02-状态引用.csv",
+    "docs/data/02-公共事件.csv",
+    "Game/Data/System.rxdata",
+    "Game/Data/Map*.rxdata"
+  ],
+  "anti_spoiler_policy": {
+    "principle": "一切手记、人物志分级、线索条目必须严格判定当前存档的开关(Game_Switches)、变量(Game_Variables)、背包(Game_Party)与当前地图，严禁在读旧档或前期进度时展示未来阶段的描述或真相。",
+    "never_expose_system_test_maps": [
+      11,
+      12,
+      13,
+      14,
+      15,
+      23,
+      24,
+      30,
+      41,
+      50,
+      63
+    ]
+  },
+  "journal_milestones": [
+    {
+      "milestone_id": "J01",
+      "order": 1,
+      "title": "雨夜入庞镇",
+      "unlock_condition": {
+        "switches_all_on": [],
+        "default_unlocked_on_map": 1
+      },
+      "trigger_source": "M004E001P02#6 -> M001(9,44)",
+      "spoiler_free_summary": "在连绵大雨中踏入死寂的庞镇南街，四周行人稀少，镇上似乎正经历一场诡异疫病。",
+      "anti_spoiler_rule": "绝不提前提及瘟疫真相、女孩死因或幕后主使。"
+    },
+    {
+      "milestone_id": "J02",
+      "order": 2,
+      "title": "古怪药女与鬼差伏击",
+      "unlock_condition": {
+        "switches_all_on": [
+          4
+        ]
+      },
+      "trigger_source": "M001E003P01#131(S001开)->#142(S002开); M001E008P01#9(S003开)->S004开",
+      "spoiler_free_summary": "遇见声称要为父求药的少女，随即遭遇“组织”鬼差现身拦路。脱离初战后，雨夜的庞镇愈发反常。",
+      "anti_spoiler_rule": "仅记录鬼差出现与初遇少女表象，不可剧透后续少女死亡或替身身份。"
+    },
+    {
+      "milestone_id": "J03",
+      "order": 3,
+      "title": "血战雨街与“药方”线索",
+      "unlock_condition": {
+        "switches_all_on": [
+          6
+        ]
+      },
+      "trigger_source": "M001E009P01#156(S007开)->#183(S005开); M004E001P03#13(S006开)",
+      "spoiler_free_summary": "激战后从少女遗留的“给父亲的药”(物品34)与镇东药房异变中察觉端倪，还取得了“组织行册”(物品51)与“黑伤武学”(物品52)。",
+      "anti_spoiler_rule": "仅显示已发生的惨剧与去往少女家中送药/调查药房的目标，不提前揭示“黑羚飞萤”与蛇屋阴谋。"
+    },
+    {
+      "milestone_id": "J04",
+      "order": 4,
+      "title": "药房惊爆与蛇屋之名",
+      "unlock_condition": {
+        "switches_all_on": [
+          11,
+          12
+        ]
+      },
+      "trigger_source": "M010E003P02#77(S011开); M009E004P01#12(物品35药方)->#36(S012开)",
+      "spoiler_free_summary": "在女孩家中经历突发爆炸后，进入药房楼上找到关键“药方”(物品35)，其中一味“黑羚飞萤”将线索指向“组织”设在庞镇以南的“青蛇屋”。",
+      "anti_spoiler_rule": "不可剧透景炀轩内等候的故人姓名或雷当身份。"
+    },
+    {
+      "milestone_id": "J05",
+      "order": 5,
+      "title": "景炀轩重逢故人",
+      "unlock_condition": {
+        "switches_all_on": [
+          14,
+          21,
+          23
+        ]
+      },
+      "trigger_source": "M001E006P01#32(S014开); M005E004P04#56(S021开); M005E001P04#32(S023开)",
+      "spoiler_free_summary": "赴景炀轩酒馆避雨并追忆昔年决裂往事，随后客栈突生变故，需尽快前往镇南林道。",
+      "anti_spoiler_rule": "在 S021 未开启前，不可提前展示“毒心之术六十四天死期”或“小二遇害”内容。"
+    },
+    {
+      "milestone_id": "J06",
+      "order": 6,
+      "title": "林道伏击与密信拦截",
+      "unlock_condition": {
+        "switches_all_on": [
+          25,
+          29
+        ]
+      },
+      "trigger_source": "M026E003P01#246(S025开); M028E004P01#707(S029开); M028E019P02#7(物品37密信)",
+      "spoiler_free_summary": "突破南郊树林围堵后，在树林南3截获一封与“组织”内部异动有关的“密信”(物品37)及神秘铜筒，多股势力正汇聚青蛇屋。",
+      "anti_spoiler_rule": "未取得物品37(密信)前，绝不提前展示“冷荼”“影”或“操偶术”推论。"
+    },
+    {
+      "milestone_id": "J07",
+      "order": 7,
+      "title": "青蛇屋异变与迷宫机关",
+      "unlock_condition": {
+        "switches_all_on": [
+          30,
+          31
+        ]
+      },
+      "trigger_source": "M029E003P01#94(S030开); M031E002P02#29(S031开)",
+      "spoiler_free_summary": "青蛇屋并非寻常医馆，在“假隐狗”与山道异变显现后，必须重新折返青蛇屋破解机关、深入蛇屋迷宫。",
+      "anti_spoiler_rule": "未开启 S032/S033 前不剧透蛇雕像四部件位置与迷宫暗门。"
+    },
+    {
+      "milestone_id": "J08",
+      "order": 8,
+      "title": "迷宫深处决战",
+      "unlock_condition": {
+        "switches_all_on": [
+          32,
+          33,
+          35
+        ]
+      },
+      "trigger_source": "M033E006P01#21(S032开); M033E030P01#11(S033开); M034E002P01#133(S035开)",
+      "spoiler_free_summary": "集齐蛇心、蛇信、蛇胆、蛇牙解开巨蛇机关并穿过密门，在迷宫深处击败强敌，雨夜近乎尾声，当速往山顶破庙。",
+      "anti_spoiler_rule": "未开启 S035 前不剧透迷宫深处对手及毒心之术后续。"
+    },
+    {
+      "milestone_id": "J09",
+      "order": 9,
+      "title": "破庙夜色与昔年追凶",
+      "unlock_condition": {
+        "switches_all_on": [
+          36,
+          40
+        ]
+      },
+      "trigger_source": "M036E003P01#39(S036开); M036E003P02#55(S040开)",
+      "spoiler_free_summary": "于山顶破庙暂歇，毒伤发作中回溯童年拜师、冥主之间与叛离组织的过往，动身前往长山道与断魂崖作最后了断。",
+      "anti_spoiler_rule": "未触发 S040 前不提前展示断魂崖终局对峙。"
+    },
+    {
+      "milestone_id": "J10",
+      "order": 10,
+      "title": "断魂崖终局与真相",
+      "unlock_condition": {
+        "switches_all_on": [
+          43,
+          46,
+          47,
+          59
+        ]
+      },
+      "trigger_source": "M039E004P02#21(S043开)->#228(S045开); P03#18(S046开); P05#42(S047开); P06#64(S059开)",
+      "spoiler_free_summary": "登上断魂崖揭开“七巧星”与“七巧玲珑”、庞镇屠镇与多方算计的全部内幕，雨势终歇。",
+      "anti_spoiler_rule": "仅当对应 S043/S046/S047/S059 写入后分步解锁真相细节。"
+    }
+  ],
+  "characters_progression": [
+    {
+      "character_id": "char_soul",
+      "name": "魂",
+      "first_appearance": {
+        "map_id": 4,
+        "event": "M004E001P02",
+        "always_known": true
+      },
+      "tiers": [
+        {
+          "tier": 1,
+          "unlock_condition": {
+            "always": true
+          },
+          "spoiler_free_bio": "黑衣剑客，武器为血色兵刃“黑伤”。只身来到大雨滂沱的庞镇，似有未竟之约或必杀之人。"
+        },
+        {
+          "tier": 2,
+          "unlock_condition": {
+            "switches_any_on": [
+              14,
+              19
+            ]
+          },
+          "spoiler_free_bio": "曾是“组织”最顶尖的杀手之一，叛离组织后遭“毒心之术”所制，余生不过六十四日。"
+        },
+        {
+          "tier": 3,
+          "unlock_condition": {
+            "switches_any_on": [
+              63
+            ]
+          },
+          "spoiler_free_bio": "暗魔天堡遗秘“血刃”的契合者，其佩剑“黑伤”与自创剑法竟与二十余年前覆灭的暗魔天堡颇有渊源。"
+        }
+      ]
+    },
+    {
+      "character_id": "char_girl",
+      "name": "小女孩（玉儿）",
+      "first_appearance": {
+        "map_id": 1,
+        "event": "M001E003P01"
+      },
+      "tiers": [
+        {
+          "tier": 1,
+          "unlock_condition": {
+            "switches_any_on": [
+              1,
+              4
+            ]
+          },
+          "spoiler_free_bio": "庞镇街头的幼女，自称正奔走为重病的父亲取药。"
+        },
+        {
+          "tier": 2,
+          "unlock_condition": {
+            "switches_any_on": [
+              7
+            ]
+          },
+          "spoiler_free_bio": "在雨夜混乱中惨遭鬼差杀害，临终仍紧攥着“给父亲的药”。"
+        },
+        {
+          "tier": 3,
+          "unlock_condition": {
+            "switches_any_on": [
+              11,
+              29
+            ]
+          },
+          "spoiler_free_bio": "原名玉儿；其尸身其后竟现身他处，疑遭“影”中精擅操偶术者利用作为替身。"
+        }
+      ]
+    },
+    {
+      "character_id": "char_zuoshang",
+      "name": "左殇",
+      "first_appearance": {
+        "map_id": 5,
+        "event": "M005E004P01 / M025E002P01"
+      },
+      "tiers": [
+        {
+          "tier": 1,
+          "unlock_condition": {
+            "switches_any_on": [
+              14,
+              15
+            ]
+          },
+          "spoiler_free_bio": "在景炀轩幻象/回忆中出现的紫衣故人，与魂相识于微末，如今已成“组织”新任冥主。"
+        },
+        {
+          "tier": 2,
+          "unlock_condition": {
+            "switches_any_on": [
+              29
+            ],
+            "items_any": [
+              37
+            ]
+          },
+          "spoiler_free_bio": "虽重伤在身仍暗中布局庞镇，亲笔密信命雷当监视并除掉异心属下“冷荼”。"
+        },
+        {
+          "tier": 3,
+          "unlock_condition": {
+            "switches_any_on": [
+              36,
+              47
+            ],
+            "vars_min": {
+              "V011": 1
+            }
+          },
+          "spoiler_free_bio": "与魂一同成长、拜入“组织”义父门下；对玄鱼、对“组织”与对魂之间有着难以化解的宿命纠葛。"
+        }
+      ]
+    },
+    {
+      "character_id": "char_leidan",
+      "name": "雷当",
+      "first_appearance": {
+        "map_id": 26,
+        "event": "M026E003P01"
+      },
+      "tiers": [
+        {
+          "tier": 1,
+          "unlock_condition": {
+            "switches_any_on": [
+              25
+            ]
+          },
+          "spoiler_free_bio": "庞镇南郊现身的“组织”人物，奉命前来处置或接应，与魂有一战。"
+        },
+        {
+          "tier": 2,
+          "unlock_condition": {
+            "switches_any_on": [
+              35
+            ]
+          },
+          "spoiler_free_bio": "在蛇屋迷宫深处再次挡路，实则奉左殇密令监视冷荼，亦对昔日同门留有复杂情义。"
+        }
+      ]
+    },
+    {
+      "character_id": "char_yingmei",
+      "name": "影魅 / 隐狗",
+      "first_appearance": {
+        "map_id": 28,
+        "event": "M028E004P01"
+      },
+      "tiers": [
+        {
+          "tier": 1,
+          "unlock_condition": {
+            "switches_any_on": [
+              26,
+              29
+            ]
+          },
+          "spoiler_free_bio": "树林南3出现的蒙面刺客，截杀传递密信的鬼差，属神秘势力“影”。"
+        },
+        {
+          "tier": 2,
+          "unlock_condition": {
+            "switches_any_on": [
+              30,
+              31
+            ]
+          },
+          "spoiler_free_bio": "青蛇屋中出现的“隐狗”实为影魅伪装，用以诱导魂误入迷宫深处。"
+        }
+      ]
+    },
+    {
+      "character_id": "char_lengtu",
+      "name": "冷荼",
+      "first_appearance": {
+        "map_id": 28,
+        "event": "M028E019P02 (名号初见) / M039E004 (真身)"
+      },
+      "tiers": [
+        {
+          "tier": 1,
+          "unlock_condition": {
+            "switches_any_on": [
+              29
+            ],
+            "items_any": [
+              37
+            ]
+          },
+          "spoiler_free_bio": "密信中提及的“组织”新晋人使，被左殇怀疑怀有二心并暗中与“影”勾结。"
+        },
+        {
+          "tier": 2,
+          "unlock_condition": {
+            "switches_any_on": [
+              43,
+              46
+            ]
+          },
+          "spoiler_free_bio": "精擅操偶术的“影”中核心人物，利用女孩替身与假蛇屋局中局图谋吞并“组织”，最终在断魂崖现出真身。"
+        }
+      ]
+    },
+    {
+      "character_id": "char_xuanyu",
+      "name": "玄鱼",
+      "first_appearance": {
+        "map_id": 5,
+        "event": "M005E004P03 (提及) / M046E003 (回忆)"
+      },
+      "tiers": [
+        {
+          "tier": 1,
+          "unlock_condition": {
+            "switches_any_on": [
+              19
+            ]
+          },
+          "spoiler_free_bio": "左殇口中提及、令魂难以忘怀的女子，也是二人昔日关系破裂的关键之一。"
+        },
+        {
+          "tier": 2,
+          "unlock_condition": {
+            "vars_min": {
+              "V011": 8
+            }
+          },
+          "spoiler_free_bio": "曾隶属“组织”，双眸神秘；在回忆中曾与魂、左殇及义父有过深刻牵绊。"
+        }
+      ]
+    },
+    {
+      "character_id": "char_baitouke",
+      "name": "白头客（隐居高人）",
+      "first_appearance": {
+        "map_id": 1,
+        "event": "M001E030P01"
+      },
+      "tiers": [
+        {
+          "tier": 1,
+          "unlock_condition": {
+            "switches_any_on": [
+              48
+            ]
+          },
+          "spoiler_free_bio": "庞镇南屋门上留有“乱世浮生，壮志空余，眼蒙齿落，白头无踪”字条的神秘隐士。"
+        },
+        {
+          "tier": 2,
+          "unlock_condition": {
+            "switches_any_on": [
+              44,
+              62
+            ]
+          },
+          "spoiler_free_bio": "昔年纵横江湖的结义豪杰之一，因爱人/四弟遭组织冥使“暗禅”所害而心灰意冷。若集齐66颗幽冥鬼药与4块黑石相助，会耗尽元气替魂打通“灭杀”所需杀气上限。"
+        }
+      ]
+    },
+    {
+      "character_id": "char_shenmike",
+      "name": "神秘客（魔杀令旧主）",
+      "first_appearance": {
+        "map_id": 6,
+        "event": "M006E003P02 (提及) / M003E002P01 (现身)"
+      },
+      "tiers": [
+        {
+          "tier": 1,
+          "unlock_condition": {
+            "switches_any_on": [
+              57
+            ]
+          },
+          "spoiler_free_bio": "托古董店老板高价寄售“魔杀令”的神秘人物，似在刻意引出“组织”中人。"
+        },
+        {
+          "tier": 2,
+          "unlock_condition": {
+            "switches_any_on": [
+              63
+            ]
+          },
+          "spoiler_free_bio": "与覆灭的“暗魔天堡”渊源极深的高手，看出魂的武功与兵器暗合天堡一脉，赠予秘籍“血刃书”作为验证。"
+        }
+      ]
+    }
+  ],
+  "clues_index": [
+    {
+      "clue_id": "CLUE_01_HERBAL_MED",
+      "title": "给父亲的药",
+      "item_id": 34,
+      "unlock_condition": {
+        "switches_any_on": [
+          7
+        ],
+        "items_any": [
+          34
+        ]
+      },
+      "source_event": "M001E010P03#4",
+      "dialogue_refs": [
+        {
+          "cmd_index": 2,
+          "code": 101,
+          "text": "药……你居然还紧紧攥着给你爹的药……"
+        },
+        {
+          "cmd_index": 8,
+          "code": 101,
+          "text": "得到给父亲的药。"
+        }
+      ],
+      "spoiler_free_note": "女孩临终前仍紧握的药包，需送往庞镇角女孩家中。"
+    },
+    {
+      "clue_id": "CLUE_02_PRESCRIPTION",
+      "title": "药方与“黑羚飞萤”",
+      "item_id": 35,
+      "unlock_condition": {
+        "switches_any_on": [
+          12
+        ],
+        "items_any": [
+          35
+        ]
+      },
+      "source_event": "M009E004P01#12-#36",
+      "dialogue_refs": [
+        {
+          "cmd_index": 4,
+          "code": 101,
+          "text": "这是……！！"
+        },
+        {
+          "cmd_index": 5,
+          "code": 401,
+          "text": "药的配单？"
+        },
+        {
+          "cmd_index": 13,
+          "code": 101,
+          "text": "获得“药方”。"
+        },
+        {
+          "cmd_index": 17,
+          "code": 101,
+          "text": "这一味……\\c[6]“黑羚飞萤”\\c[0]，是只有“组"
+        },
+        {
+          "cmd_index": 18,
+          "code": 401,
+          "text": "织”才可能培育的一种异虫。"
+        },
+        {
+          "cmd_index": 19,
+          "code": 401,
+          "text": "——这个药方果然是“组织”提供的！"
+        },
+        {
+          "cmd_index": 21,
+          "code": 101,
+          "text": "这一切果然是个阴谋，而我大概已经知道"
+        },
+        {
+          "cmd_index": 22,
+          "code": 401,
+          "text": "\\c[6]你\\c[0]想干什么……"
+        },
+        {
+          "cmd_index": 24,
+          "code": 101,
+          "text": "“组织”在各地都设置了名为\\c[6]“蛇屋”\\c[0]"
+        },
+        {
+          "cmd_index": 25,
+          "code": 401,
+          "text": "的药房，到那儿去应该又会知道些线索。"
+        },
+        {
+          "cmd_index": 27,
+          "code": 101,
+          "text": "这个地区的“蛇屋”又设在哪儿呢？"
+        },
+        {
+          "cmd_index": 32,
+          "code": 101,
+          "text": "（可在物品栏中察看\\c[6]“组织行册”"
+        },
+        {
+          "cmd_index": 33,
+          "code": 401,
+          "text": "\\c[0]中有关“蛇屋”的条目）"
+        }
+      ],
+      "spoiler_free_note": "药房楼上发现的瘟疫药方含“黑羚飞萤”，证实此药出自“组织”手笔，指引前往“青蛇屋”。"
+    },
+    {
+      "clue_id": "CLUE_03_BAITOU_NOTE",
+      "title": "隐居屋门上字条",
+      "item_id": null,
+      "unlock_condition": {
+        "switches_any_on": [
+          48,
+          49,
+          44
+        ]
+      },
+      "source_event": "M001E030P01#4-#12",
+      "dialogue_refs": [
+        {
+          "cmd_index": 4,
+          "code": 101,
+          "text": "这儿竟粘有张小纸条？"
+        },
+        {
+          "cmd_index": 6,
+          "code": 101,
+          "text": "乱世浮生，壮志空余，"
+        },
+        {
+          "cmd_index": 7,
+          "code": 401,
+          "text": "眼蒙齿落，白头无踪。"
+        },
+        {
+          "cmd_index": 9,
+          "code": 101,
+          "text": "这是位隐居的高人么？究竟有什么"
+        },
+        {
+          "cmd_index": 10,
+          "code": 401,
+          "text": "不为人知的往事？"
+        }
+      ],
+      "spoiler_free_note": "庞镇南屋门字条：“乱世浮生，壮志空余，眼蒙齿落，白头无踪。”随后可在树林南3获得“白头客”身份线索(S049)。"
+    },
+    {
+      "clue_id": "CLUE_04_SECRET_LETTER",
+      "title": "左殇密信与小铜筒",
+      "item_id": 37,
+      "unlock_condition": {
+        "switches_any_on": [
+          29
+        ],
+        "items_any": [
+          37
+        ]
+      },
+      "source_event": "M028E019P02#4-#56",
+      "dialogue_refs": [
+        {
+          "cmd_index": 4,
+          "code": 101,
+          "text": "在这儿？果然，是左殇给雷当的密"
+        },
+        {
+          "cmd_index": 5,
+          "code": 401,
+          "text": "信。事到如今也顾不得许多，先打"
+        },
+        {
+          "cmd_index": 6,
+          "code": 401,
+          "text": "开来看看罢。"
+        },
+        {
+          "cmd_index": 9,
+          "code": 101,
+          "text": "\\c[6]冷荼\\c[0]有变，将遣他人接替，"
+        },
+        {
+          "cmd_index": 10,
+          "code": 401,
+          "text": "见机立除之。"
+        },
+        {
+          "cmd_index": 11,
+          "code": 401,
+          "text": "                       ——左殇呈"
+        },
+        {
+          "cmd_index": 14,
+          "code": 101,
+          "text": "\\c[6]冷荼\\c[0]？他们提及的冷大人？"
+        },
+        {
+          "cmd_index": 16,
+          "code": 101,
+          "text": "我离开后，这个冷荼应当是被招进来当了人使……"
+        },
+        {
+          "cmd_index": 18,
+          "code": 101,
+          "text": "然而冷荼并非诚心加入“组织”，"
+        },
+        {
+          "cmd_index": 19,
+          "code": 401,
+          "text": "而是有所图谋。"
+        },
+        {
+          "cmd_index": 20,
+          "code": 101,
+          "text": "这次屠镇，左殇虽指派冷荼前来执行，"
+        },
+        {
+          "cmd_index": 21,
+          "code": 401,
+          "text": "但是却同时让雷当在旁监视。"
+        },
+        {
+          "cmd_index": 23,
+          "code": 101,
+          "text": "现在，左殇定然是掌握了冷荼谋反的证据，"
+        },
+        {
+          "cmd_index": 24,
+          "code": 401,
+          "text": "便命令雷当将其除去……"
+        },
+        {
+          "cmd_index": 26,
+          "code": 101,
+          "text": "嗯，由此推测，镇上遇到的死而复生的"
+        },
+        {
+          "cmd_index": 27,
+          "code": 401,
+          "text": "小女孩，定是冷荼无疑！"
+        },
+        {
+          "cmd_index": 29,
+          "code": 101,
+          "text": "该人想必掌握了\\c[6]操偶术\\c[0]之类的技艺，"
+        },
+        {
+          "cmd_index": 30,
+          "code": 401,
+          "text": "控制被鬼差杀害的小女孩的身躯，"
+        },
+        {
+          "cmd_index": 31,
+          "code": 401,
+          "text": "作为自己的替身活动……"
+        },
+        {
+          "cmd_index": 36,
+          "code": 101,
+          "text": "不错！冷荼一定是“影”的人，这些影魅，"
+        },
+        {
+          "cmd_index": 37,
+          "code": 401,
+          "text": "就是他的手下。"
+        },
+        {
+          "cmd_index": 39,
+          "code": 101,
+          "text": "在我离开，左殇重伤之余，"
+        },
+        {
+          "cmd_index": 40,
+          "code": 401,
+          "text": "“影”亦抓住时机行动，意欲消灭“组织”，"
+        },
+        {
+          "cmd_index": 41,
+          "code": 401,
+          "text": "重现舞台，成为江湖中\\c[6]第一杀人组织\\c[0]。"
+        },
+        {
+          "cmd_index": 43,
+          "code": 101,
+          "text": "冷荼显然也察觉了左殇对其有所怀疑，"
+        },
+        {
+          "cmd_index": 44,
+          "code": 401,
+          "text": "所以派人跟踪送信的鬼差，终于在此得手。"
+        },
+        {
+          "cmd_index": 46,
+          "code": 101,
+          "text": "若不是我在此，该信一定已经被冷荼"
+        },
+        {
+          "cmd_index": 47,
+          "code": 401,
+          "text": "毁去，“影”吃掉“组织”的阴谋无"
+        },
+        {
+          "cmd_index": 48,
+          "code": 401,
+          "text": "疑又推进了一步。"
+        },
+        {
+          "cmd_index": 50,
+          "code": 101,
+          "text": "纵然我离开了“组织”，依然帮了"
+        },
+        {
+          "cmd_index": 51,
+          "code": 401,
+          "text": "“组织”一把么？……"
+        },
+        {
+          "cmd_index": 53,
+          "code": 101,
+          "text": "随这封信还附有一个\\c[6]小铜筒\\c[0]，似乎是某"
+        },
+        {
+          "cmd_index": 54,
+          "code": 401,
+          "text": "种药物之类的……这又是做什么的？"
+        },
+        {
+          "cmd_index": 56,
+          "code": 101,
+          "text": "无论如何，先赶往蛇屋再说。"
+        }
+      ],
+      "spoiler_free_note": "从被截杀的鬼差处取得左殇给雷当的密信：“冷荼有变，将遣他人接替，见机立除之。”并附有一枚小铜筒。"
+    },
+    {
+      "clue_id": "CLUE_05_SNAKE_STATUE",
+      "title": "巨蛇雕像四部件（心/信/胆/牙）",
+      "item_id": 38,
+      "unlock_condition": {
+        "maps_visited_any": [
+          33
+        ],
+        "items_any": [
+          38,
+          39,
+          40,
+          41
+        ],
+        "vars_min": {
+          "V004": 1
+        }
+      },
+      "source_event": "M033E010P02#1-#70",
+      "dialogue_refs": [
+        {
+          "cmd_index": 11,
+          "code": 101,
+          "text": "“蛇心”已安上。"
+        },
+        {
+          "cmd_index": 18,
+          "code": 101,
+          "text": "还没有找到“蛇心”或已经安上。"
+        },
+        {
+          "cmd_index": 28,
+          "code": 101,
+          "text": "“蛇胆”已安上。"
+        },
+        {
+          "cmd_index": 35,
+          "code": 101,
+          "text": "还没有找到“蛇胆”或已经安上。"
+        },
+        {
+          "cmd_index": 45,
+          "code": 101,
+          "text": "“蛇牙”已安上。"
+        },
+        {
+          "cmd_index": 52,
+          "code": 101,
+          "text": "还没有找到“蛇牙”或已经安上。"
+        },
+        {
+          "cmd_index": 62,
+          "code": 101,
+          "text": "“蛇信”已安上。"
+        },
+        {
+          "cmd_index": 69,
+          "code": 101,
+          "text": "还没有找到“蛇信”或已经安上。"
+        }
+      ],
+      "spoiler_free_note": "蛇屋迷宫深处机关需依次安放蛇心(38)、蛇胆(40)、蛇牙(41)、蛇信(39)使 V004 达到 4 方可开启通路(S032)。"
+    },
+    {
+      "clue_id": "CLUE_06_MOSHA_TOKEN",
+      "title": "古董店“魔杀令”",
+      "item_id": 45,
+      "unlock_condition": {
+        "switches_any_on": [
+          25,
+          57,
+          58
+        ],
+        "items_any": [
+          45
+        ]
+      },
+      "source_event": "M006E003P02#12-#40 / M006E003P07#21",
+      "dialogue_refs": [
+        {
+          "cmd_index": 12,
+          "code": 101,
+          "text": "（拿出了一个漆黑的令牌）"
+        },
+        {
+          "cmd_index": 14,
+          "code": 101,
+          "text": "嗯？这是？？是何人给你此物？"
+        },
+        {
+          "cmd_index": 16,
+          "code": 101,
+          "text": "老夫不知，前几天有一客人将此物放在此让老夫代"
+        },
+        {
+          "cmd_index": 17,
+          "code": 401,
+          "text": "为寻找买家，叫价二十万两白银！"
+        },
+        {
+          "cmd_index": 19,
+          "code": 101,
+          "text": "我此时并无这么多银两，但却对此物深感兴趣，不"
+        },
+        {
+          "cmd_index": 20,
+          "code": 401,
+          "text": "知可否拿来一观？"
+        },
+        {
+          "cmd_index": 22,
+          "code": 101,
+          "text": "当然，客官可随意观看。"
+        },
+        {
+          "cmd_index": 24,
+          "code": 101,
+          "text": "（仔细端详了这个漆黑的令牌）。"
+        },
+        {
+          "cmd_index": 26,
+          "code": 101,
+          "text": "（此乃江湖上绝迹已久的“魔杀令”，是义父"
+        },
+        {
+          "cmd_index": 27,
+          "code": 401,
+          "text": "创立“组织”之前击败的最强大的邪教\\c[6]“暗魔"
+        },
+        {
+          "cmd_index": 28,
+          "code": 401,
+          "text": "天堡”\\c[0]之物！）"
+        },
+        {
+          "cmd_index": 30,
+          "code": 101,
+          "text": "（义父剿灭“暗魔天堡”时，我与左殇还未加入，"
+        },
+        {
+          "cmd_index": 31,
+          "code": 401,
+          "text": "“组织”还未成气候……）"
+        },
+        {
+          "cmd_index": 33,
+          "code": 101,
+          "text": "（但后来据义父所说，与“暗魔天堡”之战是他人"
+        },
+        {
+          "cmd_index": 34,
+          "code": 401,
+          "text": "生中最凶险，最辉煌的一战，正是此战，使得再无"
+        },
+        {
+          "cmd_index": 35,
+          "code": 401,
+          "text": "人敢挑战“组织”之威……）"
+        },
+        {
+          "cmd_index": 37,
+          "code": 101,
+          "text": "（既然“暗魔天堡”二十多年前早已被“组织”剿"
+        },
+        {
+          "cmd_index": 38,
+          "code": 401,
+          "text": "灭，为何此物又重现江湖？难道二十多年过去，他"
+        }
+      ],
+      "spoiler_free_note": "绝迹二十余年的暗魔天堡铁牌重现庞镇古董屋，需二十万两银票买下以探明寄售者来历。"
+    },
+    {
+      "clue_id": "CLUE_07_BLOODY_BLADE",
+      "title": "暗魔天堡与“血刃书”",
+      "item_id": 50,
+      "unlock_condition": {
+        "switches_any_on": [
+          63
+        ],
+        "items_any": [
+          50
+        ]
+      },
+      "source_event": "M003E002P01#3-#97",
+      "dialogue_refs": [
+        {
+          "cmd_index": 3,
+          "code": 101,
+          "text": "“魔杀令”在你身上？"
+        },
+        {
+          "cmd_index": 15,
+          "code": 101,
+          "text": "你就是叫卖此令牌之人？你与暗魔天堡有何关系？"
+        },
+        {
+          "cmd_index": 17,
+          "code": 101,
+          "text": "既然买下此牌，你何必多此一问？"
+        },
+        {
+          "cmd_index": 19,
+          "code": 101,
+          "text": "阁下身上杀气逼人，但却有点熟悉……"
+        },
+        {
+          "cmd_index": 21,
+          "code": 101,
+          "text": "多说无益，动手罢！"
+        },
+        {
+          "cmd_index": 30,
+          "code": 101,
+          "text": "竟能伤我至此……"
+        },
+        {
+          "cmd_index": 32,
+          "code": 101,
+          "text": "阁下有意相让，在下在此谢过！"
+        },
+        {
+          "cmd_index": 34,
+          "code": 101,
+          "text": "阁下是暗魔天堡之人，你要杀的人莫非"
+        },
+        {
+          "cmd_index": 35,
+          "code": 401,
+          "text": "是“组织”中人？"
+        },
+        {
+          "cmd_index": 37,
+          "code": 101,
+          "text": "哼。"
+        },
+        {
+          "cmd_index": 39,
+          "code": 101,
+          "text": "你必然为了某种原因追踪“组织”中人而来。但组"
+        },
+        {
+          "cmd_index": 40,
+          "code": 401,
+          "text": "织行动隐秘，你一时也无法寻得门径，于是你便以"
+        },
+        {
+          "cmd_index": 41,
+          "code": 401,
+          "text": "高价叫卖此“魔杀令”，以便引出“组织”之人……"
+        },
+        {
+          "cmd_index": 43,
+          "code": 101,
+          "text": "因为只有昔年将暗魔天堡消灭的“组织”中人才会"
+        },
+        {
+          "cmd_index": 44,
+          "code": 401,
+          "text": "对重出江湖的“魔杀令”如此在意，其余人等决不"
+        },
+        {
+          "cmd_index": 45,
+          "code": 401,
+          "text": "会花上二十万两银子去买这么一个在武林中销声匿"
+        },
+        {
+          "cmd_index": 46,
+          "code": 401,
+          "text": "迹二十余年的牌子！"
+        },
+        {
+          "cmd_index": 48,
+          "code": 101,
+          "text": "那你想必也是“组织”中人，但是你之兵器与武功"
+        },
+        {
+          "cmd_index": 49,
+          "code": 401,
+          "text": "却与暗魔天堡一脉颇为神似……这究竟是……"
+        },
+        {
+          "cmd_index": 51,
+          "code": 101,
+          "text": "我已非“组织”中人，但我之武功根基是在"
+        },
+        {
+          "cmd_index": 52,
+          "code": 401,
+          "text": "“组织”中所学，招式乃我自创，实在不知"
+        },
+        {
+          "cmd_index": 53,
+          "code": 401,
+          "text": "与暗魔天堡有何瓜葛。"
+        },
+        {
+          "cmd_index": 55,
+          "code": 101,
+          "text": "或许有些事情你不知道罢了……念在你的剑法，今"
+        },
+        {
+          "cmd_index": 56,
+          "code": 401,
+          "text": "日便不再与你为难，你若不信你的剑法与暗魔天堡"
+        },
+        {
+          "cmd_index": 57,
+          "code": 401,
+          "text": "有关，不妨试一试此招。"
+        },
+        {
+          "cmd_index": 61,
+          "code": 101,
+          "text": "获得武学秘籍\\c[6]“血刃”\\c[0]！"
+        },
+        {
+          "cmd_index": 65,
+          "code": 101,
+          "text": "这是……"
+        },
+        {
+          "cmd_index": 67,
+          "code": 101,
+          "text": "此乃暗魔天堡的血刃之术，能以自身血液激发嗜血"
+        },
+        {
+          "cmd_index": 68,
+          "code": 401,
+          "text": "之器的力量，使每招每式皆爆发出更大威力……但"
+        },
+        {
+          "cmd_index": 69,
+          "code": 401,
+          "text": "是如非修炼暗魔天堡的武功而使用此术，便毫无效"
+        },
+        {
+          "cmd_index": 70,
+          "code": 401,
+          "text": "果可言。"
+        },
+        {
+          "cmd_index": 72,
+          "code": 101,
+          "text": "好，我必当验证。"
+        },
+        {
+          "cmd_index": 74,
+          "code": 101,
+          "text": "来日必会再见，告辞！"
+        },
+        {
+          "cmd_index": 76,
+          "code": 101,
+          "text": "告辞！"
+        }
+      ],
+      "spoiler_free_note": "神秘客证实以高价悬卖魔杀令意在引出“组织”之人，并授以“血刃书”验证魂之剑法根源。"
+    },
+    {
+      "clue_id": "CLUE_08_MIESHA_RITUAL",
+      "title": "白头客续功与“灭杀”",
+      "item_id": null,
+      "unlock_condition": {
+        "switches_any_on": [
+          62
+        ]
+      },
+      "source_event": "M020E003P02#8-#66",
+      "dialogue_refs": [
+        {
+          "cmd_index": 8,
+          "code": 101,
+          "text": "“幽冥鬼药”和“黑石”凑齐了么？"
+        },
+        {
+          "cmd_index": 11,
+          "code": 101,
+          "text": "已经凑齐。"
+        },
+        {
+          "cmd_index": 14,
+          "code": 101,
+          "text": "好，那便给你施用那个法门……"
+        },
+        {
+          "cmd_index": 15,
+          "code": 101,
+          "text": "……"
+        },
+        {
+          "cmd_index": 26,
+          "code": 101,
+          "text": "你？！"
+        },
+        {
+          "cmd_index": 29,
+          "code": 101,
+          "text": "哈哈……大功已成……"
+        },
+        {
+          "cmd_index": 32,
+          "code": 101,
+          "text": "你是以那幽冥鬼药和力石作引，将自身"
+        },
+        {
+          "cmd_index": 33,
+          "code": 401,
+          "text": "的元气注入我体内？！"
+        },
+        {
+          "cmd_index": 36,
+          "code": 101,
+          "text": "我……此命已无意义，求你能……"
+        },
+        {
+          "cmd_index": 39,
+          "code": 101,
+          "text": "杀暗禅为你四弟报仇？"
+        },
+        {
+          "cmd_index": 42,
+          "code": 101,
+          "text": "这样……你也许能答应我！……"
+        },
+        {
+          "cmd_index": 45,
+          "code": 101,
+          "text": "好……好！若我在剩下的时日中有机会，"
+        },
+        {
+          "cmd_index": 46,
+          "code": 401,
+          "text": "必当替你了结此事！"
+        },
+        {
+          "cmd_index": 49,
+          "code": 101,
+          "text": "哈哈哈哈哈……"
+        },
+        {
+          "cmd_index": 62,
+          "code": 101,
+          "text": "最高杀气增加，\\c[6]“灭杀”\\c[0]可使用。"
+        }
+      ],
+      "spoiler_free_note": "集齐66颗幽冥鬼药与4块黑石交予白头客，其将毕生元气注入魂体内使最大杀气提升3000，托付日后若遇暗禅替四弟报仇。"
+    }
+  ],
+  "switch_variable_index": {
+    "switches": [
+      {
+        "id": 1,
+        "key": "S001",
+        "db_name": "???",
+        "ref_count": 3,
+        "writers": [
+          "M001E003P01#131(S001开)"
+        ],
+        "readers_sample": [
+          "M001E001P01#(页条件)",
+          "M001E030P01#(页条件)"
+        ]
+      },
+      {
+        "id": 2,
+        "key": "S002",
+        "db_name": "鬼差出现",
+        "ref_count": 2,
+        "writers": [
+          "M001E003P01#142(S002开)"
+        ],
+        "readers_sample": [
+          "M001E008P01#(页条件)"
+        ]
+      },
+      {
+        "id": 3,
+        "key": "S003",
+        "db_name": "鬼差说完话",
+        "ref_count": 3,
+        "writers": [
+          "M001E008P01#9(S003开)"
+        ],
+        "readers_sample": [
+          "M001E002P02#(页条件)",
+          "M051E002P02#(页条件)"
+        ]
+      },
+      {
+        "id": 4,
+        "key": "S004",
+        "db_name": "魂回到镇南",
+        "ref_count": 37,
+        "writers": [
+          "M002E001P01#34(S004开)"
+        ],
+        "readers_sample": [
+          "M001E001P02#(页条件)",
+          "M001E002P03#(页条件)",
+          "M001E003P02#(页条件)",
+          "M001E008P02#(页条件)",
+          "M001E009P01#(页条件)",
+          "M001E010P01#(页条件)",
+          "M001E011P01#(页条件)",
+          "M001E012P01#(页条件)"
+        ]
+      },
+      {
+        "id": 5,
+        "key": "S005",
+        "db_name": "发动杀招",
+        "ref_count": 14,
+        "writers": [
+          "M001E009P01#183(S005开)"
+        ],
+        "readers_sample": [
+          "M001E011P02#(页条件)",
+          "M001E012P02#(页条件)",
+          "M001E013P02#(页条件)",
+          "M001E014P02#(页条件)",
+          "M001E015P02#(页条件)",
+          "M001E016P02#(页条件)",
+          "M001E017P02#(页条件)",
+          "M001E018P02#(页条件)"
+        ]
+      },
+      {
+        "id": 6,
+        "key": "S006",
+        "db_name": "第二段剧情结束",
+        "ref_count": 5,
+        "writers": [
+          "M004E001P03#13(S006开)"
+        ],
+        "readers_sample": [
+          "M001E009P02#(页条件)",
+          "M001E009P03#(页条件)",
+          "M002E011P01#(页条件)",
+          "M003E006P01#(页条件)"
+        ]
+      },
+      {
+        "id": 7,
+        "key": "S007",
+        "db_name": "女孩被杀",
+        "ref_count": 4,
+        "writers": [
+          "M001E009P01#156(S007开)"
+        ],
+        "readers_sample": [
+          "M001E010P02#(页条件)",
+          "M001E010P03#(页条件)",
+          "M001E010P04#(页条件)"
+        ]
+      },
+      {
+        "id": 8,
+        "key": "S008",
+        "db_name": "强力鬼差被杀",
+        "ref_count": 7,
+        "writers": [
+          "M001E009P01#172(S008开)"
+        ],
+        "readers_sample": [
+          "M001E022P02#(页条件)",
+          "M001E023P02#(页条件)",
+          "M001E028P01#(页条件)",
+          "M001E029P02#(页条件)",
+          "M051E022P02#(页条件)",
+          "M051E023P02#(页条件)"
+        ]
+      },
+      {
+        "id": 9,
+        "key": "S009",
+        "db_name": "老头咳嗽",
+        "ref_count": 4,
+        "writers": [
+          "M010E001P01#220(S009开)"
+        ],
+        "readers_sample": [
+          "M010E001P02#(页条件)",
+          "M010E003P02#(页条件)",
+          "M052E003P01#(页条件)"
+        ]
+      },
+      {
+        "id": 10,
+        "key": "S010",
+        "db_name": "老头咳嗽停止",
+        "ref_count": 2,
+        "writers": [
+          "M010E003P02#24(S010开)"
+        ],
+        "readers_sample": [
+          "M010E001P03#(页条件)"
+        ]
+      },
+      {
+        "id": 11,
+        "key": "S011",
+        "db_name": "爆炸停止",
+        "ref_count": 12,
+        "writers": [
+          "M010E003P02#77(S011开)"
+        ],
+        "readers_sample": [
+          "M003E001P02#(页条件)",
+          "M008E003P01#(页条件)",
+          "M008E004P01#(页条件)",
+          "M008E005P01#(页条件)",
+          "M008E006P01#(页条件)",
+          "M008E007P01#(页条件)",
+          "M008E008P01#(页条件)",
+          "M009E002P01#(页条件)"
+        ]
+      },
+      {
+        "id": 12,
+        "key": "S012",
+        "db_name": "找到药方",
+        "ref_count": 20,
+        "writers": [
+          "M009E004P01#36(S012开)"
+        ],
+        "readers_sample": [
+          "M001E006P01#(页条件)",
+          "M001E007P01#(页条件)",
+          "M001E009P04#(页条件)",
+          "M001E011P04#(页条件)",
+          "M001E012P04#(页条件)",
+          "M001E013P04#(页条件)",
+          "M001E014P04#(页条件)",
+          "M001E015P04#(页条件)"
+        ]
+      },
+      {
+        "id": 13,
+        "key": "S013",
+        "db_name": "女孩进入酒馆",
+        "ref_count": 6,
+        "writers": [
+          "M001E006P01#13(S013开)",
+          "M001E007P01#13(S013开)",
+          "M001E024P01#13(S013开)",
+          "M001E035P01#13(S013开)"
+        ],
+        "readers_sample": [
+          "M001E034P01#(页条件)",
+          "M005E001P03#(页条件)"
+        ]
+      },
+      {
+        "id": 14,
+        "key": "S014",
+        "db_name": "女孩进入酒馆2",
+        "ref_count": 10,
+        "writers": [
+          "M001E006P01#32(S014开)",
+          "M001E007P01#32(S014开)",
+          "M001E024P01#32(S014开)",
+          "M001E035P01#32(S014开)"
+        ],
+        "readers_sample": [
+          "M001E006P02#(页条件)",
+          "M001E007P02#(页条件)",
+          "M001E024P02#(页条件)",
+          "M001E027P01#2(分支读取)",
+          "M001E035P02#(页条件)",
+          "M005E004P01#(页条件)"
+        ]
+      },
+      {
+        "id": 15,
+        "key": "S015",
+        "db_name": "飘",
+        "ref_count": 5,
+        "writers": [
+          "M025E002P01#71(S015开)"
+        ],
+        "readers_sample": [
+          "M024E001P03#(页条件)",
+          "M025E001P02#(页条件)",
+          "M025E002P02#(页条件)",
+          "M025E004P01#(页条件)"
+        ]
+      },
+      {
+        "id": 16,
+        "key": "S016",
+        "db_name": "杀",
+        "ref_count": 4,
+        "writers": [
+          "M025E004P01#5(S016开)"
+        ],
+        "readers_sample": [
+          "M025E001P03#(页条件)",
+          "M025E002P03#(页条件)",
+          "M025E004P02#(页条件)"
+        ]
+      },
+      {
+        "id": 17,
+        "key": "S017",
+        "db_name": "暂时结束",
+        "ref_count": 2,
+        "writers": [
+          "M025E002P03#46(S017开)"
+        ],
+        "readers_sample": [
+          "M005E004P02#(页条件)"
+        ]
+      },
+      {
+        "id": 18,
+        "key": "S018",
+        "db_name": "重新开始",
+        "ref_count": 6,
+        "writers": [
+          "M005E004P02#23(S018开)"
+        ],
+        "readers_sample": [
+          "M025E001P04#(页条件)",
+          "M025E002P04#(页条件)",
+          "M025E003P01#(页条件)",
+          "M025E005P01#(页条件)",
+          "M049E005P01#(页条件)"
+        ]
+      },
+      {
+        "id": 19,
+        "key": "S019",
+        "db_name": "回忆结束",
+        "ref_count": 3,
+        "writers": [
+          "M025E003P01#63(S019开)"
+        ],
+        "readers_sample": [
+          "M004E001P04#(页条件)",
+          "M005E004P03#(页条件)"
+        ]
+      },
+      {
+        "id": 20,
+        "key": "S020",
+        "db_name": "???????",
+        "ref_count": 2,
+        "writers": [
+          "M004E001P04#17(S020开)"
+        ],
+        "readers_sample": [
+          "M005E004P04#(页条件)"
+        ]
+      },
+      {
+        "id": 21,
+        "key": "S021",
+        "db_name": "雷当离开",
+        "ref_count": 3,
+        "writers": [
+          "M005E004P04#56(S021开)"
+        ],
+        "readers_sample": [
+          "M005E002P02#(页条件)",
+          "M005E004P05#(页条件)"
+        ]
+      },
+      {
+        "id": 22,
+        "key": "S022",
+        "db_name": "伙计说话",
+        "ref_count": 3,
+        "writers": [
+          "M005E002P02#18(S022开)"
+        ],
+        "readers_sample": [
+          "M005E001P04#(页条件)",
+          "M005E002P03#(页条件)"
+        ]
+      },
+      {
+        "id": 23,
+        "key": "S023",
+        "db_name": "伙计死",
+        "ref_count": 9,
+        "writers": [
+          "M005E001P04#32(S023开)"
+        ],
+        "readers_sample": [
+          "M001E004P01#(页条件)",
+          "M001E027P02#(页条件)",
+          "M005E001P05#(页条件)",
+          "M005E002P04#(页条件)",
+          "M026E003P01#(页条件)",
+          "M026E004P01#(页条件)",
+          "M051E004P01#(页条件)",
+          "M051E027P02#(页条件)"
+        ]
+      },
+      {
+        "id": 24,
+        "key": "S024",
+        "db_name": "力者已经变身",
+        "ref_count": 2,
+        "writers": [
+          "C019#25(S024开)"
+        ],
+        "readers_sample": [
+          "敌人5#1(条件读取)"
+        ]
+      },
+      {
+        "id": 25,
+        "key": "S025",
+        "db_name": "打败锯者力者",
+        "ref_count": 4,
+        "writers": [
+          "M026E003P01#246(S025开)"
+        ],
+        "readers_sample": [
+          "M006E003P02#(页条件)",
+          "M026E003P02#(页条件)",
+          "M026E004P02#(页条件)"
+        ]
+      },
+      {
+        "id": 26,
+        "key": "S026",
+        "db_name": "?????1",
+        "ref_count": 7,
+        "writers": [
+          "M028E004P01#408(S026开)"
+        ],
+        "readers_sample": [
+          "M028E007P02#(页条件)",
+          "M028E008P02#(页条件)",
+          "M028E009P02#(页条件)",
+          "M054E007P01#(页条件)",
+          "M054E008P01#(页条件)",
+          "M054E009P01#(页条件)"
+        ]
+      },
+      {
+        "id": 27,
+        "key": "S027",
+        "db_name": "影魅杀鬼差2",
+        "ref_count": 4,
+        "writers": [
+          "M028E004P01#379(S027开)"
+        ],
+        "readers_sample": [
+          "M028E006P02#(页条件)",
+          "M028E006P03#(页条件)",
+          "M054E006P01#(页条件)"
+        ]
+      },
+      {
+        "id": 28,
+        "key": "S028",
+        "db_name": "魂杀影魅",
+        "ref_count": 4,
+        "writers": [
+          "M028E004P01#641(S028开)"
+        ],
+        "readers_sample": [
+          "M028E010P02#(页条件)",
+          "M028E011P02#(页条件)",
+          "M028E012P02#(页条件)"
+        ]
+      },
+      {
+        "id": 29,
+        "key": "S029",
+        "db_name": "魂杀影魅2",
+        "ref_count": 11,
+        "writers": [
+          "M028E004P01#707(S029开)"
+        ],
+        "readers_sample": [
+          "M001E030P02#(页条件)",
+          "M027E002P02#(页条件)",
+          "M028E004P02#(页条件)",
+          "M028E004P03#(页条件)",
+          "M028E017P02#(页条件)",
+          "M028E018P02#(页条件)",
+          "M028E019P02#(页条件)",
+          "M054E017P01#(页条件)"
+        ]
+      },
+      {
+        "id": 30,
+        "key": "S030",
+        "db_name": "假隐狗消失",
+        "ref_count": 6,
+        "writers": [
+          "M029E003P01#94(S030开)"
+        ],
+        "readers_sample": [
+          "M027E003P01#(页条件)",
+          "M027E004P01#(页条件)",
+          "M028E001P02#(页条件)",
+          "M029E003P02#(页条件)",
+          "M029E004P02#(页条件)"
+        ]
+      },
+      {
+        "id": 31,
+        "key": "S031",
+        "db_name": "发现被骗",
+        "ref_count": 12,
+        "writers": [
+          "M031E002P02#29(S031开)"
+        ],
+        "readers_sample": [
+          "M027E002P03#(页条件)",
+          "M028E001P02#2(分支读取)",
+          "M029E002P02#(页条件)",
+          "M029E003P03#(页条件)",
+          "M029E005P01#(页条件)",
+          "M029E006P01#(页条件)",
+          "M029E007P01#(页条件)",
+          "M029E008P01#(页条件)"
+        ]
+      },
+      {
+        "id": 32,
+        "key": "S032",
+        "db_name": "打开蛇屋大门",
+        "ref_count": 7,
+        "writers": [
+          "M033E006P01#21(S032开)",
+          "M033E012P01#21(S032开)",
+          "M033E013P01#21(S032开)"
+        ],
+        "readers_sample": [
+          "M033E006P02#(页条件)",
+          "M033E011P01#(页条件)",
+          "M033E012P02#(页条件)",
+          "M033E013P02#(页条件)"
+        ]
+      },
+      {
+        "id": 33,
+        "key": "S033",
+        "db_name": "密门",
+        "ref_count": 10,
+        "writers": [
+          "M033E030P01#11(S033开)",
+          "M033E032P01#11(S033开)",
+          "M033E033P01#11(S033开)"
+        ],
+        "readers_sample": [
+          "M033E030P02#(页条件)",
+          "M033E032P02#(页条件)",
+          "M033E033P02#(页条件)",
+          "M033E037P01#(页条件)",
+          "M033E039P01#(页条件)",
+          "M033E040P01#(页条件)",
+          "M033E044P01#(页条件)"
+        ]
+      },
+      {
+        "id": 34,
+        "key": "S034",
+        "db_name": "打败跟踪影魅",
+        "ref_count": 2,
+        "writers": [
+          "M027E002P03#25(S034开)"
+        ],
+        "readers_sample": [
+          "M027E002P04#(页条件)"
+        ]
+      },
+      {
+        "id": 35,
+        "key": "S035",
+        "db_name": "雷当战",
+        "ref_count": 24,
+        "writers": [
+          "M034E002P01#133(S035开)"
+        ],
+        "readers_sample": [
+          "C044#24(分支读取)",
+          "M001E002P05#(页条件)",
+          "M001E033P01#(页条件)",
+          "M002E011P02#(页条件)",
+          "M003E006P02#(页条件)",
+          "M006E003P03#(页条件)",
+          "M028E001P03#(页条件)",
+          "M028E003P02#(页条件)"
+        ]
+      },
+      {
+        "id": 36,
+        "key": "S036",
+        "db_name": "开始回忆",
+        "ref_count": 2,
+        "writers": [
+          "M036E003P01#39(S036开)"
+        ],
+        "readers_sample": [
+          "M004E001P05#(页条件)"
+        ]
+      },
+      {
+        "id": 37,
+        "key": "S037",
+        "db_name": "回忆飘",
+        "ref_count": 4,
+        "writers": [
+          "M049E002P01#91(S037开)"
+        ],
+        "readers_sample": [
+          "M049E001P02#(页条件)",
+          "M049E002P02#(页条件)",
+          "M049E004P01#(页条件)"
+        ]
+      },
+      {
+        "id": 38,
+        "key": "S038",
+        "db_name": "回忆杀",
+        "ref_count": 4,
+        "writers": [
+          "M049E004P01#2(S038开)"
+        ],
+        "readers_sample": [
+          "M049E001P03#(页条件)",
+          "M049E002P03#(页条件)",
+          "M049E004P02#(页条件)"
+        ]
+      },
+      {
+        "id": 39,
+        "key": "S039",
+        "db_name": "回忆结束",
+        "ref_count": 4,
+        "writers": [
+          "M049E002P03#43(S039开)"
+        ],
+        "readers_sample": [
+          "C044#20(分支读取)",
+          "M004E001P07#(页条件)",
+          "M036E003P02#(页条件)"
+        ]
+      },
+      {
+        "id": 40,
+        "key": "S040",
+        "db_name": "最终剧情启动",
+        "ref_count": 2,
+        "writers": [
+          "M036E003P02#55(S040开)"
+        ],
+        "readers_sample": [
+          "M036E003P03#(页条件)"
+        ]
+      },
+      {
+        "id": 41,
+        "key": "S041",
+        "db_name": "左尸操偶",
+        "ref_count": 4,
+        "writers": [
+          "T014P01#6(S041关)",
+          "T014P03#14(S041开)"
+        ],
+        "readers_sample": [
+          "C033#3(分支读取)",
+          "敌人14#1(条件读取)"
+        ]
+      },
+      {
+        "id": 42,
+        "key": "S042",
+        "db_name": "右尸操偶",
+        "ref_count": 4,
+        "writers": [
+          "T014P03#15(S042开)",
+          "T014P04#6(S042关)"
+        ],
+        "readers_sample": [
+          "C034#3(分支读取)",
+          "敌人14#2(条件读取)"
+        ]
+      },
+      {
+        "id": 43,
+        "key": "S043",
+        "db_name": "真冷荼出现",
+        "ref_count": 2,
+        "writers": [
+          "M039E004P02#21(S043开)"
+        ],
+        "readers_sample": [
+          "M039E001P02#(页条件)"
+        ]
+      },
+      {
+        "id": 44,
+        "key": "S044",
+        "db_name": "隐居屋结束",
+        "ref_count": 2,
+        "writers": [
+          "M020E003P01#223(S044开)"
+        ],
+        "readers_sample": [
+          "M001E030P04#(页条件)"
+        ]
+      },
+      {
+        "id": 45,
+        "key": "S045",
+        "db_name": "复述1",
+        "ref_count": 4,
+        "writers": [
+          "M039E004P02#228(S045开)"
+        ],
+        "readers_sample": [
+          "M039E001P03#(页条件)",
+          "M039E002P02#(页条件)",
+          "M039E020P01#(页条件)"
+        ]
+      },
+      {
+        "id": 46,
+        "key": "S046",
+        "db_name": "复述2",
+        "ref_count": 16,
+        "writers": [
+          "M039E004P03#18(S046开)"
+        ],
+        "readers_sample": [
+          "M051E001P02#(页条件)",
+          "M051E003P02#(页条件)",
+          "M051E006P02#(页条件)",
+          "M051E007P02#(页条件)",
+          "M051E008P02#(页条件)",
+          "M051E009P02#(页条件)",
+          "M051E010P02#(页条件)",
+          "M051E011P02#(页条件)"
+        ]
+      },
+      {
+        "id": 47,
+        "key": "S047",
+        "db_name": "复述3",
+        "ref_count": 3,
+        "writers": [
+          "M039E004P05#42(S047开)"
+        ],
+        "readers_sample": [
+          "M004E001P08#(页条件)",
+          "M055E002P02#(页条件)"
+        ]
+      },
+      {
+        "id": 48,
+        "key": "S048",
+        "db_name": "隐居屋事件启动",
+        "ref_count": 4,
+        "writers": [
+          "M001E030P01#12(S048开)",
+          "M028E001P01#10(S048关)",
+          "M028E002P01#5(S048关)"
+        ],
+        "readers_sample": [
+          "M028E004P03#(页条件)"
+        ]
+      },
+      {
+        "id": 49,
+        "key": "S049",
+        "db_name": "可进入隐居屋",
+        "ref_count": 5,
+        "writers": [
+          "M001E030P03#82(S049关)",
+          "M001E030P03#87(S049关)",
+          "M028E004P03#65(S049开)"
+        ],
+        "readers_sample": [
+          "M001E030P03#(页条件)",
+          "M028E004P04#(页条件)"
+        ]
+      },
+      {
+        "id": 50,
+        "key": "S050",
+        "db_name": "读书系统",
+        "ref_count": 3,
+        "writers": [
+          "C002#2(S050开)",
+          "C012#2(S050开)",
+          "C012#183(S050关)"
+        ],
+        "readers_sample": []
+      },
+      {
+        "id": 51,
+        "key": "S051",
+        "db_name": "debug1",
+        "ref_count": 3,
+        "writers": [
+          "M003E001P01#7(S051关)",
+          "M010E001P01#225(S051开)"
+        ],
+        "readers_sample": [
+          "M010E001P05#(页条件)"
+        ]
+      },
+      {
+        "id": 52,
+        "key": "S052",
+        "db_name": "速杀力者失败",
+        "ref_count": 2,
+        "writers": [
+          "T007P03#1(S052开)"
+        ],
+        "readers_sample": [
+          "M004E001P08#17(分支读取)"
+        ]
+      },
+      {
+        "id": 53,
+        "key": "S053",
+        "db_name": "速杀雷当失败",
+        "ref_count": 2,
+        "writers": [
+          "T012P01#1(S053开)"
+        ],
+        "readers_sample": [
+          "M004E001P08#29(分支读取)"
+        ]
+      },
+      {
+        "id": 54,
+        "key": "S054",
+        "db_name": "速杀冷荼失败1",
+        "ref_count": 2,
+        "writers": [
+          "T013P02#1(S054开)"
+        ],
+        "readers_sample": [
+          "M004E001P08#43(分支读取)"
+        ]
+      },
+      {
+        "id": 55,
+        "key": "S055",
+        "db_name": "速杀冷荼失败2",
+        "ref_count": 3,
+        "writers": [
+          "T014P05#1(S055开)"
+        ],
+        "readers_sample": [
+          "M004E001P08#44(分支读取)",
+          "M004E001P08#53(分支读取)"
+        ]
+      },
+      {
+        "id": 56,
+        "key": "S056",
+        "db_name": "速杀鬼差首领失败",
+        "ref_count": 2,
+        "writers": [
+          "T003P01#1(S056开)"
+        ],
+        "readers_sample": [
+          "M004E001P08#6(分支读取)"
+        ]
+      },
+      {
+        "id": 57,
+        "key": "S057",
+        "db_name": "get mossa plate",
+        "ref_count": 4,
+        "writers": [
+          "M006E003P07#50(S057开)"
+        ],
+        "readers_sample": [
+          "M003E002P01#(页条件)",
+          "M003E007P02#(页条件)",
+          "M006E003P08#(页条件)"
+        ]
+      },
+      {
+        "id": 58,
+        "key": "S058",
+        "db_name": "mythguest-side",
+        "ref_count": 7,
+        "writers": [
+          "M006E003P02#91(S058开)",
+          "M006E003P02#132(S058开)",
+          "M006E003P02#171(S058开)",
+          "M006E003P05#39(S058开)",
+          "M006E003P05#80(S058开)",
+          "M006E003P05#119(S058开)"
+        ],
+        "readers_sample": [
+          "M006E003P07#(页条件)"
+        ]
+      },
+      {
+        "id": 59,
+        "key": "S059",
+        "db_name": "final-stoprain",
+        "ref_count": 2,
+        "writers": [
+          "M039E004P06#64(S059开)"
+        ],
+        "readers_sample": [
+          "M039E020P02#(页条件)"
+        ]
+      },
+      {
+        "id": 60,
+        "key": "S060",
+        "db_name": "beginningcontrol",
+        "ref_count": 2,
+        "writers": [
+          "M060E001P01#4(S060开)"
+        ],
+        "readers_sample": [
+          "M060E002P01#(页条件)"
+        ]
+      },
+      {
+        "id": 62,
+        "key": "S062",
+        "db_name": "白头客完成",
+        "ref_count": 2,
+        "writers": [
+          "M020E003P02#66(S062开)"
+        ],
+        "readers_sample": [
+          "M004E001P08#72(分支读取)"
+        ]
+      },
+      {
+        "id": 63,
+        "key": "S063",
+        "db_name": "神秘客完成",
+        "ref_count": 2,
+        "writers": [
+          "M003E002P01#97(S063开)"
+        ],
+        "readers_sample": [
+          "M004E001P08#104(分支读取)"
+        ]
+      },
+      {
+        "id": 64,
+        "key": "S064",
+        "db_name": "速杀神秘客失败",
+        "ref_count": 2,
+        "writers": [
+          "T017P02#1(S064开)"
+        ],
+        "readers_sample": [
+          "M004E001P08#105(分支读取)"
+        ]
+      },
+      {
+        "id": 66,
+        "key": "S066",
+        "db_name": "general begin!",
+        "ref_count": 0,
+        "writers": [],
+        "readers_sample": []
+      },
+      {
+        "id": 70,
+        "key": "S070",
+        "db_name": "dikey",
+        "ref_count": 0,
+        "writers": [],
+        "readers_sample": []
+      }
+    ],
+    "variables": [
+      {
+        "id": 1,
+        "key": "V001",
+        "db_name": "身体刺激",
+        "ref_count": 2,
+        "writers": [
+          "C017#6(V001=随机(15000…20000))"
+        ],
+        "readers_sample": [
+          "C017#8(读取)"
+        ]
+      },
+      {
+        "id": 2,
+        "key": "V002",
+        "db_name": "反击伤害",
+        "ref_count": 0,
+        "writers": [],
+        "readers_sample": []
+      },
+      {
+        "id": 3,
+        "key": "V003",
+        "db_name": "虎炮伤害",
+        "ref_count": 4,
+        "writers": [
+          "C027#21(V003=随机(1500…2500))",
+          "C027#26(V003=随机(2000…3000))"
+        ],
+        "readers_sample": [
+          "C027#22(读取)",
+          "C027#27(读取)"
+        ]
+      },
+      {
+        "id": 4,
+        "key": "V004",
+        "db_name": "蛇屋机关",
+        "ref_count": 7,
+        "writers": [
+          "M033E010P02#12(V004+=1)",
+          "M033E010P02#29(V004+=1)",
+          "M033E010P02#46(V004+=1)",
+          "M033E010P02#63(V004+=1)"
+        ],
+        "readers_sample": [
+          "M033E006P01#2(分支读取)",
+          "M033E012P01#2(分支读取)",
+          "M033E013P01#2(分支读取)"
+        ]
+      },
+      {
+        "id": 5,
+        "key": "V005",
+        "db_name": "赤铜门",
+        "ref_count": 7,
+        "writers": [
+          "M033E009P01#19(V005=100)",
+          "M033E019P01#19(V005=100)",
+          "M033E020P01#19(V005=100)"
+        ],
+        "readers_sample": [
+          "M033E009P02#(页条件)",
+          "M033E017P01#(页条件)",
+          "M033E019P02#(页条件)",
+          "M033E020P02#(页条件)"
+        ]
+      },
+      {
+        "id": 6,
+        "key": "V006",
+        "db_name": "黑铁门",
+        "ref_count": 7,
+        "writers": [
+          "M033E008P01#19(V006=100)",
+          "M033E021P01#19(V006=100)",
+          "M033E022P01#19(V006=100)"
+        ],
+        "readers_sample": [
+          "M033E008P02#(页条件)",
+          "M033E018P01#(页条件)",
+          "M033E021P02#(页条件)",
+          "M033E022P02#(页条件)"
+        ]
+      },
+      {
+        "id": 7,
+        "key": "V007",
+        "db_name": "灰钢门",
+        "ref_count": 7,
+        "writers": [
+          "M033E007P01#18(V007=100)",
+          "M033E024P01#18(V007=100)",
+          "M033E025P01#18(V007=100)"
+        ],
+        "readers_sample": [
+          "M033E007P02#(页条件)",
+          "M033E023P01#(页条件)",
+          "M033E024P02#(页条件)",
+          "M033E025P02#(页条件)"
+        ]
+      },
+      {
+        "id": 8,
+        "key": "V008",
+        "db_name": "进入蛇屋",
+        "ref_count": 17,
+        "writers": [
+          "M029E006P01#14(V008=100)",
+          "M029E006P02#6(V008=100)",
+          "M029E007P01#3(V008+=100)",
+          "M029E008P01#3(V008+=100)",
+          "M029E008P03#3(V008+=100)",
+          "M029E009P01#3(V008+=100)",
+          "M029E009P03#3(V008+=100)"
+        ],
+        "readers_sample": [
+          "M029E007P01#(页条件)",
+          "M029E007P02#(页条件)",
+          "M029E008P01#(页条件)",
+          "M029E008P02#(页条件)",
+          "M029E008P03#(页条件)",
+          "M029E009P01#(页条件)",
+          "M029E009P02#(页条件)",
+          "M029E009P03#(页条件)"
+        ]
+      },
+      {
+        "id": 9,
+        "key": "V009",
+        "db_name": "遇敌1",
+        "ref_count": 3,
+        "writers": [
+          "M033E035P01#3(V009=100)",
+          "M033E035P02#3(V009-=100)"
+        ],
+        "readers_sample": [
+          "M033E035P02#(页条件)"
+        ]
+      },
+      {
+        "id": 10,
+        "key": "V010",
+        "db_name": "遇敌2",
+        "ref_count": 3,
+        "writers": [
+          "M033E036P01#3(V010=100)",
+          "M033E036P02#3(V010-=100)"
+        ],
+        "readers_sample": [
+          "M033E036P02#(页条件)"
+        ]
+      },
+      {
+        "id": 11,
+        "key": "V011",
+        "db_name": "回忆章节",
+        "ref_count": 25,
+        "writers": [
+          "M040E003P01#45(V011=1)",
+          "M043E003P03#35(V011=4)",
+          "M043E003P04#64(V011=6)",
+          "M044E005P01#44(V011=2)",
+          "M045E003P01#57(V011=3)",
+          "M045E003P02#34(V011=5)",
+          "M045E003P03#22(V011=7)",
+          "M045E003P04#85(V011=9)",
+          "M045E003P05#37(V011=11)",
+          "M046E003P03#38(V011=8)",
+          "M046E003P05#25(V011=10)",
+          "M046E003P06#80(V011=12)"
+        ],
+        "readers_sample": [
+          "M004E001P06#(页条件)",
+          "M043E003P02#(页条件)",
+          "M043E003P03#(页条件)",
+          "M043E003P04#(页条件)",
+          "M043E003P05#(页条件)",
+          "M045E003P02#(页条件)",
+          "M045E003P03#(页条件)",
+          "M045E003P04#(页条件)"
+        ]
+      },
+      {
+        "id": 12,
+        "key": "V012",
+        "db_name": "追凶",
+        "ref_count": 19,
+        "writers": [
+          "M043E003P05#14(V012=1)",
+          "M043E003P06#14(V012=3)",
+          "M043E003P07#14(V012=5)",
+          "M043E003P08#17(V012=7)",
+          "M043E003P09#21(V012=9)",
+          "M047E002P01#27(V012=2)",
+          "M047E002P02#23(V012=4)",
+          "M047E002P03#24(V012=6)",
+          "M047E002P04#28(V012=8)",
+          "M048E002P01#68(V012=10)"
+        ],
+        "readers_sample": [
+          "M043E003P06#(页条件)",
+          "M043E003P07#(页条件)",
+          "M043E003P08#(页条件)",
+          "M043E003P09#(页条件)",
+          "M047E002P02#(页条件)",
+          "M047E002P03#(页条件)",
+          "M047E002P04#(页条件)",
+          "M047E002P05#(页条件)"
+        ]
+      },
+      {
+        "id": 13,
+        "key": "V013",
+        "db_name": "冷荼攻击伤害",
+        "ref_count": 44,
+        "writers": [
+          "C029#7(V013=随机(200…400))",
+          "C029#13(V013=随机(200…400))",
+          "C029#19(V013=随机(500…2000))",
+          "C029#24(V013=随机(1000…2500))",
+          "C030#7(V013=随机(150…300))",
+          "C030#13(V013=随机(150…300))",
+          "C030#19(V013=随机(800…2000))",
+          "C030#24(V013=随机(1500…2000))",
+          "C031#15(V013=随机(500…1000))",
+          "C031#21(V013=随机(500…1000))",
+          "C031#26(V013=随机(2000…4000))",
+          "C036#11(V013=500)",
+          "C036#19(V013=500)",
+          "C036#25(V013=3000)",
+          "C037#5(V013=随机(200…400))",
+          "C037#11(V013=随机(200…400))",
+          "C037#17(V013=随机(500…2000))",
+          "C037#22(V013=随机(1000…2500))",
+          "C038#5(V013=随机(150…300))",
+          "C038#11(V013=随机(150…300))",
+          "C038#17(V013=随机(800…1500))",
+          "C038#22(V013=随机(1500…2000))"
+        ],
+        "readers_sample": [
+          "C029#8(读取)",
+          "C029#14(读取)",
+          "C029#20(读取)",
+          "C029#25(读取)",
+          "C030#8(读取)",
+          "C030#14(读取)",
+          "C030#20(读取)",
+          "C030#25(读取)"
+        ]
+      },
+      {
+        "id": 14,
+        "key": "V014",
+        "db_name": "真冷荼攻击伤害",
+        "ref_count": 12,
+        "writers": [
+          "C033#8(V014=随机(100…300))",
+          "C033#14(V014=随机(100…300))",
+          "C033#19(V014=随机(1000…2000))",
+          "C034#8(V014=随机(100…300))",
+          "C034#14(V014=随机(100…300))",
+          "C034#19(V014=随机(1000…2000))"
+        ],
+        "readers_sample": [
+          "C033#9(读取)",
+          "C033#15(读取)",
+          "C033#20(读取)",
+          "C034#9(读取)",
+          "C034#15(读取)",
+          "C034#20(读取)"
+        ]
+      },
+      {
+        "id": 15,
+        "key": "V015",
+        "db_name": "尸操偶剩余量",
+        "ref_count": 5,
+        "writers": [
+          "T014P01#5(V015-=1)",
+          "T014P02#10(V015=100)",
+          "T014P03#16(V015=2)",
+          "T014P04#5(V015-=1)"
+        ],
+        "readers_sample": [
+          "T014P02#1(分支读取)"
+        ]
+      },
+      {
+        "id": 16,
+        "key": "V016",
+        "db_name": "全影魅杀灭",
+        "ref_count": 8,
+        "writers": [
+          "M039E004P01#314(V016=1200)",
+          "M039E004P01#396(V016=2100)"
+        ],
+        "readers_sample": [
+          "M039E004P02#(页条件)",
+          "M039E005P02#(页条件)",
+          "M039E006P02#(页条件)",
+          "M039E007P02#(页条件)",
+          "M039E008P02#(页条件)",
+          "M039E009P02#(页条件)"
+        ]
+      },
+      {
+        "id": 17,
+        "key": "V017",
+        "db_name": "尸体消失",
+        "ref_count": 22,
+        "writers": [
+          "M039E004P02#40(V017=100)",
+          "M039E004P02#44(V017+=1)",
+          "M039E004P02#48(V017+=1)",
+          "M039E004P02#51(V017+=1)",
+          "M039E004P02#54(V017+=1)",
+          "M039E004P02#57(V017+=1)",
+          "M039E004P02#61(V017+=1)",
+          "M039E004P02#65(V017+=1)",
+          "M039E004P02#68(V017+=1)",
+          "M039E004P02#71(V017+=1)",
+          "M039E004P02#75(V017+=1)"
+        ],
+        "readers_sample": [
+          "M039E005P03#(页条件)",
+          "M039E006P03#(页条件)",
+          "M039E007P03#(页条件)",
+          "M039E008P03#(页条件)",
+          "M039E009P03#(页条件)",
+          "M039E011P02#(页条件)",
+          "M039E012P02#(页条件)",
+          "M039E013P02#(页条件)"
+        ]
+      },
+      {
+        "id": 20,
+        "key": "V020",
+        "db_name": "灭杀",
+        "ref_count": 5,
+        "writers": [
+          "C044#35(V020=随机(150000…2000000))",
+          "C044#38(V020=随机(50000…150000))",
+          "C048#1(V020=随机(50000…50000000))"
+        ],
+        "readers_sample": [
+          "C044#41(读取)",
+          "C048#2(读取)"
+        ]
+      },
+      {
+        "id": 21,
+        "key": "V021",
+        "db_name": "最大杀气",
+        "ref_count": 2,
+        "writers": [
+          "M001E030P04#2(V021=角色1属性5)"
+        ],
+        "readers_sample": [
+          "M001E030P04#3(分支读取)"
+        ]
+      },
+      {
+        "id": 22,
+        "key": "V022",
+        "db_name": "幽冥鬼药",
+        "ref_count": 4,
+        "writers": [
+          "C062#38(V022=物品54数量)",
+          "M020E003P02#2(V022=物品54数量)"
+        ],
+        "readers_sample": [
+          "C062#39(分支读取)",
+          "M020E003P02#4(分支读取)"
+        ]
+      },
+      {
+        "id": 23,
+        "key": "V023",
+        "db_name": "黑石",
+        "ref_count": 6,
+        "writers": [
+          "M006E003P02#75(V023=物品56数量)",
+          "M006E003P05#23(V023=物品56数量)",
+          "M020E003P02#3(V023=物品56数量)"
+        ],
+        "readers_sample": [
+          "M006E003P02#76(分支读取)",
+          "M006E003P05#24(分支读取)",
+          "M020E003P02#5(分支读取)"
+        ]
+      },
+      {
+        "id": 24,
+        "key": "V024",
+        "db_name": "悲鸣药",
+        "ref_count": 7,
+        "writers": [
+          "C012#42(V024=物品55数量)",
+          "C062#10(V024=物品55数量)"
+        ],
+        "readers_sample": [
+          "C012#56(分支读取)",
+          "C012#89(分支读取)",
+          "C012#122(分支读取)",
+          "C012#155(分支读取)",
+          "C062#11(分支读取)"
+        ]
+      },
+      {
+        "id": 26,
+        "key": "V026",
+        "db_name": "stormdamage",
+        "ref_count": 6,
+        "writers": [
+          "C061#8(V026=随机(2000…3000))",
+          "C061#17(V026=随机(2000…3000))",
+          "C061#23(V026=随机(1000…2000))"
+        ],
+        "readers_sample": [
+          "C061#9(读取)",
+          "C061#19(读取)",
+          "C061#24(读取)"
+        ]
+      },
+      {
+        "id": 27,
+        "key": "V027",
+        "db_name": "defence orb",
+        "ref_count": 4,
+        "writers": [
+          "M006E003P02#116(V027=物品57数量)",
+          "M006E003P05#64(V027=物品57数量)"
+        ],
+        "readers_sample": [
+          "M006E003P02#117(分支读取)",
+          "M006E003P05#65(分支读取)"
+        ]
+      },
+      {
+        "id": 28,
+        "key": "V028",
+        "db_name": "what to pawn",
+        "ref_count": 9,
+        "writers": [
+          "M006E003P02#86(V028=1)",
+          "M006E003P02#126(V028=2)",
+          "M006E003P02#166(V028=3)",
+          "M006E003P05#34(V028=1)",
+          "M006E003P05#74(V028=2)",
+          "M006E003P05#114(V028=3)"
+        ],
+        "readers_sample": [
+          "M006E003P07#22(分支读取)",
+          "M006E003P07#29(分支读取)",
+          "M006E003P07#36(分支读取)"
+        ]
+      }
+    ]
+  }
+}
