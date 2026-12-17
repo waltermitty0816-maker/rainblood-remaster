@@ -39,7 +39,11 @@ def assemble(test=None,modern=False,full=False):
     extra=[]
     if full:
         base_mods=['controls','input','fx','save_features','reader','intro','auto','enemy_bars','battle']
-        ui_mods=['ui/theme','ui/typography','ui/animation','ui/assets','ui/components','ui/title','ui/dialogue','ui/battle']
+        ui_mods=[
+            'ui/theme','ui/typography','ui/animation','ui/assets','ui/components',
+            'ui/notify','ui/settings','ui/title','ui/dialogue','ui/battle',
+            'ui/menu','ui/status','ui/inventory','ui/skills','ui/equipment','ui/save_load'
+        ]
         for f in base_mods+ui_mods:
             p=SRC/(f+'.rb')
             if p.is_file():
@@ -100,6 +104,16 @@ def build(dest,test=None,modern=False,full=False,fast=False,hd=False):
         sync_extra_assets(ROOT/'assets'/'ui', dest/'Graphics'/'UI')
         if hd:
             sync_extra_assets(ROOT/'assets'/'hd', dest/'Graphics'/'HD')
+        else:
+            # 同步经验证的主角高清头像母版供人物状态/菜单高分辨率 slot 使用
+            portraits_src = ROOT/'assets'/'hd'/'portraits'
+            portraits_dst = dest/'Graphics'/'HD'/'portraits'
+            if portraits_src.is_dir():
+                for p in portraits_src.glob('1*.png'):
+                    t = portraits_dst / p.name
+                    if not t.exists() or hashlib.sha256(t.read_bytes()).hexdigest() != hashlib.sha256(p.read_bytes()).hexdigest():
+                        t.parent.mkdir(parents=True, exist_ok=True)
+                        shutil.copy2(p, t)
     (dest/'Data/Scripts.rxdata').write_bytes(data)
     if test=='legacy':
         for slot in (BASE/'Save').glob('Yuxue1_*'):
@@ -115,7 +129,7 @@ def build(dest,test=None,modern=False,full=False,fast=False,hd=False):
 if __name__=='__main__':
     p=argparse.ArgumentParser()
     p.add_argument('name')
-    p.add_argument('--test',choices=['playthrough','smoke','slots','legacy','review','dialogue','skip','combat'])
+    p.add_argument('--test',choices=['playthrough','smoke','slots','legacy','review','dialogue','skip','combat','menu_ui'])
     p.add_argument('--modern',action='store_true')
     p.add_argument('--full',action='store_true')
     p.add_argument('--fast',action='store_true')

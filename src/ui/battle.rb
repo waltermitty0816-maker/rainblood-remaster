@@ -933,12 +933,69 @@ class Scene_Battle
 
   alias rb_ui_battle_main main
   def main
+    @rb_retry_snapshot, @rb_retry_meta = Scene_Battle.capture_prebattle_snapshot unless $BTEST
     rb_ui_battle_main
   ensure
     if @rb_bottom_mist && !@rb_bottom_mist.disposed?
       @rb_bottom_mist.bitmap.dispose if @rb_bottom_mist.bitmap && !@rb_bottom_mist.bitmap.disposed?
       @rb_bottom_mist.dispose
     end
+  end
+
+  def self.capture_prebattle_snapshot
+    return [nil, nil] unless $game_system && $game_party && $game_temp
+    snap = Marshal.dump([
+      $game_system, $game_switches, $game_variables, $game_self_switches,
+      $game_screen, $game_actors, $game_party, $game_map, $game_player,
+      Graphics.frame_count
+    ])
+    meta = {
+      troop_id:    $game_temp.battle_troop_id,
+      can_escape:  $game_temp.battle_can_escape,
+      can_lose:    $game_temp.battle_can_lose,
+      map_bgm:     $game_temp.map_bgm,
+      battle_proc: $game_temp.battle_proc
+    }
+    [snap, meta]
+  rescue StandardError
+    [nil, nil]
+  end
+
+  def self.restore_prebattle_snapshot(snap, meta)
+    return false unless snap && meta
+    objs = Marshal.load(snap)
+    $game_system, $game_switches, $game_variables, $game_self_switches,
+      $game_screen, $game_actors, $game_party, $game_map, $game_player,
+      fc = objs
+    Graphics.frame_count = fc.to_i
+    $game_temp = Game_Temp.new
+    $game_temp.battle_troop_id   = meta[:troop_id]
+    $game_temp.battle_can_escape = meta[:can_escape]
+    $game_temp.battle_can_lose   = meta[:can_lose]
+    $game_temp.map_bgm           = meta[:map_bgm]
+    $game_temp.battle_proc       = meta[:battle_proc]
+    $game_temp.gameover          = false
+    $game_temp.in_battle         = false
+    $game_party.refresh if $game_party.respond_to?(:refresh)
+    $game_system.bgm_play($game_system.battle_bgm) if $game_system.respond_to?(:battle_bgm) && $game_system.battle_bgm
+    true
+  rescue StandardError
+    false
+  end
+
+  def self.latest_valid_save_path
+    cands = []
+    if defined?(RB::Saves)
+      cands << RB::Saves::AUTO if RB::Saves.valid?(RB::Saves::AUTO)
+      cands << RB::Saves::QUICK if RB::Saves.valid?(RB::Saves::QUICK)
+    end
+    12.times do |i|
+      p = "Save/Yuxue1_#{i}.rxdata"
+      if FileTest.exist?(p) && (!defined?(RB::Saves) || RB::Saves.valid?(p))
+        cands << p
+      end
+    end
+    cands.max_by { |p| File.mtime(p) rescue Time.at(0) }
   end
 
   def rb_commands
@@ -995,12 +1052,267 @@ class Scene_Battle
   alias rb_ui_battle_update update
   def update
     rb_ui_battle_update
+    if !$BTEST && $scene.is_a?(Scene_Gameover) && @rb_retry_snapshot && @rb_retry_meta && !@rb_retry_meta[:can_lose]
+      handle_battle_defeat_modal
+      return
+    end
     hide = (@phase == 5) || ($game_temp && $game_temp.message_window_showing)
     if @rb_panel && !@rb_panel.disposed?
       @rb_panel.visible = !hide
     end
     if @rb_bottom_mist && !@rb_bottom_mist.disposed?
       @rb_bottom_mist.visible = (@phase != 5)
+    end
+  end
+
+  def handle_battle_defeat_modal
+    save_path = Scene_Battle.latest_valid_save_path
+    choice = RB::UI::BattleDefeatModal.new(save_available: !save_path.nil?, z: 26000).run
+    case choice
+    when :retry
+      if Scene_Battle.restore_prebattle_snapshot(@rb_retry_snapshot, @rb_retry_meta)
+        RB.toast('已还原战前契机，再战此局')
+        $scene = Scene_Battle.new
+      else
+        $game_temp.gameover = true
+        $scene = Scene_Gameover.new
+      end
+    when :load
+      if save_path && defined?(RB::Saves) && RB::Saves.restore(save_path)
+        RB.toast('已读回最近可用存档')
+      elsif save_path
+        $scene = Scene_Load.new
+      else
+        $scene = Scene_Title.new
+      end
+    else
+      $game_temp.gameover = false
+      $game_temp.in_battle = false
+      Audio.bgm_fade(800)
+      Audio.bgs_fade(800)
+      Audio.me_fade(800)
+      $scene = Scene_Title.new
+    end
+  end
+end
+
+# ─────────────────────────────────────────────────────────────
+# Task 11：水墨胜战结算横卷 Window_BattleResult 与 战败重挑战浮层
+# ─────────────────────────────────────────────────────────────
+class Window_BattleResult < Window_Base
+  def initialize(exp, gold, treasures)
+    @exp = exp.to_i
+    @gold = gold.to_i
+    @grouped_drops = []
+    (treasures || []).each do |it|
+      next unless it
+      found = @grouped_drops.find { |g| g[0].class == it.class && g[0].id == it.id }
+      if found
+        found[1] += 1
+      else
+        @grouped_drops << [it, 1]
+      end
+    end
+    rows = [@grouped_drops.size, 0].max
+    @h_box = 124 + (rows > 0 ? rows * 28 + 14 : 0) + ($level_up == 1 ? 26 : 0)
+    @w_box = 360
+    # 右偏避让左侧怪物立绘，同时不越界覆盖右侧魂本体
+    @x_box = 212
+    @y_box = 24
+    super(@x_box, @y_box, @w_box, @h_box)
+    self.contents = Bitmap.new(1, 1)
+    self.opacity = 0
+    self.back_opacity = 0
+    self.visible = false
+    @sp = Sprite.new
+    @sp.x = @x_box
+    @sp.y = @y_box
+    @sp.z = 9998
+    @sp.visible = false
+    @sp.bitmap = Bitmap.new(@w_box, @h_box)
+    refresh
+  end
+
+  def dispose
+    if @sp && !@sp.disposed?
+      @sp.bitmap.dispose if @sp.bitmap && !@sp.bitmap.disposed?
+      @sp.dispose
+    end
+    super
+  end
+
+  def update
+    super
+    if @sp && !@sp.disposed?
+      @sp.visible = self.visible
+      if self.visible && RB.option('Mouse', true) && RB.mouse_click?
+        RB.consume_click
+        Input.rb_emit_c
+      end
+    end
+  end
+
+  def visible=(v)
+    super
+    @sp.visible = v if @sp && !@sp.disposed?
+  end
+
+  def refresh
+    return unless @sp && !@sp.disposed?
+    b = @sp.bitmap
+    b.clear
+    t = RB::UI::Theme
+    w, h = @w_box, @h_box
+    RB::UI::Draw.ink_wash(b, 0, 0, w, h, alpha: 236, accent: :top, torn: true)
+    RB::UI::Draw.seal(b, 22, 17, 13, 235)
+    RB::UI::Type.draw(b, 42, 12, 180, 28, '胜负已分 · 战果', 0, size: 20, role: :inscription, color: t::PAPER_BRIGHT)
+    RB::UI::Type.draw(b, w - 150, 16, 130, 20, '空格/点击 继行', 2, size: 11, role: :body, color: t::PAPER_MUTED)
+    RB::UI::Draw.ink_divider(b, 20, 44, w - 40)
+
+    RB::UI::Type.draw(b, 26, 54, 60, 22, '经验', 0, size: 14, role: :body, color: t::PAPER_MUTED)
+    RB::UI::Type.draw(b, 86, 52, 86, 24, "+#{@exp}", 0, size: 17, role: :num, color: t::PAPER_BRIGHT)
+    gold_lbl = ($data_system && $data_system.words && !$data_system.words.gold.empty?) ? $data_system.words.gold : '银两'
+    RB::UI::Type.draw(b, 196, 54, 64, 22, gold_lbl, 0, size: 14, role: :body, color: t::PAPER_MUTED)
+    RB::UI::Type.draw(b, 260, 52, 96, 24, "+#{@gold}", 2, size: 17, role: :num, color: t::GOLD_TEXT)
+
+    cy = 84
+    if $level_up == 1
+      RB::UI::Draw.badge(b, 26, cy, '境界精进 · 修为晋升', active: true, color: t::GOLD_TEXT)
+      cy += 26
+    end
+
+    if !@grouped_drops.empty?
+      RB::UI::Draw.ink_divider(b, 20, cy + 2, w - 40, 175)
+      cy += 12
+      @grouped_drops.each do |item, count|
+        RB::UI::Draw.item_icon(b, 26, cy + 2, item.icon_name, size: 24, fallback_color: t::HEAL_JADE)
+        RB::UI::Type.draw(b, 58, cy + 2, w - 126, 24, item.name, 0, size: 14, role: :heading, color: t::PAPER_WHITE)
+        RB::UI::Type.draw(b, w - 68, cy + 3, 44, 22, "×#{count}", 2, size: 13, role: :num, color: t::GOLD_TEXT)
+        cy += 28
+      end
+    else
+      RB::UI::Type.draw(b, 26, cy + 2, w - 52, 22, '此战未获额外器物', 0, size: 12, role: :body, color: t::PAPER_DIM)
+    end
+    RB::UI::Draw.fade_edges(b, 14, 10)
+  end
+end
+
+module RB
+  module UI
+    class BattleDefeatModal
+      OPTIONS = [
+        [:retry, '再 战', '回溯至开战刹那，重定胜负（不重计掉落与剧情变量）'],
+        [:load,  '读 档', '启封最近一次已保存之有效档案'],
+        [:title, '归 返', '退回标题雨夜界面']
+      ].freeze
+
+      attr_reader :result
+
+      def initialize(save_available: true, z: 26000)
+        @save_available = save_available
+        @index = 0
+        @result = nil
+        @dim = Sprite.new; @dim.z = z; @dim.bitmap = Bitmap.new(640, 480)
+        @dim.bitmap.fill_rect(0, 0, 640, 480, Color.new(12, 10, 12, 224))
+        @w, @h = 448, 236
+        @x, @y = (640 - @w) / 2, (480 - @h) / 2
+        @box = Sprite.new; @box.z = z + 1; @box.x = @x; @box.y = @y; @box.bitmap = Bitmap.new(@w, @h)
+        redraw
+      end
+
+      def run
+        loop do
+          Graphics.update
+          Input.update
+          update
+          return @result unless @result.nil?
+        end
+      ensure
+        dispose
+      end
+
+      def update
+        if Input.repeat?(Input::DOWN)
+          play_cursor
+          @index = (@index + 1) % OPTIONS.size
+          redraw
+        elsif Input.repeat?(Input::UP)
+          play_cursor
+          @index = (@index - 1) % OPTIONS.size
+          redraw
+        elsif Input.trigger?(Input::B)
+          $game_system.se_play($data_system.cursor_se) if $game_system && $data_system
+          @index = 0
+          confirm_current
+        elsif Input.trigger?(Input::C)
+          confirm_current
+        elsif RB.option('Mouse', true) && Input.rb_mouse_in?
+          mx, my = Input.mouse_x - @x, Input.mouse_y - @y
+          OPTIONS.each_with_index do |_, i|
+            ry = 98 + i * 38
+            next unless mx.between?(26, @w - 26) && my.between?(ry, ry + 34)
+            if @index != i && Input.rb_mouse[2]
+              play_cursor; @index = i; redraw
+            end
+            if RB.mouse_click?
+              RB.consume_click
+              @index = i
+              confirm_current
+            end
+            break
+          end
+        end
+      end
+
+      def dispose
+        [@box, @dim].each do |sp|
+          next unless sp && !sp.disposed?
+          sp.bitmap.dispose if sp.bitmap && !sp.bitmap.disposed?
+          sp.dispose
+        end
+      end
+
+      private
+
+      def play_cursor
+        $game_system.se_play($data_system.cursor_se) if $game_system && $data_system
+      end
+
+      def disabled?(i)
+        i == 1 && !@save_available
+      end
+
+      def confirm_current
+        if disabled?(@index)
+          $game_system.se_play($data_system.buzzer_se) if $game_system && $data_system
+          return
+        end
+        $game_system.se_play($data_system.decision_se) if $game_system && $data_system
+        @result = OPTIONS[@index][0]
+      end
+
+      def redraw
+        b = @box.bitmap
+        b.clear
+        t = Theme
+        Draw.ink_wash(b, 0, 0, @w, @h, alpha: 242, accent: :top, torn: true)
+        Draw.seal(b, 26, 21, 14, 240)
+        Type.draw(b, 48, 16, 220, 30, '残 剑 断 魂', 0, size: 24, role: :inscription, color: t::VERMILION_TEXT)
+        Type.draw(b, 26, 54, @w - 52, 22, '胜负未止于此，可重定战机或启封旧卷。', 0, size: 13, role: :body, color: t::PAPER_MUTED)
+        Draw.ink_divider(b, 22, 82, @w - 44)
+
+        OPTIONS.each_with_index do |(key, lbl, desc), i|
+          ry = 96 + i * 38
+          sel = (@index == i)
+          dis = disabled?(i)
+          Draw.brush_focus(b, 22, ry, @w - 44, 34, danger: (key == :retry), scar_w: 76) if sel
+          col = dis ? t::PAPER_DIM : (sel ? t::PAPER_BRIGHT : t::PAPER_WHITE)
+          Type.draw(b, 38, ry + 5, 84, 24, lbl, 0, size: sel ? 18 : 16, role: sel ? :inscription : :heading, color: col)
+          Type.draw(b, 124, ry + 7, @w - 154, 20, dis ? '尚无可用存档' : desc, 2, size: 11, role: :body,
+                    color: sel ? t::GOLD_MUTED : t::PAPER_DIM)
+        end
+        Draw.fade_edges(b, 14, 10)
+      end
     end
   end
 end

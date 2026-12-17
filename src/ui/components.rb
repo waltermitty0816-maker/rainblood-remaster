@@ -7,11 +7,29 @@ module RB
       # 无硬框水墨底（采用渐隐墨底或真实水墨云底，外缘软化，绝不画四边 1px 矩形框架）
       def self.ink_wash(bmp, x, y, w, h, alpha: 218, accent: :none, torn: false)
         return if w < 8 || h < 8
+        # 先铺设有机渐散暗墨底，确保在亮石墙/白天街道上亦有沉稳对比度
+        base_c = Theme::INK_BASE
+        ink_alpha = torn ? [alpha - 12, 180].max : alpha
+        edge_h = [h / 6, 8].min
+        edge_w = [w / 10, 10].min
+        bmp.fill_rect(x + edge_w, y + edge_h, [w - edge_w * 2, 1].max, [h - edge_h * 2, 1].max,
+                      Theme.with_alpha(base_c, ink_alpha))
+        edge_h.times do |i|
+          a = (ink_alpha * ((i + 1).to_f / (edge_h + 1)) ** 1.3).round
+          col = Theme.with_alpha(base_c, a)
+          bmp.fill_rect(x + edge_w, y + i, [w - edge_w * 2, 1].max, 1, col)
+          bmp.fill_rect(x + edge_w, y + h - 1 - i, [w - edge_w * 2, 1].max, 1, col)
+        end
+        edge_w.times do |i|
+          a = (ink_alpha * ((i + 1).to_f / (edge_w + 1)) ** 1.4).round
+          col = Theme.with_alpha(base_c, a)
+          bmp.fill_rect(x + i, y + edge_h, 1, [h - edge_h * 2, 1].max, col)
+          bmp.fill_rect(x + w - 1 - i, y + edge_h, 1, [h - edge_h * 2, 1].max, col)
+        end
+
         if torn && Assets.get("textures/ink_paper_tile.png")
           tile = Assets.get("textures/ink_paper_tile.png")
-          mask = Assets.get("textures/scroll_torn_mask.png")
-          if tile && mask
-            # 绘制带宣纸纤维质感的墨底并用残边渐隐处理外围
+          if tile
             tmp = Bitmap.new(w, h)
             begin
               tx = 0
@@ -20,39 +38,16 @@ module RB
                 while ty < h
                   cw = [tile.width, w - tx].min
                   ch = [tile.height, h - ty].min
-                  tmp.blt(tx, ty, tile, Rect.new(0, 0, cw, ch), alpha)
+                  tmp.blt(tx, ty, tile, Rect.new(0, 0, cw, ch), [alpha - 45, 165].min)
                   ty += tile.height
                 end
                 tx += tile.width
               end
-              # 上下边缘柔化 8px，左右各柔化 10px，避免硬切直角
               fade_edges(tmp, 10, 8)
               bmp.blt(x, y, tmp, Rect.new(0, 0, w, h))
             ensure
               tmp.dispose
             end
-          end
-        else
-          # 有机水墨梯度底（中心沉稳，上下/左右外缘自然散开）
-          base_c = Theme::INK_BASE
-          edge_h = [h / 6, 8].min
-          edge_w = [w / 10, 10].min
-          # 主体墨池
-          bmp.fill_rect(x + edge_w, y + edge_h, [w - edge_w * 2, 1].max, [h - edge_h * 2, 1].max,
-                        Theme.with_alpha(base_c, alpha))
-          # 上下渐散
-          edge_h.times do |i|
-            a = (alpha * ((i + 1).to_f / (edge_h + 1)) ** 1.3).round
-            col = Theme.with_alpha(base_c, a)
-            bmp.fill_rect(x + edge_w, y + i, [w - edge_w * 2, 1].max, 1, col)
-            bmp.fill_rect(x + edge_w, y + h - 1 - i, [w - edge_w * 2, 1].max, 1, col)
-          end
-          # 左右渐散
-          edge_w.times do |i|
-            a = (alpha * ((i + 1).to_f / (edge_w + 1)) ** 1.4).round
-            col = Theme.with_alpha(base_c, a)
-            bmp.fill_rect(x + i, y + edge_h, 1, [h - edge_h * 2, 1].max, col)
-            bmp.fill_rect(x + w - 1 - i, y + edge_h, 1, [h - edge_h * 2, 1].max, col)
           end
         end
 
@@ -109,10 +104,25 @@ module RB
         end
       end
 
-      # 干笔飞白分隔线
+      # 干笔飞白分隔线（两端自然渐隐收笔，杜绝硬切齐边）
       def self.ink_divider(bmp, x, y, w, opacity = 220)
         return if w <= 4
-        return if Assets.blit_fit(bmp, x, y, w, 6, "brushes/ink_divider.png", opacity)
+        tex = Assets.get("brushes/ink_divider.png")
+        if tex && !tex.disposed?
+          if w <= 36
+            Assets.blit_fit(bmp, x, y, w, 6, "brushes/ink_divider.png", opacity)
+          else
+            tmp = Bitmap.new(w, 6)
+            begin
+              tmp.stretch_blt(Rect.new(0, 0, w, 6), tex, Rect.new(0, 0, tex.width, tex.height), opacity)
+              fade_edges(tmp, [w / 6, 22].min, 0)
+              bmp.blt(x, y, tmp, Rect.new(0, 0, w, 6))
+            ensure
+              tmp.dispose
+            end
+          end
+          return
+        end
         half = w / 2
         w.times do |i|
           d = 1.0 - ((i - half).abs.to_f / [half, 1].max)
@@ -164,7 +174,11 @@ module RB
       end
 
       def self.seal(bmp, x, y, size = 14, opacity = 230)
-        return if Assets.blit_fit(bmp, x, y, size, size, "symbols/seal_tiny.png", opacity)
+        if Assets.blit_fit(bmp, x, y, size, size, "symbols/seal_tiny.png", opacity)
+          # 在深墨底上提亮极细内缘以保辨识度，同时控制面积
+          bmp.fill_rect(x + size / 3, y + size / 3, 2, 2, Theme.with_alpha(Theme::VERMILION_BRIGHT, [opacity, 200].min)) if size >= 11
+          return true
+        end
         bmp.fill_rect(x, y, size, size, Theme.with_alpha(Theme::VERMILION_CORE, opacity))
       end
 
@@ -220,23 +234,93 @@ module RB
         bmp.stretch_blt(Rect.new(x, y, w, h), head_bmp, sr)
       end
 
-      # 克制键盘微标（去网页键帽厚框，采用旧金字符 + 淡墨微标）
-      def self.key_hint(bmp, x, y, key, label, size: Type::SUB)
-        kw = Type.measure(bmp, "[#{key}]", size: Type::MICRO, role: :num).width + 4
-        Type.draw(bmp, x, y + 1, kw, 18, "[#{key}]", 0, size: Type::MICRO, role: :num, color: Theme::GOLD_MUTED)
-        lw = Type.measure(bmp, label, size: size, role: :body).width + 6
-        Type.draw(bmp, x + kw + 2, y, lw, 20, label, 0, size: size, role: :body, color: Theme::PAPER_MUTED)
-        kw + 4 + lw
+      # 非当前活动栏的次级选中底（冷青/旧金微衬，严禁朱砂抢焦点）
+      def self.selected_wash(bmp, x, y, w, h)
+        return if w < 12 || h < 8
+        Assets.blit_fit(bmp, x, y, w, h, "brushes/focus_ink_sweep.png", 145)
+        bmp.fill_rect(x + 2, y + 4, 2, [h - 8, 6].max, Theme::GOLD_MUTED)
       end
 
-      def self.badge(bmp, x, y, text, active: false, color: nil)
+      # 统一绘制物品/技能图标（自动裁去原版 24×24 素材外圈 1px 亮灰方框，缺图时以克制水墨圆点兜底）
+      def self.item_icon(bmp, x, y, icon_name, size: 24, opacity: 255, fallback_color: nil)
+        ic = nil
+        unless icon_name.to_s.strip.empty?
+          begin
+            ic = RPG::Cache.icon(icon_name)
+          rescue StandardError
+            ic = nil
+          end
+        end
+        if ic && !ic.disposed? && ic.width >= 8 && ic.height >= 8
+          pad = (ic.width >= 20 && ic.height >= 20) ? 1 : 0
+          sr = Rect.new(pad, pad, ic.width - pad * 2, ic.height - pad * 2)
+          bmp.stretch_blt(Rect.new(x + 1, y + 1, size - 2, size - 2), ic, sr, opacity)
+          return true
+        end
+        cx = x + size / 2
+        cy = y + size / 2
+        col = Theme.with_alpha(fallback_color || Theme::ASH_MIST, [opacity, 185].min)
+        bmp.fill_rect(cx - 5, cy - 5, 10, 10, Theme.with_alpha(Theme::INK_DEEP, [opacity, 180].min))
+        bmp.fill_rect(cx - 3, cy - 3, 6, 6, col)
+        bmp.fill_rect(cx - 1, cy - 1, 2, 2, Theme.with_alpha(Theme::PAPER_BRIGHT, [opacity, 205].min))
+        false
+      end
+
+      # 克制键盘微标（去除方括号，采用旧金字符 + 淡墨微标）
+      def self.key_hint(bmp, x, y, key, label, size: Type::SUB)
+        kw = Type.measure(bmp, key.to_s, size: Type::MICRO, role: :num).width + 4
+        Type.draw(bmp, x, y + 1, kw, 18, key.to_s, 0, size: Type::MICRO, role: :num, color: Theme::GOLD_MUTED)
+        lw = Type.measure(bmp, label, size: size, role: :body).width + 6
+        Type.draw(bmp, x + kw + 3, y, lw, 20, label, 0, size: size, role: :body, color: Theme::PAPER_MUTED)
+        kw + 6 + lw
+      end
+
+      def self.badge(bmp, x, y, text, active: false, danger: false, color: nil)
         tw = Type.measure(bmp, text, size: Type::MICRO, role: :ui).width + 14
         bh = 18
         Assets.blit_fit(bmp, x, y, tw, bh, "brushes/focus_ink_sweep.png", active ? 185 : 130)
-        sword_scar(bmp, x + 1, y + bh - 4, [tw - 2, 24].min, 3, active ? 225 : 110) if active
+        if danger
+          sword_scar(bmp, x + 1, y + bh - 4, [tw - 2, 24].min, 3, 225)
+        elsif active
+          bmp.fill_rect(x + 6, y + bh - 2, [tw - 12, 12].max, 1, Theme.with_alpha(Theme::GOLD_MUTED, 145))
+        end
         fg = color || (active ? Theme::GOLD_TEXT : Theme::PAPER_MUTED)
         Type.draw(bmp, x, y, tw, bh, text, 1, size: Type::MICRO, role: :ui, color: fg)
         tw
+      end
+    end
+
+    # 统一全屏宣纸暗墨景深底（只读读取 Save/shot.png，严禁修改或删除）
+    class Backdrop
+      def initialize(z = 20, use_shot: true, dim_alpha: 208)
+        @sp = Sprite.new
+        @sp.z = z
+        b = Bitmap.new(640, 480)
+        loaded = false
+        if use_shot && FileTest.exist?("Save/shot.png")
+          begin
+            shot = Bitmap.new("Save/shot.png")
+            b.stretch_blt(Rect.new(0, 0, 640, 480), shot, Rect.new(0, 0, shot.width, shot.height))
+            shot.dispose
+            loaded = true
+          rescue StandardError
+            loaded = false
+          end
+        end
+        unless loaded
+          # 标题或无快照场景回退：雨夜暗青灰素底
+          b.fill_rect(0, 0, 640, 480, Theme::INK_DEEP)
+        end
+        b.fill_rect(0, 0, 640, 480, Theme.with_alpha(Theme::INK_DEEP, loaded ? dim_alpha : 120))
+        Assets.blit_fit(b, 0, 0, 640, 480, "textures/rice_paper_tile.png", 22)
+        Assets.blit_fit(b, 0, 0, 260, 480, "textures/ink_vignette_side.png", 95)
+        @sp.bitmap = b
+      end
+
+      def dispose
+        return unless @sp && !@sp.disposed?
+        @sp.bitmap.dispose if @sp.bitmap && !@sp.bitmap.disposed?
+        @sp.dispose
       end
     end
 
@@ -311,9 +395,17 @@ module RB
 
       def update(alpha_scale = 1.0)
         anim = Anim.enabled?
-        @drops.each do |entry|
+        env = defined?(RB) && RB.respond_to?(:setting) ? RB.setting('EnvFx', 'high') : 'high'
+        off = (env == 'off')
+        low = (env == 'low')
+        @drops.each_with_index do |entry, idx|
           sp, vy, tier = entry
           next if sp.disposed?
+          if off || (low && idx.odd?)
+            sp.visible = false
+            next
+          end
+          sp.visible = true
           if anim
             sp.y += vy
             sp.x -= vy * 0.14
@@ -324,7 +416,7 @@ module RB
             sp.x += 660 if sp.x < -10
           end
           base = @max_op * (0.45 + 0.55 * (tier / 3.0))
-          sp.opacity = (base * alpha_scale).round.clamp(0, 255)
+          sp.opacity = (base * alpha_scale * (low ? 0.65 : 1.0)).round.clamp(0, 255)
         end
       end
 

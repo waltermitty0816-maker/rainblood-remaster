@@ -77,6 +77,11 @@ module RB
         end
       end
 
+      def visible=(val)
+        @visible = !!val
+        apply_opacity
+      end
+
       def disable_item(idx)
         @disabled[idx] = true
         redraw_all
@@ -289,7 +294,11 @@ class Scene_Title
     $game_system.se_play($data_system.decision_se)
     @command_window.active = false
     @command_window.visible = false
-    RB::UI::QuickSettingsModal.new(24000).run
+    if defined?(RB::UI::SettingsOverlay)
+      RB::UI::SettingsOverlay.new(24000).run
+    else
+      RB::UI::QuickSettingsModal.new(24000).run
+    end
     @command_window.visible = true
     @command_window.refresh_theme
     @command_window.active = true

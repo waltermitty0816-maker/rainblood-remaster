@@ -1,5 +1,5 @@
 module RB
-  UI_VERSION = "0.3.1"
+  UI_VERSION = "0.3.0"
   @settings = {}
   if File.file?("Rainblood.ini")
     File.readlines("Rainblood.ini", encoding: "UTF-8").each do |l|
@@ -79,7 +79,11 @@ module RB
     @pressed && @pressed[vk - 112 + 58]
   end
 
-  def self.toast(msg)
+  def self.toast(msg, kind: nil, icon: nil, merge_key: nil, amount: nil)
+    if defined?(RB::UI::Notify)
+      RB::UI::Notify.push(msg, kind: kind, icon: icon, merge_key: merge_key, amount: amount)
+      return
+    end
     compact = msg.start_with?("已自动存档", "已快速存档")
     if !@note || @note.disposed?
       @note = Sprite.new
@@ -113,6 +117,7 @@ module RB
   end
 
   def self.tick
+    RB::UI::Notify.tick if defined?(RB::UI::Notify)
     if @note
       if @note.disposed?
         @note = nil

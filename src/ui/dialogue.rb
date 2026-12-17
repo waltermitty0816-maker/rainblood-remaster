@@ -234,6 +234,7 @@ class Window_FukiMessage < Window_Selectable
     end
     @rb_page_idx = 0
     @rb_choice_lines = choice_raw
+    @rb_auto_timer = 0
 
     layout_and_render_page
   end
@@ -396,7 +397,15 @@ class Window_FukiMessage < Window_Selectable
         end
         return
       end
-      if Input.trigger?(Input::C)
+      auto_adv = false
+      if $game_temp.choice_max == 0 && RB.option('AutoDialogue', false)
+        @rb_auto_timer = @rb_auto_timer.to_i + 1
+        auto_adv = (@rb_auto_timer >= 60)
+      else
+        @rb_auto_timer = 0
+      end
+      if Input.trigger?(Input::C) || auto_adv
+        @rb_auto_timer = 0
         if @rb_page_idx + 1 < @rb_pages.size
           $game_system.se_play($data_system.cursor_se) if $game_system && $data_system
           @rb_page_idx += 1

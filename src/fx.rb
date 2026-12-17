@@ -1,8 +1,8 @@
 # 增强调音 / 奔跑 / 倍速 / F12暂停 (mkxp-z Ruby 3.x RGSS1)
 module RB::FX
   SC_TAB, SC_LSHIFT, SC_RSHIFT, SC_F12 = 43, 225, 229, 69
-  @sid, @bgm, @se, @run, @bspd = :init, 80, 90, false, 1
-  @skip, @paused, @f12, @patched = 0, false, false, {}
+  @sid, @bgm, @bgs, @se, @bse, @use, @shake, @run, @bspd = :init, 80, 85, 90, 100, 90, 100, false, 1
+  @skip, @paused, @f12, @patched, @ui_se_depth = 0, false, false, {}, 0
   class << self
     def patched?(k); @patched[k] ? true : (@patched[k] = true; false); end
     def paused?; @paused; end
@@ -11,10 +11,17 @@ module RB::FX
     def int_cfg(k, d, lo, hi); (RB.setting(k, d.to_s).to_s.strip =~ /\A-?\d+/ ? $&.to_i : d).clamp(lo, hi); end
     # 仅首次与场景切换同步配置，避免热循环读文件（外部改配置可调 RB::FX.reload）
     def reload
-      @bgm, @se = int_cfg('BGM', 80, 0, 100), int_cfg('SE', 90, 0, 100)
+      @bgm   = int_cfg('BGM', 80, 0, 100)
+      @bgs   = int_cfg('BGSVol', 85, 0, 100)
+      @se    = int_cfg('SE', 90, 0, 100)
+      @bse   = int_cfg('BattleSEVol', 100, 0, 100)
+      @use   = int_cfg('UISeVol', 90, 0, 100)
+      @shake = int_cfg('ShakeStrength', 100, 0, 100)
       @run, @bspd = !!RB.option('AlwaysRun', false), @session_speed || int_cfg('BattleSpeed', 1, 1, 3)
     end
     def sync; sid = $scene.object_id; return if @sid == sid; @sid = sid; reload; end
+    def shake_scale; sync; @shake / 100.0; end
+    def push_ui_se; @ui_se_depth += 1; yield; ensure; @ui_se_depth -= 1; end
     def speed
       sync
       @bspd
@@ -24,7 +31,16 @@ module RB::FX
       @bspd=value.to_i.clamp(1,3)
       @session_speed=@bspd
     end
-    def vol(v, k); sync; ((v.nil? ? 100 : v).to_f * (k == :bgm ? @bgm : @se) / 100.0).round.clamp(0, 100); end
+    def vol(v, k)
+      sync
+      base = (v.nil? ? 100 : v).to_f
+      case k
+      when :bgm   then (base * @bgm / 100.0).round.clamp(0, 100)
+      when :bgs   then (base * @bgs / 100.0).round.clamp(0, 100)
+      when :ui_se then (base * (@se / 100.0) * (@use / 100.0)).round.clamp(0, 100)
+      else (base * (@se / 100.0) * (@bse / 100.0)).round.clamp(0, 100)
+      end
+    end
     def dash?
       sync; return false if $game_system&.map_interpreter&.running? || $game_temp&.message_window_showing
       s = keys; (key?(SC_LSHIFT, s) || key?(SC_RSHIFT, s)) ^ @run
@@ -72,14 +88,45 @@ module RB::FX
     def map_ok?(sc); key?(SC_TAB) && !msg_busy?(sc) && !!($game_system&.map_interpreter&.running? || $game_player&.move_route_forcing || $game_map&.scrolling?); end
   end
 end
-# 增强调音：BGM控制BGM/ME，SE控制SE/BGS，保留参数与默认volume=100
+# 增强调音：BGM控制BGM/ME，BGSVol控制BGS，BattleSEVol/UISeVol分级控制SE
 class << Audio
   unless method_defined?(:rb_fx_bgm_play)
     alias rb_fx_bgm_play bgm_play; alias rb_fx_bgs_play bgs_play; alias rb_fx_me_play me_play; alias rb_fx_se_play se_play
     def bgm_play(f, volume = 100, pitch = 100, *r); rb_fx_bgm_play(f, RB::FX.vol(volume, :bgm), pitch, *r); end
-    def bgs_play(f, volume = 100, pitch = 100, *r); rb_fx_bgs_play(f, RB::FX.vol(volume, :se),  pitch, *r); end
+    def bgs_play(f, volume = 100, pitch = 100, *r); rb_fx_bgs_play(f, RB::FX.vol(volume, :bgs), pitch, *r); end
     def me_play(f, volume = 100, pitch = 100, *r);  rb_fx_me_play(f,  RB::FX.vol(volume, :bgm), pitch, *r); end
-    def se_play(f, volume = 100, pitch = 100, *r);  rb_fx_se_play(f,  RB::FX.vol(volume, :se),  pitch, *r); end
+    def se_play(f, volume = 100, pitch = 100, *r)
+      ch = RB::FX.instance_variable_get(:@ui_se_depth).to_i > 0 ? :ui_se : :se
+      rb_fx_se_play(f, RB::FX.vol(volume, ch), pitch, *r)
+    end
+  end
+end
+if defined?(Game_System) && !RB::FX.patched?(:sys_se)
+  class Game_System
+    alias rb_fx_sys_se_play se_play
+    def se_play(se)
+      return unless se
+      is_ui = !($scene.is_a?(Scene_Map) || $scene.is_a?(Scene_Battle)) ||
+              ($data_system && [
+                $data_system.cursor_se, $data_system.decision_se, $data_system.cancel_se,
+                $data_system.buzzer_se, $data_system.save_se, $data_system.load_se, $data_system.equip_se
+              ].any? { |s| s.equal?(se) })
+      if is_ui
+        RB::FX.push_ui_se { rb_fx_sys_se_play(se) }
+      else
+        rb_fx_sys_se_play(se)
+      end
+    end
+  end
+end
+if defined?(Game_Screen) && !RB::FX.patched?(:shake)
+  class Game_Screen
+    alias rb_fx_start_shake start_shake
+    def start_shake(power, speed, duration)
+      sc = RB::FX.shake_scale
+      return if sc <= 0.0
+      rb_fx_start_shake((power * sc).round.clamp(1, 9), speed, duration)
+    end
   end
 end
 # 暂停与倍速渲染跳过（渲染跳过用 Graphics.frame_count += 1）

@@ -103,5 +103,34 @@ module RB
         @portrait_order.clear
       end
     end
+
+    def self.map_infos
+      @map_infos ||= begin
+        load_data("Data/MapInfos.rxdata")
+      rescue StandardError
+        {}
+      end
+    end
+
+    def self.map_name(map_id)
+      info = map_infos[map_id]
+      name = info ? info.name.to_s.strip : ""
+      name.empty? ? "死镇 · 第#{map_id}境" : name
+    end
+
+    def self.playtime_str
+      sec = Graphics.frame_count / [Graphics.frame_rate, 1].max
+      format("%02d:%02d:%02d", sec / 3600, (sec / 60) % 60, sec % 60)
+    end
+
+    def self.actor_portrait_path(actor)
+      return nil unless actor
+      [
+        "Graphics/HD/portraits/#{actor.id}_4x.png",
+        "Graphics/Heads/#{actor.id}.png",
+        "Graphics/Battlers/#{actor.name}_head.png",
+        "Graphics/Battlers/#{actor.name}_Head.png"
+      ].find { |p| FileTest.exist?(p) }
+    end
   end
 end

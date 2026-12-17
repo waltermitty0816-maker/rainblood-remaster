@@ -1,5 +1,10 @@
 # CHANGELOG.md — 《雨血：死镇 Remastered》更新日志
 
+## [v0.3.0] — 全套 AAA 级水墨 UI 重制正式版 (`builds/Rainblood-v0.3`)
+- 完成剩余全部系统界面重制：统一通知管理器（`src/ui/notify.rb`）、江湖卷宗主菜单（`src/ui/menu.rb`）、高清人物状态（`src/ui/status.rb`）、分类行囊背包（`src/ui/inventory.rb`）、黑伤武学技能（`src/ui/skills.rb`）、精简兵甲对比（`src/ui/equipment.rb`）、统一自动/快存/12 手动存读档（`src/ui/save_load.rb`）、战斗结算横卷与战败原位重挑战（`src/ui/battle.rb`）。
+- 完善 3 页签 20 项游戏内设置（`src/ui/settings.rb`），实现音乐/环境/战斗/UI 四路分层音量、震动与环境效分级、自动播放对白、字号与原位改键，并同步升级编译 `Rainblood.exe` 启动器（`src/Launcher.cs`）。
+- 消除 `BUG-004`、`BUG-005`、`BUG-006`，并通过全套 7 项自动化回归及 Agent 12 第二轮独立视觉审查（93 / 100）。
+
 ## [v0.3.1-preview] — Sprint 1 核心 UI 二次重制与技术验证
 - 建立 `docs/design/AAA-UI视觉研究.md` 与 v2.0 视觉规范，落地 17 张原创透明水墨资产（`assets/ui/`）并完成 A/B/C 三套构图方案对比（`assets/previews/proposals/`）。
 - 重制标题（开放构图 + 悬丝牵引）、对白与 F1 回看（漫散墨云 + 笔锋甩尾 + 说话者头像归档）与战斗 HUD（暗雾底 + 血痕/残剑气槽 + `456px` 不遮挡技能栏 + 真实战斗文案修正）。

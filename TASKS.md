@@ -8,15 +8,15 @@
 | `T01` | v0.3.1 | 标题界面二次艺术重制 | P0 | `T00c` | 已完成 | Agent 03 | `src/ui/title.rb`, `src/ui/theme.rb`, `src/ui/assets.rb`, `src/ui/components.rb` | PASS (6/6 回归 + R2 89/100) | `src/ui/title.rb` | 轻微优化项归入 T10 遮罩底透层 |
 | `T02` | v0.3.1 | 对白系统与 F1 回看二次艺术重制 | P0 | `T00c` | 已完成 | Agent 03 | `src/ui/dialogue.rb`, `src/reader.rb` | PASS (`v31dialogue`, `v31review` + R2 89/100) | `src/ui/dialogue.rb`, `src/reader.rb` | — |
 | `T03` | v0.3.1 | 战斗 HUD 二次艺术重制 | P0 | `T00c` | 已完成 | Agent 05 | `src/ui/battle.rb`, `src/enemy_bars.rb` | PASS (`v31combat` 2182帧 + R2 89/100) | `src/ui/battle.rb` | 分割线收口飞白化并入 v0.3.2 打磨 |
-| `T04` | v0.3.2 | 游戏内主菜单重制 | P1 | `T01-T03` | 未开始 | Agent 04 | `src/ui/menu.rb` | — | — | 须按已实现功能裁剪菜单项 |
-| `T05` | v0.3.2 | 人物状态界面重制 | P1 | `T04` | 未开始 | Agent 04 | `src/ui/status.rb` | — | — | — |
-| `T06` | v0.3.3 | 背包系统重制 | P1 | `T04` | 未开始 | Agent 04 | `src/ui/inventory.rb` | — | — | — |
-| `T07` | v0.3.3 | 技能界面重制 | P1 | `T04`, `T20c` | 未开始 | Agent 05 | `src/ui/skills.rb` | — | — | 需覆盖灭杀 8000 杀气与习得条件 |
-| `T08` | v0.3.4 | 装备界面重制 | P1 | `T04` | 未开始 | Agent 04 | `src/ui/equipment.rb` | — | — | 需适应黑伤/黑之心精简规模 |
-| `T09` | v0.3.5 | 统一存档与读档界面重制 | P1 | `T04` | 未开始 | Agent 04/07 | `src/ui/save_load.rb`, `src/save_features.rb` | — | — | 含自动/快存/12 手动与旧档兼容 |
-| `T10` | v0.3.6 | 游戏内设置与启动器同步完善 | P1 | `T04` | 未开始 | Agent 03/01 | `src/ui/settings.rb`, `src/Launcher.cs` | — | — | — |
-| `T11` | v0.3.7 | 战斗胜利与失败重挑战界面 | P1 | `T03` | 未开始 | Agent 05 | `src/ui/battle.rb` / `src/battle.rb` | — | — | 失败重战须精准恢复战前状态 |
-| `T12` | v0.3.8 | 统一通知管理器 | P1 | `T01-T03` | 未开始 | Agent 03 | `src/runtime.rb`, `src/ui/notify.rb` | — | — | 排队、合并、优先级 |
+| `T04` | v0.3.2 | 游戏内主菜单重制 | P1 | `T01-T03` | 已完成 | Agent 04 | `src/ui/menu.rb` | PASS (`v30menu` + R2 93/100) | `builds/Rainblood-v0.3` | 无占位按钮，预留 `MenuRegistry` 供 v0.4 接入 |
+| `T05` | v0.3.2 | 人物状态界面重制 | P1 | `T04` | 已完成 | Agent 04 | `src/ui/status.rb` | PASS (`v30menu` + R2 93/100) | `builds/Rainblood-v0.3` | 居中展示 `1_4x.png` 高清母版（160×202） |
+| `T06` | v0.3.3 | 背包系统重制 | P1 | `T04` | 已完成 | Agent 04 | `src/ui/inventory.rb` | PASS (`v30menu` + R2 93/100) | `builds/Rainblood-v0.3` | 4分类+排序+旧金新标+去1px灰框图标 |
+| `T07` | v0.3.3 | 技能界面重制 | P1 | `T04`, `T20c` | 已完成 | Agent 05 | `src/ui/skills.rb` | PASS (`v30menu` + R2 93/100) | `builds/Rainblood-v0.3` | 纯武侠语义、覆盖夜色/灭杀8000杀气/增强技 |
+| `T08` | v0.3.4 | 装备界面重制 | P1 | `T04` | 已完成 | Agent 04 | `src/ui/equipment.rb` | PASS (`v30menu` + R2 93/100) | `builds/Rainblood-v0.3` | 精简兵刃/佩饰双槽对比，取消零漂移 |
+| `T09` | v0.3.5 | 统一存档与读档界面重制 | P1 | `T04` | 已完成 | Agent 04/07 | `src/ui/save_load.rb`, `src/save_features.rb` | PASS (`v30slots` 115项 + `v30legacy` + R2 93/100) | `builds/Rainblood-v0.3` | 整合自动/快存/12手动、损毁检测与覆盖确认 |
+| `T10` | v0.3.6 | 游戏内设置与启动器同步完善 | P1 | `T04` | 已完成 | Agent 03/01 | `src/ui/settings.rb`, `src/fx.rb`, `src/Launcher.cs`, `src/Rainblood.ini` | PASS (`v30menu` + csc编译 + R2 93/100) | `builds/Rainblood-v0.3/Rainblood.exe` | 20项配置双向同步、原位改键与恢复默认 |
+| `T11` | v0.3.7 | 战斗胜利与失败重挑战界面 | P1 | `T03` | 已完成 | Agent 05 | `src/ui/battle.rb`, `src/battle.rb` | PASS (`v30combat` + `v30menu` 快照还原 + R2 93/100) | `builds/Rainblood-v0.3` | 战前状态精准快照还原，零重复掉落/开关污染 |
+| `T12` | v0.3.8 | 统一通知管理器 | P1 | `T01-T03` | 已完成 | Agent 03 | `src/runtime.rb`, `src/ui/notify.rb` | PASS (`v30menu` + R2 93/100) | `builds/Rainblood-v0.3` | 队列、同类+N合并、优先级与错位防遮挡 |
 | `T13` | v0.4 | 可探索江湖地图系统 | P1 | `T00d` | 未开始 | Agent 06 | `src/ui/map.rb` | — | — | 严禁暴露 Map063/测试图 |
 | `T14` | v0.4 | 江湖手记剧情日志 | P1 | `T00d`, `T19` | 未开始 | Agent 06 | `src/ui/journal.rb` | — | — | 无剧透 |
 | `T15` | v0.4 | 人物志档案 | P1 | `T00d`, `T19`, `T20` | 未开始 | Agent 07 | `src/ui/characters.rb` | — | — | — |

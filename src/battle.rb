@@ -2,7 +2,7 @@ class Scene_Battle
   attr_reader :rb_auto,:rb_bars,:rb_panel
   alias rb_main_v2 main
   def main
-    @rb_auto=false
+    @rb_auto = RB.option('DefaultAutoBattle', false)
     @rb_bars=RB::EnemyBars.new
     @rb_panel=Sprite.new
     @rb_panel.bitmap=Bitmap.new(192,80)

@@ -25,3 +25,18 @@
   - `T10` / `T01`：`QuickSettingsModal` 打开时彻底隐去底层主菜单淡影；技能说明分割线右端飞白淡出。
   - Sprint 4：按 Agent 12 审核意见精修 `1-2 (Angry)` 嘴部、`soul4` 路线与 `soulbattler` 左缘安全边距后推广全角色 HD。
 - **下一步**：全面推进 Sprint 2（`T04–T12` 剩余全部 UI 系统重制，产出 `builds/Rainblood-v0.3`）。
+
+## 2026-12-18 · Sprint 2 收官（v0.3 全套 UI 重制封版交付）
+- **已完成并验证**：
+  1. **全套系统级 UI 重制（T04–T12）**：
+     - 统一通知管理器 `src/ui/notify.rb`（同类 `+N` 合并、优先级排队、左下存档/右上战利品错位、新物追踪）。
+     - 江湖档案主菜单 `src/ui/menu.rb`（开放非对称布局 + `MenuRegistry` 扩展点，零占位按钮）与人物状态 `src/ui/status.rb`（以 `1_4x.png` `160×202` 高清头像为中心，8 项可聚焦属性真实释义）。
+     - 行囊背包 `src/ui/inventory.rb`（4 分类、Tab 排序、旧金新物标、记忆光标、丹药与事件器物使用）、武学技能 `src/ui/skills.rb`（11 招真实武学机制与平时运功《夜色》）、随身兵甲 `src/ui/equipment.rb`（精简兵刃/佩饰双槽对比与零漂移取消还原）。
+     - 统一存读档 `src/ui/save_load.rb`（整合自动/快存/12 手动、覆盖确认、损坏识别与安全回退，完整兼容 `Window_File` 与 `slots.rb`）。
+     - 全量设置 `src/ui/settings.rb` + `src/fx.rb` + `src/Launcher.cs` + `src/Rainblood.ini`（20 项参数双向同步、四路分层音量、震动与环境效分级、原位改键与恢复默认，编译交付 `builds/Rainblood-v0.3/Rainblood.exe`）。
+     - 战斗结算横卷 `Window_BattleResult`（经验/银两/升级/分组掉落 `×N`）与战败重挑战 `BattleDefeatModal`（战前 10 段状态快照精准回溯，零重复掉落/开关污染）。
+  2. **独立视觉双轮审查与 7 项全回归闭环**：
+     - Agent 12 首轮 80/100（指出 2 项 P0、5 项 P1）→ 全面整改（设置右移 `x=290` 避让题字、清洗源码词条、单屏唯一朱砂焦点、统一 `内力/技防` 术语、`Draw.item_icon` 裁去原版 1px 灰框、34–38% 开放左栏非对称重构、去方括号页脚）→ 第二轮复核 **93 / 100** 正式通过（`VISUAL_REVIEW.md` 第 7 节，P0/P1 清零，15 条设计红线零触犯）。
+     - 最终代码上 `build.verify()` 确认 `Game/` 843 文件零变动；全部 7 项回归（`v30smoke` / `v30dialogue` / `v30review` / `v30menu` 16项 / `v30slots` 115项 / `v30legacy` 2旧档 / `v30combat` T019）全部 PASS，零引擎 `BUG:` 警告。
+     - 可独立运行版本已交付于 `builds/Rainblood-v0.3/`（含 `Game.exe` 与 `Rainblood.exe` 启动器）。
+- **下一步**：进入 Sprint 3 规划与执行（`v0.4`：可探索江湖地图、江湖手记、人物志、人物关系图、线索系统、探索交互提示与 `.rbext.json` 扩展存档 -> `builds/Rainblood-v0.4`）。

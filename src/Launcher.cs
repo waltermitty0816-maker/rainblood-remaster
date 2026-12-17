@@ -11,7 +11,7 @@ using System.Runtime.InteropServices;
 using System.Reflection;
 
 [assembly: AssemblyTitle("雨血：死镇 · 启动器")]
-[assembly: AssemblyVersion("0.2.1.0")]
+[assembly: AssemblyVersion("0.3.0.0")]
 
 internal static class Palette {
     internal static readonly Color Paper = Color.FromArgb(235, 230, 215);
@@ -32,9 +32,17 @@ internal static class Palette {
 
 internal sealed class Options {
     public readonly Dictionary<string,string> Values = new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);
-    public static readonly string[] Keys = {"Screen","Font","BattleSpeed","BGM","SE","MoveKeys","ActionKey","Mouse","AlwaysRun","AutoSave"};
+    public static readonly string[] Keys = {
+        "Screen","Font","FontSize","TextSpeed","AutoDialogue",
+        "BattleSpeed","DefaultAutoBattle","BGM","SE","BGSVol","BattleSEVol","UISeVol",
+        "MoveKeys","ActionKey","Mouse","AlwaysRun","AutoSave","UIAnim","ShakeStrength","EnvFx"
+    };
     public const string Reserved = "CXZQ";
-    private static readonly string[] Defaults = {"auto","kaiti","1","80","90","WSAD","E","1","0","1"};
+    private static readonly string[] Defaults = {
+        "auto","kaiti","standard","0","0",
+        "1","0","80","90","85","100","90",
+        "WSAD","E","1","0","1","1","100","high"
+    };
     public string this[string key] { get { return Values[key]; } set { Values[key]=value; } }
     public Options() { Reset(); }
     public void Reset() {
@@ -64,13 +72,20 @@ internal sealed class Options {
         this["MoveKeys"]=letters.Substring(0,4);
         this["ActionKey"]=letters.Substring(4);
         for (int i=0; i<Keys.Length; i++) {
-            string s = this[Keys[i]];
+            string k = Keys[i];
+            string s = this[k];
             int n;
-            if (i==0 && Array.IndexOf(new string[]{"auto","1","2","3","full"},s)<0 ||
-                i==1 && s!="hei" && s!="kaiti" ||
-                i==2 && s!="1" && s!="2" && s!="3" ||
-                (i==3 || i==4) && (!Int32.TryParse(s,out n) || n<0 || n>100) ||
-                i>=7 && s!="0" && s!="1") this[Keys[i]]=Defaults[i];
+            bool bad = false;
+            if (k=="Screen") bad = Array.IndexOf(new string[]{"auto","1","2","3","full"},s)<0;
+            else if (k=="Font") bad = (s!="hei" && s!="kaiti");
+            else if (k=="FontSize") bad = (s!="standard" && s!="large");
+            else if (k=="TextSpeed") bad = (s!="0" && s!="1" && s!="2");
+            else if (k=="BattleSpeed") bad = (s!="1" && s!="2" && s!="3");
+            else if (k=="BGM"||k=="SE"||k=="BGSVol"||k=="BattleSEVol"||k=="UISeVol") bad = (!Int32.TryParse(s,out n) || n<0 || n>100);
+            else if (k=="ShakeStrength") bad = Array.IndexOf(new string[]{"100","50","0"},s)<0;
+            else if (k=="EnvFx") bad = Array.IndexOf(new string[]{"high","low","off"},s)<0;
+            else if (k=="AutoDialogue"||k=="DefaultAutoBattle"||k=="Mouse"||k=="AlwaysRun"||k=="AutoSave"||k=="UIAnim") bad = (s!="0" && s!="1");
+            if (bad) this[k]=Defaults[i];
         }
     }
     public void Save(string path) {
@@ -123,8 +138,8 @@ internal sealed class InkButton : Button {
     protected override void OnMouseLeave(EventArgs e) { hover=false; Invalidate(); base.OnMouseLeave(e); }
     protected override void OnPaint(PaintEventArgs e) {
         Graphics g=e.Graphics;
-        Color fill=hover ? Palette.Line : Palette.Panel;
-        Color stroke=hover ? Palette.Muted : Palette.Line;
+        Color fill=hover ? Palette.Line : Color.FromArgb(29,35,38);
+        Color stroke=hover ? Palette.Muted : Color.FromArgb(40,46,49);
         Color text=Palette.Paper;
         Rectangle box=ClientRectangle;
         if (Kind=="primary") {
@@ -135,12 +150,20 @@ internal sealed class InkButton : Button {
             fill=Palette.Ink; stroke=Palette.Ink;
             text=hover ? Color.White : (Kind=="reset" ? Palette.Muted : Palette.Paper);
         } else if (selected) {
-            fill=Color.FromArgb(65,43,39);
-            stroke=Palette.Coral;
-            text=Color.FromArgb(254,206,182);
+            fill=Color.FromArgb(46,42,38);
+            stroke=Color.FromArgb(52,58,60);
+            text=Palette.Warm;
         }
         g.Clear(fill);
-        using(Pen p=new Pen(stroke)) g.DrawRectangle(p,0,0,Width-1,Height-1);
+        if (Kind=="choice") {
+            if (selected) {
+                using(SolidBrush sb=new SolidBrush(Palette.Warm)) g.FillRectangle(sb, 8, Height-3, Width-16, 2);
+            } else if (hover) {
+                using(Pen p=new Pen(stroke)) g.DrawLine(p, 8, Height-2, Width-9, Height-2);
+            }
+        } else {
+            using(Pen p=new Pen(stroke)) g.DrawRectangle(p,0,0,Width-1,Height-1);
+        }
         if (Kind=="switch") {
             int side=(int)(Height*.50), y=(Height-side)/2;
             using (SolidBrush b=new SolidBrush(Active ? Palette.Rust : Palette.Panel)) g.FillRectangle(b,1,y,side,side);
@@ -261,26 +284,26 @@ internal sealed class Launcher : Form {
         for(int i=0; i<count; ++i) {
             int x0=x+(width+5)*i/count, x1=x+(width+5)*(i+1)/count-5;
             string value=args[2*i];
-            InkButton b=Make(args[2*i+1],"choice",x0,y,x1-x0,35,delegate {prefs[key]=value; UpdateAll();});
+            InkButton b=Make(args[2*i+1],"choice",x0,y,x1-x0,31,delegate {prefs[key]=value; UpdateAll();});
             b.AccessibleName=key+" "+b.Text;
             redraw.Add(delegate {b.Active=prefs[key]==value;});
         }
     }
-    private void Toggle(string key,string caption,int x,int width) {
-        InkButton b=Make(caption,"switch",x,306,width,36,delegate {prefs[key]=prefs[key]=="1"?"0":"1"; UpdateAll();});
+    private void Toggle(string key,string caption,int x,int y,int width) {
+        InkButton b=Make(caption,"switch",x,y,width,32,delegate {prefs[key]=prefs[key]=="1"?"0":"1"; UpdateAll();});
         redraw.Add(delegate {b.Active=prefs[key]=="1"; b.AccessibleName=caption+(b.Active?" 已开启":" 已关闭");});
     }
-    private void Volume(string key,string title,int x,int width) {
+    private void Volume(string key,string title,int x,int y,int width) {
         Level bar=new Level();
         bar.Font=body;
         bar.AccessibleName=title;
         bar.Changed=delegate(int n) {prefs[key]=n.ToString(); CancelKey();};
-        Add(bar,x,184,width,34);
+        Add(bar,x,y,width,30);
         redraw.Add(delegate {bar.Value=int.Parse(prefs[key]);});
     }
     private Label Hint(string key,string action,int x,int y,int keyWidth) {
-        Label l=Caption(key,x,y,keyWidth,29,body,Palette.Warm);
-        Caption(action,x+keyWidth,y,160,29,small,Palette.Muted);
+        Label l=Caption(key,x,y,keyWidth,25,body,Palette.Warm);
+        Caption(action,x+keyWidth,y,160,25,small,Palette.Muted);
         return l;
     }
     private void UpdateAll() {
@@ -296,9 +319,9 @@ internal sealed class Launcher : Form {
         Note("点击字母改键，方向键始终可用",false);
     }
     private void BindKey(int i,string name,int x) {
-        if (i==4) Caption(name,883,252,51,36,body,Palette.Muted);
-        else Caption(name,x,252,30,36,body,Palette.Muted);
-        InkButton b=Make("","key",x+32,252,47,36,delegate {
+        if (i==4) Caption(name,883,254,51,32,body,Palette.Muted);
+        else Caption(name,x,254,30,32,body,Palette.Muted);
+        InkButton b=Make("","key",x+32,254,47,32,delegate {
             if(pending==i) CancelKey();
             else {pending=i; UpdateAll(); Note("按新字母，Esc 取消",false);}
         });
@@ -368,51 +391,70 @@ internal sealed class Launcher : Form {
         StartPosition=FormStartPosition.CenterScreen;
         BackColor=Palette.Ink;
         DoubleBuffered=true;
-        Text="雨血：死镇   ·   试玩版   v0.2.1";
+        Text="雨血：死镇   ·   v0.3";
         Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         Rectangle area=Screen.FromPoint(Cursor.Position).WorkingArea;
         using (Graphics desktop=Graphics.FromHwnd(IntPtr.Zero))
             zoom=Math.Min(desktop.DpiX/96f, Math.Min((area.Width-28f)/WidthUnits,(area.Height-68f)/HeightUnits));
         ClientSize=new Size(S(WidthUnits),S(HeightUnits));
-        body=Face("Microsoft YaHei UI",15,FontStyle.Regular);
-        small=Face("Microsoft YaHei UI",14,FontStyle.Regular);
-        headline=Face("STKaiti",31,FontStyle.Bold);
+        body=Face("Microsoft YaHei UI",14,FontStyle.Regular);
+        small=Face("Microsoft YaHei UI",13,FontStyle.Regular);
+        headline=Face("STKaiti",30,FontStyle.Bold);
         startFont=Face("Microsoft YaHei UI",19,FontStyle.Bold);
-        keyFont=Face("Segoe UI",17,FontStyle.Bold);
+        keyFont=Face("Segoe UI",16,FontStyle.Bold);
         using(Stream file=Assembly.GetExecutingAssembly().GetManifestResourceStream("Title.jpg"))
         using(Image image=Image.FromStream(file)) art=new Bitmap(image);
         SuspendLayout();
-        Caption("游戏设置",LeftEdge+15,19,190,44,headline,Palette.Paper);
-        Make("恢复默认","reset",895,25,89,35,delegate{prefs.Reset();CancelKey(); Note("已恢复默认，保存后生效",false);}).Font=small;
+        Caption("游戏设置",LeftEdge+15,16,190,42,headline,Palette.Paper);
+        Make("恢复默认","reset",895,22,89,32,delegate{prefs.Reset();CancelKey(); Note("已恢复默认，保存后生效",false);}).Font=small;
 
-        Caption("画面",LeftEdge,80,70,35,body,Palette.Paper);
-        Group("Screen",507,80,477,"auto","自适应","1","原始","2","2 倍","3","3 倍","full","全屏");
-        Caption("字体",LeftEdge,133,70,35,body,Palette.Paper);
-        Group("Font",507,133,160,"kaiti","楷体","hei","黑体");
-        Caption("战斗倍速",700,133,86,35,body,Palette.Paper);
-        Group("BattleSpeed",787,133,197,"1","1×","2","2×","3","3×");
-        Caption("音乐",LeftEdge,184,70,34,body,Palette.Paper);
-        Volume("BGM","音乐",507,165);
-        Caption("音效",700,184,70,34,body,Palette.Paper);
-        Volume("SE","音效",787,197);
+        Caption("画面",LeftEdge,72,56,31,body,Palette.Paper);
+        Group("Screen",496,72,488,"auto","自适应","1","原始","2","2 倍","3","3 倍","full","全屏");
+        Caption("字体",LeftEdge,114,56,31,body,Palette.Paper);
+        Group("Font",496,114,136,"kaiti","楷体/宋体","hei","黑体");
+        Caption("字号",638,114,44,31,body,Palette.Paper);
+        Group("FontSize",682,114,112,"standard","标准","large","放大");
+        Caption("对白",802,114,44,31,body,Palette.Paper);
+        Group("TextSpeed",848,114,136,"0","瞬显","1","快","2","缓");
+
+        Caption("音乐",LeftEdge,156,56,30,body,Palette.Paper);
+        Volume("BGM","音乐",496,156,196);
+        Caption("环境",714,156,56,30,body,Palette.Paper);
+        Volume("BGSVol","环境音量",772,156,212);
+
+        Caption("战斗音",LeftEdge,196,62,30,body,Palette.Paper);
+        Volume("BattleSEVol","战斗音量",496,196,196);
+        Caption("UI 音",714,196,56,30,body,Palette.Paper);
+        Volume("UISeVol","UI 音量",772,196,212);
+
         BindKey(0,"上",432);
         BindKey(1,"下",545);
         BindKey(2,"左",658);
         BindKey(3,"右",771);
         BindKey(4,"交互",905);
-        Toggle("AlwaysRun","默认奔跑",432,150);
-        Toggle("AutoSave","自动存档",624,150);
-        Toggle("Mouse","鼠标菜单",817,160);
-        Caption("常用按键",432,371,140,31,body,Palette.Paper);
-        Caption("F6  自动战斗     F7  调速     长按 Esc  跳片头",634,371,350,31,small,Palette.Warm);
-        Hint("Shift","按住切换走跑",432,408,112);
-        Hint("Tab","按住加速",432,440,112);
-        confirmHint=Hint("空格 / E","确认与对话",432,472,112);
-        Hint("Esc","菜单与取消",432,504,112);
-        Hint("F5","快速存档",726,408,99);
-        Hint("F8  /  F9","按两次读自动档 / 快存",726,440,99);
-        Hint("F1 / F12","对白回顾 / 暂停",726,472,99);
-        Hint("Alt + Enter","切换全屏",726,504,99);
+
+        Toggle("AlwaysRun","默认奔跑",432,298,128);
+        Toggle("AutoSave","自动存档",572,298,128);
+        Toggle("Mouse","鼠标菜单",712,298,128);
+        Toggle("UIAnim","界面动效",852,298,132);
+
+        Toggle("DefaultAutoBattle","默认自动战斗",432,338,154);
+        Toggle("AutoDialogue","自动播对白",598,338,144);
+        Caption("倍速",754,338,48,31,body,Palette.Paper);
+        Group("BattleSpeed",804,338,180,"1","1×","2","2×","3","3×");
+
+        Caption("震动",LeftEdge,380,56,31,body,Palette.Paper);
+        Group("ShakeStrength",496,380,196,"100","强","50","柔","0","关");
+        Caption("环境效",712,380,62,31,body,Palette.Paper);
+        Group("EnvFx",776,380,208,"high","完整","low","柔和","off","关");
+
+        Caption("常用按键 · F6 自动战斗 · F7 调速 · 长按 Esc 跳片头",432,434,540,26,small,Palette.Warm);
+        Hint("Shift","按住切换走跑",432,464,104);
+        Hint("Tab","按住加速",432,492,104);
+        confirmHint=Hint("空格 / E","确认与对话",432,520,104);
+        Hint("F5 / F9","快存 / 双按快读",722,464,96);
+        Hint("F8","双按读自动档",722,492,96);
+        Hint("F1 / F12","回看 / 暂停",722,520,96);
         status=Caption("",432,568,221,48,small,Palette.Muted);
         Make("保存设置","choice",662,568,116,48,delegate{Apply(false);});
         play=Make("启动游戏","primary",793,568,191,48,delegate{Apply(true);});
@@ -428,7 +470,7 @@ internal sealed class Launcher : Form {
         g.PixelOffsetMode=PixelOffsetMode.HighQuality;
         g.DrawImage(art, Box(0,0,397,HeightUnits),0,0,(float)397*art.Height/HeightUnits,art.Height,GraphicsUnit.Pixel);
         using(Pen p=new Pen(Palette.Line)) {
-            foreach(int y in new int[]{234,357,550}) g.DrawLine(p,S(LeftEdge),S(y),S(RightEdge),S(y));
+            foreach(int y in new int[]{240,422,556}) g.DrawLine(p,S(LeftEdge),S(y),S(RightEdge),S(y));
             g.DrawLine(p,S(397),0,S(397),Height);
         }
         using(SolidBrush accent=new SolidBrush(Palette.Rust)) g.FillRectangle(accent, Box(432,29,5,25));
