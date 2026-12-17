@@ -1,0 +1,107 @@
+# 增强调音 / 奔跑 / 倍速 / F12暂停 (mkxp-z Ruby 3.x RGSS1)
+module RB::FX
+  SC_TAB, SC_LSHIFT, SC_RSHIFT, SC_F12 = 43, 225, 229, 69
+  @sid, @bgm, @se, @run, @bspd = :init, 80, 90, false, 1
+  @skip, @paused, @f12, @patched = 0, false, false, {}
+  class << self
+    def patched?(k); @patched[k] ? true : (@patched[k] = true; false); end
+    def paused?; @paused; end
+    def keys; Input.respond_to?(:raw_key_states) ? Input.raw_key_states : nil; end
+    def key?(c, s = keys); v = s && s[c]; v ? v != 0 : false; end
+    def int_cfg(k, d, lo, hi); (RB.setting(k, d.to_s).to_s.strip =~ /\A-?\d+/ ? $&.to_i : d).clamp(lo, hi); end
+    # 仅首次与场景切换同步配置，避免热循环读文件（外部改配置可调 RB::FX.reload）
+    def reload
+      @bgm, @se = int_cfg('BGM', 80, 0, 100), int_cfg('SE', 90, 0, 100)
+      @run, @bspd = !!RB.option('AlwaysRun', false), int_cfg('BattleSpeed', 1, 1, 3)
+    end
+    def sync; sid = $scene.object_id; return if @sid == sid; @sid = sid; reload; end
+    def vol(v, k); sync; ((v.nil? ? 100 : v).to_f * (k == :bgm ? @bgm : @se) / 100.0).round.clamp(0, 100); end
+    def dash?
+      sync; return false if $game_system&.map_interpreter&.running? || $game_temp&.message_window_showing
+      s = keys; (key?(SC_LSHIFT, s) || key?(SC_RSHIFT, s)) ^ @run
+    end
+    def pause_edge?; cur = key?(SC_F12); trig = cur && !@f12; @f12 = cur; trig; end
+    # F12暂停：z=30000 显示 pause，等释放再按恢复，防重入不消耗多余输入
+    def pause
+      return if @paused
+      @paused, @skip, sp, fc = true, 0, nil, Graphics.frame_count
+      begin
+        sp = Sprite.new; sp.z = 30000
+        begin
+          bmp = sp.bitmap = RPG::Cache.picture('pause')
+          sp.x = ((Graphics.respond_to?(:width) ? Graphics.width : 640) - bmp.width) / 2
+          sp.y = ((Graphics.respond_to?(:height) ? Graphics.height : 480) - bmp.height) / 2
+        rescue StandardError
+          RB.toast('已暂停') if defined?(RB) && RB.respond_to?(:toast)
+        end
+        rel = false
+        loop do
+          yield; Input.update; cur = key?(SC_F12)
+          break if rel && cur
+          rel = true unless cur
+        end
+      ensure
+        sp.dispose if sp && !sp.disposed?
+        Graphics.frame_count = fc if fc
+        @f12, @paused = key?(SC_F12), false
+      end
+    end
+    # 倍速跳帧判定：仅跳过渲染，保留全部逻辑帧、40FPS与主循环Input.update
+    def skip?; m = mult; if m > 1 && @skip + 1 < m; @skip += 1; true; else; @skip = 0; false; end; end
+    def mult
+      sync; sc = $scene
+      return battle_ok?(sc) ? (key?(SC_TAB) ? 3 : @bspd) : 1 if defined?(Scene_Battle) && sc.is_a?(Scene_Battle)
+      defined?(Scene_Map) && sc.is_a?(Scene_Map) && map_ok?(sc) ? 3 : 1
+    end
+    def live?(o, act); o && !(o.respond_to?(:disposed?) && o.disposed?) && (!o.respond_to?(:visible) || o.visible) && (!act || (o.respond_to?(:active) && o.active)); end
+    def msg_busy?(sc); t = $game_temp; (t && (t.message_window_showing || t.choice_max.to_i > 0 || t.num_input_digits_max.to_i > 0)) || live?(sc.instance_variable_get(:@message_window), false); end
+    def battle_ok?(sc)
+      return false unless sc.instance_variable_get(:@phase) == 4 && !msg_busy?(sc)
+      %i[@enemy_arrow @actor_arrow].none? { |iv| live?(sc.instance_variable_get(iv), false) } &&
+        %i[@party_command_window @actor_command_window @skill_window @item_window].none? { |iv| live?(sc.instance_variable_get(iv), true) }
+    end
+    def map_ok?(sc); key?(SC_TAB) && !msg_busy?(sc) && !!($game_system&.map_interpreter&.running? || $game_player&.move_route_forcing || $game_map&.scrolling?); end
+  end
+end
+# 增强调音：BGM控制BGM/ME，SE控制SE/BGS，保留参数与默认volume=100
+class << Audio
+  unless method_defined?(:rb_fx_bgm_play)
+    alias rb_fx_bgm_play bgm_play; alias rb_fx_bgs_play bgs_play; alias rb_fx_me_play me_play; alias rb_fx_se_play se_play
+    def bgm_play(f, volume = 100, pitch = 100, *r); rb_fx_bgm_play(f, RB::FX.vol(volume, :bgm), pitch, *r); end
+    def bgs_play(f, volume = 100, pitch = 100, *r); rb_fx_bgs_play(f, RB::FX.vol(volume, :se),  pitch, *r); end
+    def me_play(f, volume = 100, pitch = 100, *r);  rb_fx_me_play(f,  RB::FX.vol(volume, :bgm), pitch, *r); end
+    def se_play(f, volume = 100, pitch = 100, *r);  rb_fx_se_play(f,  RB::FX.vol(volume, :se),  pitch, *r); end
+  end
+end
+# 暂停与倍速渲染跳过（渲染跳过用 Graphics.frame_count += 1）
+class << Graphics
+  unless method_defined?(:rb_fx_graphics_update)
+    alias rb_fx_graphics_update update
+    def update
+      return rb_fx_graphics_update if RB::FX.paused?
+      if RB::FX.pause_edge?
+        RB::FX.pause { rb_fx_graphics_update }
+        return rb_fx_graphics_update
+      end
+      if RB::FX.skip?
+        Graphics.frame_count += 1
+        return
+      end
+      rb_fx_graphics_update
+    end
+  end
+end
+# 奔跑：Game_Player 继承 Game_Character，临时移速+1并 ensure 恢复，无对象附加数据
+if defined?(Game_Player) && !RB::FX.patched?(:player)
+  class Game_Player
+    alias rb_fx_update_move update_move if instance_methods(false).include?(:update_move)
+    def update_move
+      if !@move_route_forcing && RB::FX.dash?
+        orig = @move_speed; @move_speed = orig + 1
+      end
+      defined?(rb_fx_update_move) ? rb_fx_update_move : super
+    ensure
+      @move_speed = orig if orig
+    end
+  end
+end

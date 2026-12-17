@@ -1,0 +1,105 @@
+"""Build only from the checked snapshot. Never replace a player's Save folder."""
+import sys, shutil, hashlib, zlib, csv, json, argparse
+from pathlib import Path
+from export_scripts import ScriptArchive, decode
+
+ROOT=Path(__file__).resolve().parents[1]
+BASE=ROOT/'Game'
+WORK=ROOT/'work'/'phase2'
+ENGINE=WORK/'engine'
+SRC=ROOT/'src'
+TESTS=ROOT/'tests'
+
+def number(n):
+    if n==0:return b'\0'
+    if 0<n<123:return bytes([n+5])
+    if -124<n<0:return bytes([n+251])
+    for size in range(1,5):
+        if -(256**size)<=n<256**size:
+            return bytes([size if n>=0 else 256-size])+(n%(256**size)).to_bytes(size,"little")
+    raise ValueError(n)
+
+def string(s):return b'"'+number(len(s))+s
+
+def pack(items):
+    out=bytearray(b'\x04\x08['+number(len(items)))
+    for sid,name,src in items:
+        out+=b'[\x08i'+number(sid)+string(name)+string(src)
+    assert ScriptArchive(out).read()==items
+    return out
+
+def text(p):return p.read_text(encoding='utf-8-sig')
+def plugin(i,p):return [50000000+i,p.stem.encode(),zlib.compress(text(p).encode())]
+
+def assemble(test=None,modern=False,full=False):
+    items=ScriptArchive((BASE/'Data/Scripts.rxdata').read_bytes()).read()
+    if modern:
+        from modern import adapt
+        adapt(items)
+    extra=[]
+    if full:
+        for f in ['controls','input','fx','save_features','reader']:
+            extra.append(plugin(len(extra),SRC/(f+'.rb')))
+    if test:
+        for f in ['capture',test]:
+            extra.append(plugin(len(extra),TESTS/(f+'.rb')))
+        main=decode(zlib.decompress(items[-1][2]))[0].replace('\r','')
+        main=main.split('rescue Errno::ENOENT')[0] + '''
+rescue SystemExit
+  raise
+rescue Exception => e
+  File.open("Fail.txt","wb"){|f| f.puts(e.class.to_s, e.message, e.backtrace)}
+end
+'''
+        items[-1][2]=zlib.compress(main.encode())
+    items[-1:-1]=extra
+    return pack(items)
+
+def verify():
+    with open(ROOT/'baseline-sha256.csv',encoding='utf-8-sig') as f:
+        expected={r['Path'].replace('\\','/'):r['SHA256'].lower() for r in csv.DictReader(f)}
+    assert len(expected)==843
+    for name,sha in expected.items():
+        if hashlib.sha256((BASE/name).read_bytes()).hexdigest()!=sha:raise ValueError(name)
+    return expected
+
+def build(dest,test=None,modern=False,full=False,fast=False):
+    data=assemble(test,modern,full)
+    files=verify()
+    if dest.exists():
+        if not (dest/'.rainblood-build').is_file():raise ValueError('Not an existing preview directory')
+        if (dest/'.rainblood-build').read_text()!=str((test,modern,full)):raise ValueError('Test/preview path collision')
+    else:
+        dest.mkdir(parents=True)
+        (dest/'.rainblood-build').write_text(str((test,modern,full)))
+    (dest/'Save').mkdir(exist_ok=True)
+    for name,sha in files.items():
+        if name.startswith('Save/') or name=='Data/Scripts.rxdata':continue
+        if modern and name in ('Game.exe','Game.ini','RGSS102J.dll','screenshot.dll'):continue
+        target=dest/name
+        if not target.exists() or hashlib.sha256(target.read_bytes()).hexdigest()!=sha:
+            target.parent.mkdir(exist_ok=True,parents=True)
+            shutil.copy2(BASE/name,target)
+    (dest/'Data/Scripts.rxdata').write_bytes(data)
+    if test=='legacy':
+        for slot in (BASE/'Save').glob('Yuxue1_*'):
+            shutil.copy2(slot,dest/'Save'/slot.name)
+    if modern:
+        from modern import install
+        install(ENGINE,dest,test)
+    if fast:(dest/'Fast.txt').touch()
+    elif test and (dest/'Fast.txt').exists():(dest/'Fast.txt').unlink()
+    print(dest)
+    return dest
+
+if __name__=='__main__':
+    p=argparse.ArgumentParser()
+    p.add_argument('name')
+    p.add_argument('--test',choices=['playthrough','smoke','slots','legacy','review'])
+    p.add_argument('--modern',action='store_true')
+    p.add_argument('--full',action='store_true')
+    p.add_argument('--fast',action='store_true')
+    a=p.parse_args()
+    if not a.name.replace('-','').replace('_','').replace('.','').isalnum() or a.name.startswith('.') or a.name.endswith('.'):p.error('Invalid directory')
+    if not a.test and not (a.modern and a.full and not a.fast):p.error('Incomplete preview')
+    build((WORK if a.test else ROOT/'builds')/a.name,a.test,a.modern,a.full,a.fast)
