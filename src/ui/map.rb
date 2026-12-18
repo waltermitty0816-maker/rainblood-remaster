@@ -29,10 +29,10 @@ class Scene_WorldMap
     center_on_selected if @zoom > 1.0
 
     @backdrop = RB::UI::Backdrop.new(10, use_shot: true, dim_alpha: 218)
-    @head_sp = Sprite.new; @head_sp.z = 50; @head_sp.bitmap = Bitmap.new(640, 72)
-    @map_sp = Sprite.new; @map_sp.z = 55; @map_sp.x = CANVAS_X; @map_sp.y = CANVAS_Y; @map_sp.bitmap = Bitmap.new(CANVAS_W, CANVAS_H)
-    @det_sp = Sprite.new; @det_sp.z = 55; @det_sp.x = DETAIL_X; @det_sp.y = DETAIL_Y; @det_sp.bitmap = Bitmap.new(DETAIL_W, DETAIL_H)
-    @foot_sp = Sprite.new; @foot_sp.z = 60; @foot_sp.y = 438; @foot_sp.bitmap = Bitmap.new(640, 42)
+    @head_sp = Sprite.new; @head_sp.z = 50; @head_sp.bitmap = RB::UI::HiRes.bitmap(640, 72)
+    @map_sp = Sprite.new; @map_sp.z = 55; @map_sp.x = CANVAS_X; @map_sp.y = CANVAS_Y; @map_sp.bitmap = RB::UI::HiRes.bitmap(CANVAS_W, CANVAS_H)
+    @det_sp = Sprite.new; @det_sp.z = 55; @det_sp.x = DETAIL_X; @det_sp.y = DETAIL_Y; @det_sp.bitmap = RB::UI::HiRes.bitmap(DETAIL_W, DETAIL_H)
+    @foot_sp = Sprite.new; @foot_sp.z = 60; @foot_sp.y = 438; @foot_sp.bitmap = RB::UI::HiRes.bitmap(640, 42)
 
     redraw_all
     Graphics.transition(12)

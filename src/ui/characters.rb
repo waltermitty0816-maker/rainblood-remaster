@@ -21,10 +21,10 @@ class Scene_Characters
     ensure_scroll
 
     @backdrop = RB::UI::Backdrop.new(10, use_shot: true, dim_alpha: 214)
-    @head_sp = Sprite.new; @head_sp.z = 50; @head_sp.bitmap = Bitmap.new(640, 76)
-    @list_sp = Sprite.new; @list_sp.z = 55; @list_sp.x = LIST_X; @list_sp.y = LIST_Y; @list_sp.bitmap = Bitmap.new(LIST_W, LIST_H)
-    @det_sp  = Sprite.new; @det_sp.z = 55; @det_sp.x = 244; @det_sp.y = 78; @det_sp.bitmap = Bitmap.new(372, 354)
-    @foot_sp = Sprite.new; @foot_sp.z = 60; @foot_sp.y = 438; @foot_sp.bitmap = Bitmap.new(640, 42)
+    @head_sp = Sprite.new; @head_sp.z = 50; @head_sp.bitmap = RB::UI::HiRes.bitmap(640, 76)
+    @list_sp = Sprite.new; @list_sp.z = 55; @list_sp.x = LIST_X; @list_sp.y = LIST_Y; @list_sp.bitmap = RB::UI::HiRes.bitmap(LIST_W, LIST_H)
+    @det_sp  = Sprite.new; @det_sp.z = 55; @det_sp.x = 244; @det_sp.y = 78; @det_sp.bitmap = RB::UI::HiRes.bitmap(372, 354)
+    @foot_sp = Sprite.new; @foot_sp.z = 60; @foot_sp.y = 438; @foot_sp.bitmap = RB::UI::HiRes.bitmap(640, 42)
 
     redraw_all
     Graphics.transition(12)
@@ -88,8 +88,8 @@ class Scene_Characters
       elsif path.include?('Pictures/')
         raw = Bitmap.new(path)
         if path.include?('thunder0')
-          crop = Rect.new((raw.width * 0.60).to_i, (raw.height * 0.03).to_i,
-                          (raw.width * 0.30).to_i, (raw.height * 0.38).to_i)
+          crop = Rect.new((raw.width * 0.68).to_i, (raw.height * 0.03).to_i,
+                          (raw.width * 0.24).to_i, (raw.height * 0.30).to_i)
         else
           side = [raw.width, raw.height].min
           crop = Rect.new((raw.width - side) / 2, 0, side, side)

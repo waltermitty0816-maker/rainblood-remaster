@@ -36,7 +36,7 @@ module RB
         @backdrop.z = 40
         @backdrop.x = 340
         @backdrop.y = 0
-        bb = Bitmap.new(300, 480)
+        bb = RB::UI::HiRes.bitmap(300, 480)
         unless Assets.blit_fit(bb, 0, 0, 300, 480, "textures/ink_vignette_side.png", 118)
           12.times do |i|
             a = ((i + 1) / 12.0 * 78).round
@@ -51,7 +51,7 @@ module RB
         @sel_sp.z = 60
         @sel_sp.x = 306
         @sel_sp.y = @sel_y.current.round
-        sb = Bitmap.new(280, 36)
+        sb = RB::UI::HiRes.bitmap(280, 36)
         Assets.blit_fit(sb, 108, 2, 168, 32, "brushes/focus_ink_sweep.png", 142)
         Draw.sword_scar(sb, 0, 17, 114, 3, 228)
         Draw.seal(sb, 110, 11, 14, 235)
@@ -62,7 +62,7 @@ module RB
         @text_sp.z = 70
         @text_sp.x = 0
         @text_sp.y = 0
-        @text_sp.bitmap = Bitmap.new(640, 480)
+        @text_sp.bitmap = RB::UI::HiRes.bitmap(640, 480)
 
         redraw_all
         apply_opacity

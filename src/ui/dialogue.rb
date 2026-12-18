@@ -52,7 +52,7 @@ module RB
       def self.make_tail_bitmap(dir)
         src = Assets.get("frames/dialogue_tail_ink.png")
         if src && !src.disposed?
-          b = Bitmap.new(src.width, src.height)
+          b = RB::UI::HiRes.bitmap(src.width, src.height)
           if dir == :down
             b.blt(0, 0, src, Rect.new(0, 0, src.width, src.height))
           else
@@ -62,7 +62,7 @@ module RB
           end
           return b
         end
-        b = Bitmap.new(18, 12)
+        b = RB::UI::HiRes.bitmap(18, 12)
         if dir == :down
           10.times do |y|
             hw = [8 - y, 1].max
@@ -92,7 +92,7 @@ module RB
         sp = panel_sp.sprite
         if !sp.bitmap || sp.bitmap.disposed? || sp.bitmap.width != bw || sp.bitmap.height != bh
           sp.bitmap.dispose if sp.bitmap && !sp.bitmap.disposed?
-          sp.bitmap = Bitmap.new(bw, bh)
+          sp.bitmap = RB::UI::HiRes.bitmap(bw, bh)
         else
           sp.bitmap.clear
         end
@@ -129,7 +129,7 @@ end
 class Window_FukiMessage < Window_Selectable
   def initialize
     super(80, 304, 480, 160)
-    self.contents = Bitmap.new(width - 32, height - 32)
+    self.contents = RB::UI::HiRes.bitmap(width - 32, height - 32)
     self.opacity = 0
     self.back_opacity = 0
     self.contents_opacity = 0
@@ -287,7 +287,7 @@ class Window_FukiMessage < Window_Selectable
     self.width = win_w
     self.height = win_h
     self.contents.dispose if self.contents && !self.contents.disposed?
-    self.contents = Bitmap.new([win_w - 32, 1].max, [win_h - 32, 1].max)
+    self.contents = RB::UI::HiRes.bitmap([win_w - 32, 1].max, [win_h - 32, 1].max)
     self.contents.font.name = RB::UI::Type.font_name
     self.contents.font.size = RB::UI::DialogueHelper::FONT_SIZE
     self.contents.font.color = normal_color
@@ -464,7 +464,7 @@ class Window_FukiMessage < Window_Selectable
     if self.contents && !self.contents.disposed?
       self.contents.dispose
     end
-    self.contents = Bitmap.new(width - 32, height - 32)
+    self.contents = RB::UI::HiRes.bitmap(width - 32, height - 32)
     self.pause = false
   end
 
@@ -482,7 +482,7 @@ class Window_FukiMessage < Window_Selectable
       if !@rb_choice_hl.bitmap || @rb_choice_hl.bitmap.disposed? ||
          @rb_choice_hl.bitmap.width != cw || @rb_choice_hl.bitmap.height != ch
         @rb_choice_hl.bitmap.dispose if @rb_choice_hl.bitmap && !@rb_choice_hl.bitmap.disposed?
-        @rb_choice_hl.bitmap = Bitmap.new(cw, ch)
+        @rb_choice_hl.bitmap = RB::UI::HiRes.bitmap(cw, ch)
         RB::UI::Draw.brush_focus(@rb_choice_hl.bitmap, 0, 0, cw, ch, scar_w: [cw * 0.24, 52].min.round)
       end
       @rb_choice_hl.x = self.x + 12
@@ -690,7 +690,7 @@ class Window_FukiMessage < Window_Selectable
       ph = RB::UI::DialogueHelper::PORTRAIT_H
       @name_contents = Sprite.new
       @name_contents.z = self.z + 1
-      @name_contents.bitmap = Bitmap.new(pw, ph)
+      @name_contents.bitmap = RB::UI::HiRes.bitmap(pw, ph)
       unless RB::UI::Draw.masked_portrait(@name_contents.bitmap, 0, 0, pw, ph, path)
         raw = Bitmap.new(path)
         begin
@@ -709,7 +709,7 @@ class Window_FukiMessage < Window_Selectable
       nw = [RB::UI::Type.measure(tmp, $mes_name, size: 17, role: :heading).width + 30, 74].max
       tmp.dispose
       nh = 26
-      @name_contents.bitmap = Bitmap.new(nw, nh)
+      @name_contents.bitmap = RB::UI::HiRes.bitmap(nw, nh)
       RB::UI::Draw.ink_wash(@name_contents.bitmap, 0, 0, nw, nh, alpha: 224, accent: :left)
       RB::UI::Type.draw(@name_contents.bitmap, 10, 2, nw - 16, nh - 4, $mes_name, 0,
                         size: 17, role: :heading, color: RB::UI::Theme::GOLD_TEXT)
@@ -888,7 +888,7 @@ end
 class Window_Message < Window_Selectable
   def initialize
     super(26, 10, 412, 100)
-    self.contents = Bitmap.new(width - 32, height - 32)
+    self.contents = RB::UI::HiRes.bitmap(width - 32, height - 32)
     self.opacity = 0
     self.back_opacity = 0
     self.contents_opacity = 0
@@ -945,7 +945,7 @@ class Window_Message < Window_Selectable
     self.width = 412
     self.height = h
     self.contents.dispose if self.contents && !self.contents.disposed?
-    self.contents = Bitmap.new(self.width - 32, self.height - 32)
+    self.contents = RB::UI::HiRes.bitmap(self.width - 32, self.height - 32)
     RB::UI::DialogueHelper.draw_bubble_backdrop(@rb_bg, self.x, self.y, self.width, self.height, book_mode: false)
 
     col = RB::UI::Theme::PAPER_WHITE
@@ -1062,7 +1062,7 @@ class Window_Message < Window_Selectable
       if !@rb_choice_hl.bitmap || @rb_choice_hl.bitmap.disposed? ||
          @rb_choice_hl.bitmap.width != cw || @rb_choice_hl.bitmap.height != ch
         @rb_choice_hl.bitmap.dispose if @rb_choice_hl.bitmap && !@rb_choice_hl.bitmap.disposed?
-        @rb_choice_hl.bitmap = Bitmap.new(cw, ch)
+        @rb_choice_hl.bitmap = RB::UI::HiRes.bitmap(cw, ch)
         RB::UI::Draw.brush_focus(@rb_choice_hl.bitmap, 0, 0, cw, ch, scar_w: [cw * 0.24, 52].min.round)
       end
       @rb_choice_hl.x = self.x + 12

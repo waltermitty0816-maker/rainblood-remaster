@@ -59,3 +59,9 @@
      - Agent 12 独立视觉审查 R1 76/100（指出 2 项 P0、1 项 P1）→ 全数修复（原话合并连句、雷当胸像精准裁切、去硬红框改墨晕剑痕、去纯黑标签框、舆图圆印与地名避让）→ R2 复审 **89 / 100** 正式通过（`VISUAL_REVIEW.md` 第 8 节，P0/P1 清零）。
      - 独立可玩版本已交付：`builds/Rainblood-v0.4/`（含 `Game.exe`、`Rainblood.exe` 启动器与 7 张实机截图 `docs/design/screenshots/v0.4/`）。
 - **暂停说明**：按用户明确指示「0.4做完就停下吧」，在 v0.4 封版提交后停止；v0.5 批量高清化与 v0.6 动态环境留待后续会话继续。
+
+## 2026-12-18 · v0.4.1 独立 2× 真高清 UI 渲染层升级
+- **已完成并验证**：
+  1. 新增独立高清 UI 渲染层 `src/ui/hires_layer.rb`（`RB::UI::HiRes.bitmap` + 自动维护 `GLScissorBox` 34×34 刷新探针），并在 `tools/modern.py` 启用 `enableHires=true, framebufferScalingFactor=2.0, textureScalingFactor=2.0, atlasScalingFactor=2.0, fontHinting=1`，在 `src/Rainblood.ini` 增加 `HiResUI=1` 配置项。
+  2. 将全部 18 个现代 UI 模块（80 处 UI 画布）与 `src/ui/typography.rb`、`src/ui/assets.rb` 接入 `2×` 真高清渲染：所有中文文字（含 12px 细字）按 2× 真物理像素（`1280×960`）锐利栅格化，魂高清立绘与透明水墨素材按原生高分直出，同时保持全部地图/事件/战斗逻辑坐标在 `640×480` 下零改动。
+  3. 实测全部 8 项自动化回归（`v41hr_smoke`/`dialogue`/`review`/`menu_ui`/`v04_systems`/`slots`/`legacy`/`combat`）与 `Game/` 843 文件校验全数 PASS，零崩溃、零 1/4 黑屏裁切、零闪烁；实机重截全部 7 张 `1280×960` v0.4 画面交付至 `builds/Rainblood-v0.4/` 与 `docs/design/screenshots/v0.4/`。

@@ -28,14 +28,14 @@ class Scene_Status
     # 左侧高清人物中心舞台
     @hero_sp = Sprite.new
     @hero_sp.z = 50
-    @hero_sp.bitmap = Bitmap.new(224, 480)
+    @hero_sp.bitmap = RB::UI::HiRes.bitmap(224, 480)
 
     # 右侧水墨档案卷宗
     @scroll_sp = Sprite.new
     @scroll_sp.z = 55
     @scroll_sp.x = 228
     @scroll_sp.y = 22
-    @scroll_sp.bitmap = Bitmap.new(392, 436)
+    @scroll_sp.bitmap = RB::UI::HiRes.bitmap(392, 436)
 
     redraw_hero
     redraw_scroll

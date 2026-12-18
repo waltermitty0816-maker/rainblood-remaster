@@ -8,7 +8,7 @@ module RB
       def initialize
         @sp = Sprite.new
         @sp.z = 2200
-        @sp.bitmap = Bitmap.new(172, 28)
+        @sp.bitmap = RB::UI::HiRes.bitmap(172, 28)
         @sp.visible = false
         @last_sig = nil
       end
@@ -34,7 +34,7 @@ module RB
 
         sx, sy, text, inspected = hint
         @sp.x = (sx - 86).clamp(8, 640 - 180)
-        @sp.y = (sy - 58).clamp(8, 444)
+        @sp.y = (sy - 38).clamp(8, 444)
         @sp.visible = true
 
         sig = [text, inspected, RB.font]

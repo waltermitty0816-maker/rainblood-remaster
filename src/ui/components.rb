@@ -346,7 +346,7 @@ module RB
           bh = [h, 8].max
           if !@sprite.bitmap || @sprite.bitmap.disposed? || @sprite.bitmap.width != bw || @sprite.bitmap.height != bh
             @sprite.bitmap.dispose if @sprite.bitmap && !@sprite.bitmap.disposed?
-            @sprite.bitmap = Bitmap.new(bw, bh)
+            @sprite.bitmap = RB::UI::HiRes.bitmap(bw, bh)
           else
             @sprite.bitmap.clear
           end
@@ -449,7 +449,7 @@ module RB
         @box.z = z + 1
         @box.x = @x
         @box.y = @y
-        @box.bitmap = Bitmap.new(@w, @h)
+        @box.bitmap = RB::UI::HiRes.bitmap(@w, @h)
         redraw
       end
 
@@ -571,7 +571,7 @@ module RB
         @sp = Sprite.new
         @sp.z = z + 1
         @sp.x, @sp.y = @x, @y
-        @sp.bitmap = Bitmap.new(@w, @h)
+        @sp.bitmap = RB::UI::HiRes.bitmap(@w, @h)
         redraw
       end
 

@@ -25,11 +25,11 @@ class Scene_Equip
     build_candidates
 
     @backdrop = RB::UI::Backdrop.new(10, use_shot: true, dim_alpha: 214)
-    @head_sp = Sprite.new; @head_sp.z = 50; @head_sp.bitmap = Bitmap.new(640, 72)
-    @slots_sp = Sprite.new; @slots_sp.z = 55; @slots_sp.x = 28; @slots_sp.y = 74; @slots_sp.bitmap = Bitmap.new(300, 178)
-    @list_sp = Sprite.new; @list_sp.z = 55; @list_sp.x = 28; @list_sp.y = 260; @list_sp.bitmap = Bitmap.new(300, 172)
-    @cmp_sp = Sprite.new; @cmp_sp.z = 55; @cmp_sp.x = 340; @cmp_sp.y = 74; @cmp_sp.bitmap = Bitmap.new(274, 358)
-    @foot_sp = Sprite.new; @foot_sp.z = 60; @foot_sp.y = 438; @foot_sp.bitmap = Bitmap.new(640, 42)
+    @head_sp = Sprite.new; @head_sp.z = 50; @head_sp.bitmap = RB::UI::HiRes.bitmap(640, 72)
+    @slots_sp = Sprite.new; @slots_sp.z = 55; @slots_sp.x = 28; @slots_sp.y = 74; @slots_sp.bitmap = RB::UI::HiRes.bitmap(300, 178)
+    @list_sp = Sprite.new; @list_sp.z = 55; @list_sp.x = 28; @list_sp.y = 260; @list_sp.bitmap = RB::UI::HiRes.bitmap(300, 172)
+    @cmp_sp = Sprite.new; @cmp_sp.z = 55; @cmp_sp.x = 340; @cmp_sp.y = 74; @cmp_sp.bitmap = RB::UI::HiRes.bitmap(274, 358)
+    @foot_sp = Sprite.new; @foot_sp.z = 60; @foot_sp.y = 438; @foot_sp.bitmap = RB::UI::HiRes.bitmap(640, 42)
 
     redraw_all
 

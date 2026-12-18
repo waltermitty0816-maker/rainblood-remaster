@@ -27,57 +27,61 @@ module RB
         true
       end
 
-      # 对人物头像应用外缘水墨渐隐羽化，消除生硬矩形套框（带小型 LRU 缓存）
+      # 对人物头像应用外缘水墨渐隐羽化，消除生硬矩形套框（支持 2× 真高分位图与小型 LRU 缓存）
       def self.masked_portrait(src_path, w, h, crop_rect: nil)
         return nil unless src_path && FileTest.exist?(src_path)
+        s = defined?(RB::UI::HiRes) ? RB::UI::HiRes.scale : 1
         c_key = crop_rect ? [crop_rect.x, crop_rect.y, crop_rect.width, crop_rect.height] : nil
-        key = [src_path, w, h, c_key]
+        key = [src_path, w, h, c_key, s]
         cached = @portrait_cache[key]
         return cached if cached && !cached.disposed?
 
         raw = Bitmap.new(src_path)
-        out = Bitmap.new(w, h)
+        out = defined?(RB::UI::HiRes) ? RB::UI::HiRes.bitmap(w, h) : Bitmap.new(w, h)
+        target = out.respond_to?(:rb_hires_backing) && out.rb_hires_backing ? out.rb_hires_backing : out
+        pw, ph = target.width, target.height
         begin
           sr = crop_rect || (raw.width > 12 && raw.height > 12 ? Rect.new(2, 2, raw.width - 4, raw.height - 4) : Rect.new(0, 0, raw.width, raw.height))
-          out.stretch_blt(Rect.new(0, 0, w, h), raw, sr)
+          target.stretch_blt(Rect.new(0, 0, pw, ph), raw, sr)
         ensure
           raw.dispose
         end
 
         mask = get("frames/portrait_ink_mask.png")
         if mask && !mask.disposed?
-          # 在目标尺寸上按外围 18% 区域混合 mask 透明通道，保持面部中心区域完全锐利
+          # 在目标尺寸上按外围 18%（上限 25%）区域混合 mask 透明通道，保持面部中心区域完全锐利
           mw, mh = mask.width, mask.height
-          ex = [w * 0.18, 12].max.to_i
-          ey = [h * 0.18, 14].max.to_i
-          w.times do |x|
-            mx = (x * mw / w).clamp(0, mw - 1)
-            edge_x = x < ex || x >= w - ex
-            h.times do |y|
-              next unless edge_x || y < ey || y >= h - ey
-              my = (y * mh / h).clamp(0, mh - 1)
+          ex = [[pw * 0.18, 6].max.to_i, pw / 4].min
+          ey = [[ph * 0.18, 6].max.to_i, ph / 4].min
+          pw.times do |x|
+            mx = (x * mw / pw).clamp(0, mw - 1)
+            edge_x = x < ex || x >= pw - ex
+            ph.times do |y|
+              next unless edge_x || y < ey || y >= ph - ey
+              my = (y * mh / ph).clamp(0, mh - 1)
               ma = mask.get_pixel(mx, my).alpha
               next if ma >= 250
-              px = out.get_pixel(x, y)
+              px = target.get_pixel(x, y)
               next if px.alpha == 0
               na = (px.alpha * ma / 255).to_i
-              out.set_pixel(x, y, Color.new(px.red, px.green, px.blue, na))
+              target.set_pixel(x, y, Color.new(px.red, px.green, px.blue, na))
             end
           end
         else
           # 无外部遮罩时的优雅外缘渐隐兜底
-          4.times do |ring|
-            a_scale = (ring + 1) * 0.2
-            [ring, w - 1 - ring].each do |rx|
-              h.times do |ry|
-                px = out.get_pixel(rx, ry)
-                out.set_pixel(rx, ry, Color.new(px.red, px.green, px.blue, (px.alpha * a_scale).to_i))
+          rings = 4 * s
+          rings.times do |ring|
+            a_scale = (ring + 1).to_f / (rings + 1)
+            [ring, pw - 1 - ring].each do |rx|
+              ph.times do |ry|
+                px = target.get_pixel(rx, ry)
+                target.set_pixel(rx, ry, Color.new(px.red, px.green, px.blue, (px.alpha * a_scale).to_i))
               end
             end
-            [ring, h - 1 - ring].each do |ry|
-              w.times do |rx|
-                px = out.get_pixel(rx, ry)
-                out.set_pixel(rx, ry, Color.new(px.red, px.green, px.blue, (px.alpha * a_scale).to_i))
+            [ring, ph - 1 - ring].each do |ry|
+              pw.times do |rx|
+                px = target.get_pixel(rx, ry)
+                target.set_pixel(rx, ry, Color.new(px.red, px.green, px.blue, (px.alpha * a_scale).to_i))
               end
             end
           end

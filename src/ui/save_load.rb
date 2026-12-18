@@ -114,10 +114,10 @@ module RB
         ensure_scroll
 
         @backdrop = RB::UI::Backdrop.new(10, use_shot: (mode == :save), dim_alpha: 214)
-        @head_sp = Sprite.new; @head_sp.z = 50; @head_sp.bitmap = Bitmap.new(640, 72)
-        @list_sp = Sprite.new; @list_sp.z = 55; @list_sp.x = LIST_X; @list_sp.y = LIST_Y; @list_sp.bitmap = Bitmap.new(LIST_W, LIST_H)
-        @detail_sp = Sprite.new; @detail_sp.z = 55; @detail_sp.x = 244; @detail_sp.y = 74; @detail_sp.bitmap = Bitmap.new(372, 358)
-        @foot_sp = Sprite.new; @foot_sp.z = 60; @foot_sp.y = 438; @foot_sp.bitmap = Bitmap.new(640, 42)
+        @head_sp = Sprite.new; @head_sp.z = 50; @head_sp.bitmap = RB::UI::HiRes.bitmap(640, 72)
+        @list_sp = Sprite.new; @list_sp.z = 55; @list_sp.x = LIST_X; @list_sp.y = LIST_Y; @list_sp.bitmap = RB::UI::HiRes.bitmap(LIST_W, LIST_H)
+        @detail_sp = Sprite.new; @detail_sp.z = 55; @detail_sp.x = 244; @detail_sp.y = 74; @detail_sp.bitmap = RB::UI::HiRes.bitmap(372, 358)
+        @foot_sp = Sprite.new; @foot_sp.z = 60; @foot_sp.y = 438; @foot_sp.bitmap = RB::UI::HiRes.bitmap(640, 42)
         @preview_sp = Sprite.new; @preview_sp.z = 65; @preview_sp.x = 266; @preview_sp.y = 92; @preview_sp.visible = false
 
         redraw_all
@@ -305,7 +305,7 @@ module RB
         if meta[:state] == :valid && meta[:preview]
           begin
             raw = Bitmap.new(meta[:preview])
-            pb = Bitmap.new(pw, ph)
+            pb = RB::UI::HiRes.bitmap(pw, ph)
             pb.stretch_blt(Rect.new(0, 0, pw, ph), raw, Rect.new(0, 0, raw.width, raw.height))
             raw.dispose
             RB::UI::Draw.fade_edges(pb, 12, 10)

@@ -75,7 +75,7 @@ class Scene_Menu
     @nav_bg.z = 40
     @nav_bg.x = 0
     @nav_bg.y = 0
-    nb = Bitmap.new(236, 480)
+    nb = RB::UI::HiRes.bitmap(236, 480)
     RB::UI::Assets.blit_fit(nb, 0, 0, 236, 480, "textures/ink_vignette_side.png", 125)
     @nav_bg.bitmap = nb
 
@@ -86,19 +86,19 @@ class Scene_Menu
     @sel_y = RB::UI::Anim::SmoothValue.new(row_y(@index))
     @sel_sp.y = @sel_y.current.round
     sh = [@row_h - 2, 26].max
-    @sel_sp.bitmap = Bitmap.new(178, sh)
+    @sel_sp.bitmap = RB::UI::HiRes.bitmap(178, sh)
     RB::UI::Draw.brush_focus(@sel_sp.bitmap, 0, 1, 174, sh - 2, scar_w: 64)
 
     @nav_sp = Sprite.new
     @nav_sp.z = 70
-    @nav_sp.bitmap = Bitmap.new(240, 480)
+    @nav_sp.bitmap = RB::UI::HiRes.bitmap(240, 480)
 
     # 右侧江湖档案卷宗（无卡片堆砌，角色为主视觉）
     @dossier_sp = Sprite.new
     @dossier_sp.z = 50
     @dossier_sp.x = 236
     @dossier_sp.y = 26
-    @dossier_sp.bitmap = Bitmap.new(386, 428)
+    @dossier_sp.bitmap = RB::UI::HiRes.bitmap(386, 428)
 
     @active = true
     @need_refresh = true

@@ -40,7 +40,7 @@ def assemble(test=None,modern=False,full=False):
     if full:
         base_mods=['controls','input','fx','save_features','data/v04_data','save_ext','reader','intro','auto','enemy_bars','battle']
         ui_mods=[
-            'ui/theme','ui/typography','ui/animation','ui/assets','ui/components',
+            'ui/theme','ui/hires_layer','ui/typography','ui/animation','ui/assets','ui/components',
             'ui/notify','ui/settings','ui/title','ui/dialogue','ui/battle',
             'ui/menu','ui/status','ui/inventory','ui/skills','ui/equipment','ui/save_load',
             'ui/map','ui/journal','ui/characters','ui/relationships','ui/clues','ui/explore_hints'

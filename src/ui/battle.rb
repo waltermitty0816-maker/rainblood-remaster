@@ -34,7 +34,7 @@ module RB
         @sp.y = Y
         @sp.z = 9999
         @sp.visible = false
-        @sp.bitmap = Bitmap.new(W, H)
+        @sp.bitmap = RB::UI::HiRes.bitmap(W, H)
         @sel_x = Anim::SmoothValue.new(PAD_X)
         @last_key = nil
         @fade = 0
@@ -200,7 +200,7 @@ class Window_BattleStatus < Window_Base
     @card.x = X
     @card.y = Y
     @card.z = 3500
-    @card.bitmap = Bitmap.new(W, H)
+    @card.bitmap = RB::UI::HiRes.bitmap(W, H)
     @hp_smooth = nil
     @hp_trail = nil
     @sp_smooth = nil
@@ -386,7 +386,7 @@ class RB::EnemyBars
 
   def make_bar_sprite
     sp = Sprite.new; sp.z = 2500; sp.visible = false
-    sp.bitmap = Bitmap.new(W, H)
+    sp.bitmap = RB::UI::HiRes.bitmap(W, H)
     sp
   end
 
@@ -463,7 +463,7 @@ class Window_Help < Window_Base
       @rb_battle_sp = Sprite.new
       @rb_battle_sp.x = 12; @rb_battle_sp.y = 132; @rb_battle_sp.z = 9999
       @rb_battle_sp.visible = false
-      @rb_battle_sp.bitmap = Bitmap.new(616, 38)
+      @rb_battle_sp.bitmap = RB::UI::HiRes.bitmap(616, 38)
       @rb_compact_mode = nil
     end
   end
@@ -491,7 +491,7 @@ class Window_Help < Window_Base
       @rb_battle_sp.x = self.x
       @rb_battle_sp.y = self.y
       @rb_battle_sp.bitmap.dispose if @rb_battle_sp.bitmap && !@rb_battle_sp.bitmap.disposed?
-      @rb_battle_sp.bitmap = Bitmap.new(w, h)
+      @rb_battle_sp.bitmap = RB::UI::HiRes.bitmap(w, h)
     end
   end
 
@@ -566,7 +566,7 @@ class Window_Skill < Window_Selectable
       @rb_bg.set(self.x, self.y, self.width, self.height,
                  bg: RB::UI::Theme.with_alpha(RB::UI::Theme::INK_BASE, 236), corners: true, accent: :top)
       @rb_hl = Sprite.new; @rb_hl.z = self.z - 1
-      @rb_hl.bitmap = Bitmap.new(210, 30)
+      @rb_hl.bitmap = RB::UI::HiRes.bitmap(210, 30)
       RB::UI::Draw.brush_focus(@rb_hl.bitmap, 0, 0, 210, 30, scar_w: 64)
       refresh
       self.index = 0
@@ -635,7 +635,7 @@ class Window_Item < Window_Selectable
       @rb_bg.set(self.x, self.y, self.width, self.height,
                  bg: RB::UI::Theme.with_alpha(RB::UI::Theme::INK_BASE, 236), corners: true, accent: :top)
       @rb_hl = Sprite.new; @rb_hl.z = self.z - 1
-      @rb_hl.bitmap = Bitmap.new(210, 30)
+      @rb_hl.bitmap = RB::UI::HiRes.bitmap(210, 30)
       RB::UI::Draw.brush_focus(@rb_hl.bitmap, 0, 0, 210, 30, scar_w: 64)
       refresh
       self.index = 0
@@ -730,11 +730,11 @@ class Arrow_Base < Sprite
   def make_reticle_bitmap
     src = RB::UI::Assets.get("symbols/target_brush_mark.png")
     if src && !src.disposed?
-      b = Bitmap.new(src.width, src.height)
+      b = RB::UI::HiRes.bitmap(src.width, src.height)
       b.blt(0, 0, src, Rect.new(0, 0, src.width, src.height))
       return b
     end
-    b = Bitmap.new(28, 28)
+    b = RB::UI::HiRes.bitmap(28, 28)
     t = RB::UI::Theme
     cx = 14
     10.times do |y|
@@ -851,7 +851,7 @@ module RPG
     def damage(value, critical)
       dispose_damage
       damage_string = value.is_a?(Numeric) ? value.abs.to_s : value.to_s
-      bitmap = Bitmap.new(172, 56)
+      bitmap = RB::UI::HiRes.bitmap(172, 56)
       bitmap.font.name = RB::UI::Type.font_name(:num)
       bitmap.font.size = critical ? 30 : 27
       bitmap.font.bold = true
@@ -918,12 +918,12 @@ class Scene_Battle
       @rb_bottom_mist.x = 0
       @rb_bottom_mist.y = 354
       @rb_bottom_mist.z = 3200
-      @rb_bottom_mist.bitmap = Bitmap.new(640, 126)
+      @rb_bottom_mist.bitmap = RB::UI::HiRes.bitmap(640, 126)
       RB::UI::Draw.bottom_mist(@rb_bottom_mist.bitmap, 0, 0, 640, 126, max_alpha: 234)
     end
     if @rb_panel && !@rb_panel.disposed?
       @rb_panel.bitmap.dispose if @rb_panel.bitmap && !@rb_panel.bitmap.disposed?
-      @rb_panel.bitmap = Bitmap.new(236, 54)
+      @rb_panel.bitmap = RB::UI::HiRes.bitmap(236, 54)
       @rb_panel.x = 396
       @rb_panel.y = 8
       @rb_last = nil
@@ -1129,7 +1129,7 @@ class Window_BattleResult < Window_Base
     @sp.y = @y_box
     @sp.z = 9998
     @sp.visible = false
-    @sp.bitmap = Bitmap.new(@w_box, @h_box)
+    @sp.bitmap = RB::UI::HiRes.bitmap(@w_box, @h_box)
     refresh
   end
 
@@ -1216,7 +1216,7 @@ module RB
         @dim.bitmap.fill_rect(0, 0, 640, 480, Color.new(12, 10, 12, 224))
         @w, @h = 448, 236
         @x, @y = (640 - @w) / 2, (480 - @h) / 2
-        @box = Sprite.new; @box.z = z + 1; @box.x = @x; @box.y = @y; @box.bitmap = Bitmap.new(@w, @h)
+        @box = Sprite.new; @box.z = z + 1; @box.x = @x; @box.y = @y; @box.bitmap = RB::UI::HiRes.bitmap(@w, @h)
         redraw
       end
 

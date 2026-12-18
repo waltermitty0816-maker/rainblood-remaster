@@ -180,7 +180,7 @@ module RB
           pad_l = compact ? 22 : (icon_w > 0 ? 12 + icon_w : 26)
           pad_r = compact ? 14 : 18
 
-          probe = sp.bitmap && !sp.bitmap.disposed? ? sp.bitmap : Bitmap.new(540, 36)
+          probe = sp.bitmap && !sp.bitmap.disposed? ? sp.bitmap : RB::UI::HiRes.bitmap(540, 36)
           tw = Type.measure(probe, text, size: fsize, role: :body).width
           w = [pad_l + tw + pad_r, compact ? 420 : 480].min.clamp(120, 480)
           h = compact ? 28 : 34
@@ -189,7 +189,7 @@ module RB
 
           if !sp.bitmap || sp.bitmap.disposed? || sp.bitmap.width != w || sp.bitmap.height != h
             sp.bitmap.dispose if sp.bitmap && !sp.bitmap.disposed?
-            sp.bitmap = Bitmap.new(w, h)
+            sp.bitmap = RB::UI::HiRes.bitmap(w, h)
           else
             sp.bitmap.clear
           end

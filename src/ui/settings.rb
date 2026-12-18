@@ -75,7 +75,7 @@ module RB
         @sp = Sprite.new
         @sp.z = z + 1
         @sp.x, @sp.y = @x, @y
-        @sp.bitmap = Bitmap.new(@w, @h)
+        @sp.bitmap = RB::UI::HiRes.bitmap(@w, @h)
 
         sync_prev_keys
         redraw

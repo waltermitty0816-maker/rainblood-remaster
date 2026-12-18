@@ -26,10 +26,10 @@ class Scene_Relationships
     @pan_y = 0.0
 
     @backdrop = RB::UI::Backdrop.new(10, use_shot: true, dim_alpha: 218)
-    @head_sp  = Sprite.new; @head_sp.z = 50; @head_sp.bitmap = Bitmap.new(640, 74)
-    @graph_sp = Sprite.new; @graph_sp.z = 55; @graph_sp.x = GRAPH_X; @graph_sp.y = GRAPH_Y; @graph_sp.bitmap = Bitmap.new(GRAPH_W, GRAPH_H)
-    @info_sp  = Sprite.new; @info_sp.z = 55; @info_sp.x = INFO_X; @info_sp.y = INFO_Y; @info_sp.bitmap = Bitmap.new(INFO_W, INFO_H)
-    @foot_sp  = Sprite.new; @foot_sp.z = 60; @foot_sp.y = 438; @foot_sp.bitmap = Bitmap.new(640, 42)
+    @head_sp  = Sprite.new; @head_sp.z = 50; @head_sp.bitmap = RB::UI::HiRes.bitmap(640, 74)
+    @graph_sp = Sprite.new; @graph_sp.z = 55; @graph_sp.x = GRAPH_X; @graph_sp.y = GRAPH_Y; @graph_sp.bitmap = RB::UI::HiRes.bitmap(GRAPH_W, GRAPH_H)
+    @info_sp  = Sprite.new; @info_sp.z = 55; @info_sp.x = INFO_X; @info_sp.y = INFO_Y; @info_sp.bitmap = RB::UI::HiRes.bitmap(INFO_W, INFO_H)
+    @foot_sp  = Sprite.new; @foot_sp.z = 60; @foot_sp.y = 438; @foot_sp.bitmap = RB::UI::HiRes.bitmap(640, 42)
 
     redraw_all
     Graphics.transition(12)

@@ -70,11 +70,14 @@ module RB
         bmp.font.italic = false
       end
 
-      # 使用 Rect 参数签名绘制文本与 1px 墨影，支持可选自动折行 (wrap: true)
+      # 使用 Rect 参数签名绘制文本与 1px 物理墨影，支持可选自动折行 (wrap: true)
       def self.draw(bmp, x, y, w, h, str, align = 0, size: UI, color: Theme::PAPER_WHITE,
                     bold: false, shadow: true, role: :ui, wrap: false)
         return if str.nil? || str.empty? || w <= 0 || h <= 0
         eff = effective_size(size, role)
+        hi = bmp.respond_to?(:rb_hires_backing) ? bmp.rb_hires_backing : nil
+        s = hi ? bmp.rb_ui_scale : 1
+
         if wrap
           lines = self.wrap(bmp, str.to_s.gsub(/\\[Cc]\[\d+\]/, ""), w, size: eff, role: role)
           lh = eff + 5
@@ -82,24 +85,45 @@ module RB
           lines.each do |ln|
             break if cy + eff > y + h + 2
             apply(bmp, size: size, color: color, bold: bold, role: role)
-            if shadow
-              bmp.font.color = Theme::SHADOW
-              bmp.draw_text(Rect.new(x + 1, cy + 1, w, lh), ln, align)
-              bmp.font.color = color
+            if hi
+              bmp.rb_sync_hires_font(hi, s)
+              if shadow
+                hi.font.color = Theme::SHADOW
+                hi.draw_text(Rect.new((x * s).round + 1, (cy * s).round + 1, (w * s).round, (lh * s).round), ln, align)
+                hi.font.color = color
+              end
+              hi.draw_text(Rect.new((x * s).round, (cy * s).round, (w * s).round, (lh * s).round), ln, align)
+            else
+              if shadow
+                bmp.font.color = Theme::SHADOW
+                bmp.draw_text(Rect.new(x + 1, cy + 1, w, lh), ln, align)
+                bmp.font.color = color
+              end
+              bmp.draw_text(Rect.new(x, cy, w, lh), ln, align)
             end
-            bmp.draw_text(Rect.new(x, cy, w, lh), ln, align)
             cy += lh
           end
           return
         end
+
         apply(bmp, size: size, color: color, bold: bold, role: role)
-        s = str.to_s
-        if shadow
-          bmp.font.color = Theme::SHADOW
-          bmp.draw_text(Rect.new(x + 1, y + 1, w, h), s, align)
-          bmp.font.color = color
+        s_txt = str.to_s
+        if hi
+          bmp.rb_sync_hires_font(hi, s)
+          if shadow
+            hi.font.color = Theme::SHADOW
+            hi.draw_text(Rect.new((x * s).round + 1, (y * s).round + 1, (w * s).round, (h * s).round), s_txt, align)
+            hi.font.color = color
+          end
+          hi.draw_text(Rect.new((x * s).round, (y * s).round, (w * s).round, (h * s).round), s_txt, align)
+        else
+          if shadow
+            bmp.font.color = Theme::SHADOW
+            bmp.draw_text(Rect.new(x + 1, y + 1, w, h), s_txt, align)
+            bmp.font.color = color
+          end
+          bmp.draw_text(Rect.new(x, y, w, h), s_txt, align)
         end
-        bmp.draw_text(Rect.new(x, y, w, h), s, align)
       end
 
       def self.measure(bmp, str, size: UI, bold: false, role: :ui)

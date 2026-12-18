@@ -17,10 +17,10 @@ class Scene_Journal
     ensure_scroll
 
     @backdrop = RB::UI::Backdrop.new(10, use_shot: true, dim_alpha: 214)
-    @head_sp = Sprite.new; @head_sp.z = 50; @head_sp.bitmap = Bitmap.new(640, 80)
-    @list_sp = Sprite.new; @list_sp.z = 55; @list_sp.x = LIST_X; @list_sp.y = LIST_Y; @list_sp.bitmap = Bitmap.new(LIST_W, LIST_H)
-    @det_sp  = Sprite.new; @det_sp.z = 55; @det_sp.x = 262; @det_sp.y = 82; @det_sp.bitmap = Bitmap.new(354, 350)
-    @foot_sp = Sprite.new; @foot_sp.z = 60; @foot_sp.y = 438; @foot_sp.bitmap = Bitmap.new(640, 42)
+    @head_sp = Sprite.new; @head_sp.z = 50; @head_sp.bitmap = RB::UI::HiRes.bitmap(640, 80)
+    @list_sp = Sprite.new; @list_sp.z = 55; @list_sp.x = LIST_X; @list_sp.y = LIST_Y; @list_sp.bitmap = RB::UI::HiRes.bitmap(LIST_W, LIST_H)
+    @det_sp  = Sprite.new; @det_sp.z = 55; @det_sp.x = 262; @det_sp.y = 82; @det_sp.bitmap = RB::UI::HiRes.bitmap(354, 350)
+    @foot_sp = Sprite.new; @foot_sp.z = 60; @foot_sp.y = 438; @foot_sp.bitmap = RB::UI::HiRes.bitmap(640, 42)
 
     redraw_all
     Graphics.transition(12)

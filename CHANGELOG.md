@@ -1,5 +1,10 @@
 # CHANGELOG.md — 《雨血：死镇 Remastered》更新日志
 
+## [v0.4.1] — 独立 2× 真高清 UI 渲染层 (`builds/Rainblood-v0.4`)
+- 新增独立高清 UI 渲染层 `src/ui/hires_layer.rb`，在 `mkxp.json` 启用 `enableHires=true`、`framebufferScalingFactor=2.0`、`textureScalingFactor=2.0`、`fontHinting=1`，并自动挂载经验证的 `GLScissorBox` 刷新探针（`34×34, z=-99999`）彻底杜绝 1/4 裁切与闪烁。
+- 将全部 18 个现代 UI 模块（标题、对白、战斗 HUD、主菜单、状态、背包、技能、装备、存读档、设置、通知、舆图、手记、人物志、关系图、线索、探索微标）统一接入 `RB::UI::HiRes.bitmap` 与 `2×` 真高分文字/羽化头像渲染，逻辑坐标保持 `640×480` 不变而物理画面达到原生 `1280×960` 锐利清晰度。
+- 全部 8 项回归测试（`smoke` / `dialogue` / `review` / `menu_ui` / `v04_systems` / `slots` / `legacy` / `combat`）及原版 843 文件完整性校验全数通过。
+
 ## [v0.4.0] — 探索与剧情辅助系统正式版 (`builds/Rainblood-v0.4`)
 - 新增 `.rbext.json` 扩展存档与防剧透引擎（`src/save_ext.rb`），通过指纹校验、读档重置与旧档重建彻底杜绝回读早期存档泄露未来剧情，完全兼容原版 12 段 Marshal 存档。
 - 新增六大无剧透探索与剧情辅助模块并接入主菜单：可探索江湖舆图（`src/ui/map.rb`）、江湖手记（`src/ui/journal.rb`）、人物志（`src/ui/characters.rb`）、人物关系图谱（`src/ui/relationships.rb`）、线索案卷（`src/ui/clues.rb`）与探索微标（`src/ui/explore_hints.rb`）。

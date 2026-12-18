@@ -17,8 +17,8 @@ def install(engine,dest,test):
         if fp.is_file():
             shutil.copy2(fp,fonts/font)
     cfg=dict(rgssVersion=1,defScreenW=640,defScreenH=480,windowTitle='雨血之死镇 · v0.4',execName='Game',
-             enableHires=False,textureScalingFactor=1.0,framebufferScalingFactor=1.0,atlasScalingFactor=1.0,
-             fixedAspectRatio=True,winResizable=True,smoothScaling=3,fontHinting=0,smoothScalingDown=2,enableSettings=False,enableReset=False,
+             enableHires=True,textureScalingFactor=2.0,framebufferScalingFactor=2.0,atlasScalingFactor=2.0,
+             fixedAspectRatio=True,winResizable=True,smoothScaling=3,fontHinting=1,smoothScalingDown=2,enableSettings=False,enableReset=False,
              fontSub=['楷体>KaiTi','黑体>SimHei','宋体>STSong','华文行楷>STXingkai','华文宋体>STSong','华文仿宋>STFangsong'],fontKerning=False,
              dataPathOrg='RainbloodLocal',dataPathApp='Preview040',useScriptNames=True,
              pathCache=False,showCursor=True,vsync=True)

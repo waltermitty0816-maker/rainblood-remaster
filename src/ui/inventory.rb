@@ -35,25 +35,25 @@ class Scene_Item
 
     @head_sp = Sprite.new
     @head_sp.z = 50
-    @head_sp.bitmap = Bitmap.new(640, 80)
+    @head_sp.bitmap = RB::UI::HiRes.bitmap(640, 80)
 
     @list_sp = Sprite.new
     @list_sp.z = 55
     @list_sp.x = LIST_X
     @list_sp.y = LIST_Y
-    @list_sp.bitmap = Bitmap.new(LIST_W, LIST_H)
+    @list_sp.bitmap = RB::UI::HiRes.bitmap(LIST_W, LIST_H)
 
     @detail_sp = Sprite.new
     @detail_sp.z = 55
     @detail_sp.x = 278
     @detail_sp.y = 82
-    @detail_sp.bitmap = Bitmap.new(338, 352)
+    @detail_sp.bitmap = RB::UI::HiRes.bitmap(338, 352)
 
     @foot_sp = Sprite.new
     @foot_sp.z = 60
     @foot_sp.x = 0
     @foot_sp.y = 438
-    @foot_sp.bitmap = Bitmap.new(640, 42)
+    @foot_sp.bitmap = RB::UI::HiRes.bitmap(640, 42)
 
     rebuild_list(restore_cursor: true)
     mark_focused_seen
