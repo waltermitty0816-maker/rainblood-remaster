@@ -76,7 +76,8 @@ module RBMenuUITest
       actor = $game_party.actors[0]
       check("hd portrait 1_4x synced", RB::UI.actor_portrait_path(actor).to_s.include?("1_4x.png"))
       entries = RB::UI::MenuRegistry.entries
-      check("menu zero placeholder v0.4 items", entries.none? { |e| %i[map journal characters].include?(e[:key]) })
+      v04_entries = entries.select { |e| %i[map journal characters clues].include?(e[:key]) }
+      check("menu v0.4 entries have real handlers", v04_entries.size == 4 && v04_entries.all? { |e| !e[:handler].nil? })
       sm = Scene_Menu.new(:default)
       $scene = sm
       sm.instance_eval { @entries = RB::UI::MenuRegistry.entries }

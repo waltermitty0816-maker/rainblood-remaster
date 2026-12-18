@@ -59,6 +59,8 @@ class Scene_Menu
 
   def main
     @entries = RB::UI::MenuRegistry.entries
+    @menu_y = @entries.size > 9 ? 62 : MENU_Y
+    @row_h  = @entries.size > 9 ? 29 : ROW_H
     target_key = case @init_arg
                  when Symbol then (@init_arg == :default ? :status : @init_arg)
                  when Integer then LEGACY_KEY_MAP.fetch(@init_arg, :status)
@@ -83,8 +85,9 @@ class Scene_Menu
     @sel_sp.x = MENU_X - 10
     @sel_y = RB::UI::Anim::SmoothValue.new(row_y(@index))
     @sel_sp.y = @sel_y.current.round
-    @sel_sp.bitmap = Bitmap.new(178, 34)
-    RB::UI::Draw.brush_focus(@sel_sp.bitmap, 0, 1, 174, 30, scar_w: 66)
+    sh = [@row_h - 2, 26].max
+    @sel_sp.bitmap = Bitmap.new(178, sh)
+    RB::UI::Draw.brush_focus(@sel_sp.bitmap, 0, 1, 174, sh - 2, scar_w: 64)
 
     @nav_sp = Sprite.new
     @nav_sp.z = 70
@@ -145,8 +148,8 @@ class Scene_Menu
   private
 
   def row_y(idx)
-    extra_gap = @entries[idx][:order] >= 60 ? 14 : 0
-    MENU_Y + idx * ROW_H + extra_gap
+    extra_gap = @entries[idx][:order] >= 60 ? 10 : 0
+    @menu_y + idx * @row_h + extra_gap
   end
 
   def disabled?(entry)
@@ -178,7 +181,7 @@ class Scene_Menu
     return unless mx.between?(MENU_X - 12, MENU_X + MENU_W)
     @entries.each_with_index do |entry, i|
       ry = row_y(i)
-      next unless my.between?(ry, ry + ROW_H - 4)
+      next unless my.between?(ry, ry + @row_h - 2)
       if Input.rb_mouse[2] && i != @index
         play_cursor
         move_cursor(i)
@@ -281,8 +284,9 @@ class Scene_Menu
             else
               t::PAPER_WHITE
             end
-      RB::UI::Type.draw(b, MENU_X + (sel ? 12 : 6), ry + 2, 136, 28, entry[:label], 0,
-                        size: sel ? 22 : 18,
+      fsz = @entries.size > 9 ? (sel ? 19 : 15) : (sel ? 22 : 18)
+      RB::UI::Type.draw(b, MENU_X + (sel ? 12 : 6), ry + 1, 136, @row_h - 2, entry[:label], 0,
+                        size: fsz,
                         role: sel ? :inscription : :heading,
                         color: col)
     end

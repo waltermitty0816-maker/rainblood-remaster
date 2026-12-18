@@ -40,3 +40,22 @@
      - 最终代码上 `build.verify()` 确认 `Game/` 843 文件零变动；全部 7 项回归（`v30smoke` / `v30dialogue` / `v30review` / `v30menu` 16项 / `v30slots` 115项 / `v30legacy` 2旧档 / `v30combat` T019）全部 PASS，零引擎 `BUG:` 警告。
      - 可独立运行版本已交付于 `builds/Rainblood-v0.3/`（含 `Game.exe` 与 `Rainblood.exe` 启动器）。
 - **下一步**：进入 Sprint 3 规划与执行（`v0.4`：可探索江湖地图、江湖手记、人物志、人物关系图、线索系统、探索交互提示与 `.rbext.json` 扩展存档 -> `builds/Rainblood-v0.4`）。
+
+## 2026-12-18 · Sprint 3 收官（v0.4 探索与剧情辅助系统封版交付，按用户指示暂停于此）
+- **已完成并验证**：
+  1. **真实剧情与拓扑数据生成（`tools/asset_pipeline/build_v04_data.py` -> `src/data/v04_data.rb`）**：
+     - 提炼 29 张真实可玩地图（过滤测试/过场图）与无重叠手绘坐标、10 个主线里程碑、9 名关键人物分阶档案、9 条人物关系脉络与 8 条含原话摘录的线索，彻底清洗内部开关/变量编号。
+  2. **`.rbext.json` 扩展存档与零剧透核心引擎（`T19`，`src/save_ext.rb`）**：
+     - 实现纯 Ruby `RB::MiniJSON` 与 `RB::ExtState`，建立三层防剧透机制（标题/新游戏/读档强制清零、附属档 `save_count/magic_number/frame_count/map_id/actor1_level` 严格指纹绑定、实时开关/变量/物品裁剪）、原子 `.new`/`.bak` 写入与旧版 `.rxdata` 安全回溯重建，完整兼容原 12 段 Marshal 存档格式。
+  3. **六大探索与剧情辅助界面（`T13–T18`）**：
+     - 江湖舆图 `src/ui/map.rb`（已探区域、未知 `?` 雾点、缩放平移、自定义落笔标记、手绘圆印与防穿字地名避让）。
+     - 江湖手记 `src/ui/journal.rb`（当前查探方向与已历章节卷目）。
+     - 人物志 `src/ui/characters.rb` 与人物关系图谱 `src/ui/relationships.rb`（按真实进度渐进解锁、红/金/青灰三类关系连线、无框墨扫标签、`Q/W` 互切与缩放）。
+     - 线索案卷 `src/ui/clues.rb`（器物物证/江湖见闻分栏、连贯原话摘录与可开关轻度思路提示）。
+     - 探索微标 `src/ui/explore_hints.rb`（自由探索态邻近事件/出口克制提示，对话/过场/战斗自动隐退）。
+     - 同步更新 `src/ui/menu.rb`（12 项完整江湖卷宗菜单动态行高）、`src/runtime.rb`（`UI_VERSION = "0.4.0"`）、`tools/build.py` 与 `tools/modern.py`（`Preview040`）。
+  4. **全量 8 项自动化回归与 Agent 12 双轮独立视觉审查闭环**：
+     - `build.verify()` 确认 `Game/` 843 文件零变动；全部 8 项回归（`v40r_smoke` / `v40r_dialogue` / `v40r_review` / `v40r_menu` / `v40r_sys` 23项含回读早期旧档防剧透与篡改拒绝 / `v40r_slots` 115项 / `v40r_legacy` 2旧档 / `v40r_combat`）全部 PASS。
+     - Agent 12 独立视觉审查 R1 76/100（指出 2 项 P0、1 项 P1）→ 全数修复（原话合并连句、雷当胸像精准裁切、去硬红框改墨晕剑痕、去纯黑标签框、舆图圆印与地名避让）→ R2 复审 **89 / 100** 正式通过（`VISUAL_REVIEW.md` 第 8 节，P0/P1 清零）。
+     - 独立可玩版本已交付：`builds/Rainblood-v0.4/`（含 `Game.exe`、`Rainblood.exe` 启动器与 7 张实机截图 `docs/design/screenshots/v0.4/`）。
+- **暂停说明**：按用户明确指示「0.4做完就停下吧」，在 v0.4 封版提交后停止；v0.5 批量高清化与 v0.6 动态环境留待后续会话继续。

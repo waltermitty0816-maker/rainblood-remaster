@@ -1,5 +1,5 @@
 module RB
-  UI_VERSION = "0.3.0"
+  UI_VERSION = "0.4.0"
   @settings = {}
   if File.file?("Rainblood.ini")
     File.readlines("Rainblood.ini", encoding: "UTF-8").each do |l|

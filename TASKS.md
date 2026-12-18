@@ -17,13 +17,13 @@
 | `T10` | v0.3.6 | 游戏内设置与启动器同步完善 | P1 | `T04` | 已完成 | Agent 03/01 | `src/ui/settings.rb`, `src/fx.rb`, `src/Launcher.cs`, `src/Rainblood.ini` | PASS (`v30menu` + csc编译 + R2 93/100) | `builds/Rainblood-v0.3/Rainblood.exe` | 20项配置双向同步、原位改键与恢复默认 |
 | `T11` | v0.3.7 | 战斗胜利与失败重挑战界面 | P1 | `T03` | 已完成 | Agent 05 | `src/ui/battle.rb`, `src/battle.rb` | PASS (`v30combat` + `v30menu` 快照还原 + R2 93/100) | `builds/Rainblood-v0.3` | 战前状态精准快照还原，零重复掉落/开关污染 |
 | `T12` | v0.3.8 | 统一通知管理器 | P1 | `T01-T03` | 已完成 | Agent 03 | `src/runtime.rb`, `src/ui/notify.rb` | PASS (`v30menu` + R2 93/100) | `builds/Rainblood-v0.3` | 队列、同类+N合并、优先级与错位防遮挡 |
-| `T13` | v0.4 | 可探索江湖地图系统 | P1 | `T00d` | 未开始 | Agent 06 | `src/ui/map.rb` | — | — | 严禁暴露 Map063/测试图 |
-| `T14` | v0.4 | 江湖手记剧情日志 | P1 | `T00d`, `T19` | 未开始 | Agent 06 | `src/ui/journal.rb` | — | — | 无剧透 |
-| `T15` | v0.4 | 人物志档案 | P1 | `T00d`, `T19`, `T20` | 未开始 | Agent 07 | `src/ui/characters.rb` | — | — | — |
-| `T16` | v0.4 | 人物关系图网络 | P1 | `T15`, `T19` | 未开始 | Agent 07 | `src/ui/relationships.rb` | — | — | 水墨档案风格 |
-| `T17` | v0.4 | 线索自动收集与轻度提示 | P1 | `T14`, `T19` | 未开始 | Agent 07 | `src/ui/clues.rb` | — | — | 不替玩家解谜 |
-| `T18` | v0.4 | 探索交互体验优化 | P2 | `T13` | 未开始 | Agent 06 | `src/ui/explore_hints.rb` | — | — | — |
-| `T19` | v0.4 | 扩展数据与旧档兼容机制 | P0 | `T00d` | 架构完成（待实现） | Agent 07 | `docs/technical/v0.4-扩展存档与剧情数据架构.md` | — | `docs/technical/` | Sprint 3 实现 `src/save_ext.rb` |
+| `T13` | v0.4 | 可探索江湖地图系统 | P1 | `T00d` | 已完成 | Agent 06 | `src/ui/map.rb`, `src/data/v04_data.rb` | PASS (`v40r_sys` 23项 + `v40r_menu` + R2 89/100) | `builds/Rainblood-v0.4` | 29 张真实可玩图/未探雾点/手绘圆印与地名避让，彻底过滤测试/过场图 |
+| `T14` | v0.4 | 江湖手记剧情日志 | P1 | `T00d`, `T19` | 已完成 | Agent 06 | `src/ui/journal.rb` | PASS (`v40r_sys` + `v40r_menu` + R2 89/100) | `builds/Rainblood-v0.4` | 10 阶段实据里程碑，零剧透 |
+| `T15` | v0.4 | 人物志档案 | P1 | `T00d`, `T19`, `T20` | 已完成 | Agent 07 | `src/ui/characters.rb` | PASS (`v40r_sys` + `v40r_menu` + R2 89/100) | `builds/Rainblood-v0.4` | 9 名关键人物分阶解锁，支持 Q/W 切换关系图 |
+| `T16` | v0.4 | 人物关系图网络 | P1 | `T15`, `T19` | 已完成 | Agent 07 | `src/ui/relationships.rb` | PASS (`v40r_sys` + `v40r_menu` + R2 89/100) | `builds/Rainblood-v0.4` | 水墨档案图谱、红/金/青灰连线与缩放，P2 羽化可于 v0.5 顺手补强 |
+| `T17` | v0.4 | 线索自动收集与轻度提示 | P1 | `T14`, `T19` | 已完成 | Agent 07 | `src/ui/clues.rb` | PASS (`v40r_sys` + `v40r_menu` + R2 89/100) | `builds/Rainblood-v0.4` | 8 条真实物证/见闻、完整原话摘录与可选轻度提示 |
+| `T18` | v0.4 | 探索交互体验优化 | P2 | `T13` | 已完成 | Agent 06 | `src/ui/explore_hints.rb` | PASS (`v40r_sys` + R2 89/100) | `builds/Rainblood-v0.4` | 自由探索态克制出口/探查微标，对话/战斗自动隐退 |
+| `T19` | v0.4 | 扩展数据与旧档兼容机制 | P0 | `T00d` | 已完成 | Agent 07 | `src/save_ext.rb`, `tests/v04_systems.rb`, `docs/technical/v0.4-扩展存档与剧情数据架构.md` | PASS (`v40r_sys` 23/23 + `v40r_slots` 115/115 + `v40r_legacy` 2/2) | `builds/Rainblood-v0.4` | `.rbext.json` 附属档三层防剧透校验、旧档安全重建、零串档 |
 | `T20` | v0.5 | 全量人物资源索引与美术档案 | P0 | `T00` | 已完成 | Agent 08 | `tools/asset_pipeline/build_character_index.py`, `assets/original-index/character_asset_index.json`, `docs/design/人物美术档案.md` | 160 资产完整映射 | `assets/original-index/` | — |
 | `T21` | v0.5 | 人物头像高清修复（含魂验证） | P0 | `T20` | 魂验证完成 | Agent 08 | `tools/asset_pipeline/soul_hd_pipeline.py`, `assets/hd/portraits/`, `work/comparisons/soul_hd/` | 3 路线对比完成 | `assets/hd/portraits/` | Sprint 4 精修 `1-2` 嘴部并全量扩批 |
 | `T22` | v0.5 | 人物行走图高清化（含魂验证） | P0 | `T20` | 魂验证完成 | Agent 09 | `assets/hd/characters/`, `work/comparisons/soul_hd/`, `docs/technical/HD人物修复技术验证报告.md` | GIF 验证 + 非整除边界提取 | `assets/hd/characters/` | Sprint 4 整改 `soul4` 路线并全量扩批 |

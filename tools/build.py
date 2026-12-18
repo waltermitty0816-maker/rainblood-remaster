@@ -38,11 +38,12 @@ def assemble(test=None,modern=False,full=False):
         adapt(items)
     extra=[]
     if full:
-        base_mods=['controls','input','fx','save_features','reader','intro','auto','enemy_bars','battle']
+        base_mods=['controls','input','fx','save_features','data/v04_data','save_ext','reader','intro','auto','enemy_bars','battle']
         ui_mods=[
             'ui/theme','ui/typography','ui/animation','ui/assets','ui/components',
             'ui/notify','ui/settings','ui/title','ui/dialogue','ui/battle',
-            'ui/menu','ui/status','ui/inventory','ui/skills','ui/equipment','ui/save_load'
+            'ui/menu','ui/status','ui/inventory','ui/skills','ui/equipment','ui/save_load',
+            'ui/map','ui/journal','ui/characters','ui/relationships','ui/clues','ui/explore_hints'
         ]
         for f in base_mods+ui_mods:
             p=SRC/(f+'.rb')
@@ -129,7 +130,7 @@ def build(dest,test=None,modern=False,full=False,fast=False,hd=False):
 if __name__=='__main__':
     p=argparse.ArgumentParser()
     p.add_argument('name')
-    p.add_argument('--test',choices=['playthrough','smoke','slots','legacy','review','dialogue','skip','combat','menu_ui'])
+    p.add_argument('--test',choices=['playthrough','smoke','slots','legacy','review','dialogue','skip','combat','menu_ui','v04_systems'])
     p.add_argument('--modern',action='store_true')
     p.add_argument('--full',action='store_true')
     p.add_argument('--fast',action='store_true')

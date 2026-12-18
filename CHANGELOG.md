@@ -1,5 +1,10 @@
 # CHANGELOG.md — 《雨血：死镇 Remastered》更新日志
 
+## [v0.4.0] — 探索与剧情辅助系统正式版 (`builds/Rainblood-v0.4`)
+- 新增 `.rbext.json` 扩展存档与防剧透引擎（`src/save_ext.rb`），通过指纹校验、读档重置与旧档重建彻底杜绝回读早期存档泄露未来剧情，完全兼容原版 12 段 Marshal 存档。
+- 新增六大无剧透探索与剧情辅助模块并接入主菜单：可探索江湖舆图（`src/ui/map.rb`）、江湖手记（`src/ui/journal.rb`）、人物志（`src/ui/characters.rb`）、人物关系图谱（`src/ui/relationships.rb`）、线索案卷（`src/ui/clues.rb`）与探索微标（`src/ui/explore_hints.rb`）。
+- 新增 23 项 v0.4 防剧透/旧档重建/侧车校验自动化测试（`tests/v04_systems.rb`），全部 8 项回归测试 PASS，并通过 Agent 12 第二轮独立视觉审查（89 / 100）。
+
 ## [v0.3.0] — 全套 AAA 级水墨 UI 重制正式版 (`builds/Rainblood-v0.3`)
 - 完成剩余全部系统界面重制：统一通知管理器（`src/ui/notify.rb`）、江湖卷宗主菜单（`src/ui/menu.rb`）、高清人物状态（`src/ui/status.rb`）、分类行囊背包（`src/ui/inventory.rb`）、黑伤武学技能（`src/ui/skills.rb`）、精简兵甲对比（`src/ui/equipment.rb`）、统一自动/快存/12 手动存读档（`src/ui/save_load.rb`）、战斗结算横卷与战败原位重挑战（`src/ui/battle.rb`）。
 - 完善 3 页签 20 项游戏内设置（`src/ui/settings.rb`），实现音乐/环境/战斗/UI 四路分层音量、震动与环境效分级、自动播放对白、字号与原位改键，并同步升级编译 `Rainblood.exe` 启动器（`src/Launcher.cs`）。
