@@ -309,6 +309,7 @@ module RB
           idx = SCREENS.index(RB.setting('Screen', 'auto')) || 0
           RB.set_setting('Screen', SCREENS[(idx + dir) % SCREENS.size])
           RB.screen if RB.respond_to?(:screen)
+          RB.save_settings
         when :font
           RB.set_setting('Font', RB.setting('Font', 'kaiti') == 'hei' ? 'kaiti' : 'hei')
           Type.clear_cache

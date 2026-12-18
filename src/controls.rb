@@ -1,15 +1,44 @@
 # Runtime-specific UI, loaded after the original scene definitions.
 module RB
   def self.screen
-    mode=setting("Screen","auto")
-    fit=[(Graphics.display_width-48)/640.0,(Graphics.display_height-110)/480.0].min
-    factor=mode.to_i
-    factor=2.0 if factor==0
-    factor=[[factor,fit].min,1.0].max
-    units=(factor*160).floor
-    Graphics.resize_window(4*units,3*units,true)
-    Graphics.fullscreen=true if mode=="full"
-    Graphics.show_cursor=option("Mouse",true)
+    mode = setting("Screen", "auto").to_s
+    prev = @rb_last_screen_mode
+    @rb_last_screen_mode = mode
+    @rb_screen_tick = (@rb_screen_tick || 0) + 1
+
+    if mode == "full"
+      Graphics.fullscreen = true
+      # 触发 1px 尺寸扰动确保 mkxp-z SDL2 事件线程立即消费 fullscreen 请求
+      Graphics.resize_window(640 + (@rb_screen_tick % 2), 480, false)
+      2.times { Graphics.update }
+      Graphics.show_cursor = option("Mouse", true)
+      return
+    end
+
+    was_full = (prev == "full") || Graphics.fullscreen
+    dw = Graphics.display_width.to_f
+    dh = Graphics.display_height.to_f
+    fit_auto = [(dw - 48) / 640.0, (dh - 96) / 480.0].min
+    fit_max  = [(dw - 16) / 640.0, (dh - 48) / 480.0].min
+
+    factor = case mode
+             when "1" then 1.0
+             when "2" then [2.0, fit_max].min
+             when "3" then [3.0, fit_max].min
+             else          [fit_auto, 1.0].max
+             end
+    factor = 1.0 if factor < 1.0
+    w = (factor * 640).round
+    h = (factor * 480).round
+
+    # 无条件退出全屏；刚从全屏返回时先触发一次事件刷新退出全屏，再精确设置目标窗口尺寸
+    Graphics.fullscreen = false
+    if was_full
+      Graphics.resize_window(w + 1, h, false)
+      2.times { Graphics.update }
+    end
+    Graphics.resize_window(w, h, true)
+    Graphics.show_cursor = option("Mouse", true)
   end
   def self.patch_guide
     list=$data_common_events[94].list
