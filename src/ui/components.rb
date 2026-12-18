@@ -4,32 +4,48 @@
 module RB
   module UI
     module Draw
-      # 无硬框水墨底（采用渐隐墨底或真实水墨云底，外缘软化，绝不画四边 1px 矩形框架）
+      @ink_wash_cache = {}
+      @ink_wash_order = []
+      @ink_divider_cache = {}
+      @ink_divider_order = []
+      @bottom_mist_cache = {}
+
+      def self.clear_caches
+        [@ink_wash_cache, @ink_divider_cache, @bottom_mist_cache].each do |h|
+          h.each_value { |b| b.dispose if b && !b.disposed? }
+          h.clear
+        end
+        @ink_wash_order.clear
+        @ink_divider_order.clear
+      end
+
+      # 无硬框水墨底（采用渐隐墨底或真实水墨云底，外缘软化，绝不画四边 1px 矩形框架；内置 LRU 缓存避免反复逐像素回读卡顿）
       def self.ink_wash(bmp, x, y, w, h, alpha: 218, accent: :none, torn: false)
         return if w < 8 || h < 8
-        # 先铺设有机渐散暗墨底，确保在亮石墙/白天街道上亦有沉稳对比度
-        base_c = Theme::INK_BASE
-        ink_alpha = torn ? [alpha - 12, 180].max : alpha
-        edge_h = [h / 6, 8].min
-        edge_w = [w / 10, 10].min
-        bmp.fill_rect(x + edge_w, y + edge_h, [w - edge_w * 2, 1].max, [h - edge_h * 2, 1].max,
-                      Theme.with_alpha(base_c, ink_alpha))
-        edge_h.times do |i|
-          a = (ink_alpha * ((i + 1).to_f / (edge_h + 1)) ** 1.3).round
-          col = Theme.with_alpha(base_c, a)
-          bmp.fill_rect(x + edge_w, y + i, [w - edge_w * 2, 1].max, 1, col)
-          bmp.fill_rect(x + edge_w, y + h - 1 - i, [w - edge_w * 2, 1].max, 1, col)
-        end
-        edge_w.times do |i|
-          a = (ink_alpha * ((i + 1).to_f / (edge_w + 1)) ** 1.4).round
-          col = Theme.with_alpha(base_c, a)
-          bmp.fill_rect(x + i, y + edge_h, 1, [h - edge_h * 2, 1].max, col)
-          bmp.fill_rect(x + w - 1 - i, y + edge_h, 1, [h - edge_h * 2, 1].max, col)
-        end
+        key = [w, h, alpha, accent, torn]
+        cached = @ink_wash_cache[key]
+        unless cached && !cached.disposed?
+          cached = Bitmap.new(w, h)
+          base_c = Theme::INK_BASE
+          ink_alpha = torn ? [alpha - 12, 180].max : alpha
+          edge_h = [h / 6, 8].min
+          edge_w = [w / 10, 10].min
+          cached.fill_rect(edge_w, edge_h, [w - edge_w * 2, 1].max, [h - edge_h * 2, 1].max,
+                           Theme.with_alpha(base_c, ink_alpha))
+          edge_h.times do |i|
+            a = (ink_alpha * ((i + 1).to_f / (edge_h + 1)) ** 1.3).round
+            col = Theme.with_alpha(base_c, a)
+            cached.fill_rect(edge_w, i, [w - edge_w * 2, 1].max, 1, col)
+            cached.fill_rect(edge_w, h - 1 - i, [w - edge_w * 2, 1].max, 1, col)
+          end
+          edge_w.times do |i|
+            a = (ink_alpha * ((i + 1).to_f / (edge_w + 1)) ** 1.4).round
+            col = Theme.with_alpha(base_c, a)
+            cached.fill_rect(i, edge_h, 1, [h - edge_h * 2, 1].max, col)
+            cached.fill_rect(w - 1 - i, edge_h, 1, [h - edge_h * 2, 1].max, col)
+          end
 
-        if torn && Assets.get("textures/ink_paper_tile.png")
-          tile = Assets.get("textures/ink_paper_tile.png")
-          if tile
+          if torn && (tile = Assets.get("textures/ink_paper_tile.png"))
             tmp = Bitmap.new(w, h)
             begin
               tx = 0
@@ -44,23 +60,30 @@ module RB
                 tx += tile.width
               end
               fade_edges(tmp, 10, 8)
-              bmp.blt(x, y, tmp, Rect.new(0, 0, w, h))
+              cached.blt(0, 0, tmp, Rect.new(0, 0, w, h))
             ensure
               tmp.dispose
             end
           end
-        end
 
-        # 顶/左极克制笔锋线（非闭合框）
-        case accent
-        when :top
-          ink_divider(bmp, x + 12, y + 3, [w - 24, 16].max)
-        when :left
-          # 克制淡墨与极短暗血起笔（绝不拉通整高红竖条）
-          lh = [h - 14, 10].min
-          bmp.fill_rect(x + 2, y + 8, 2, [h - 16, 8].max, Theme.with_alpha(Theme::ASH_CYAN, 130))
-          bmp.fill_rect(x + 2, y + 8, 2, lh, Theme::VERMILION_DARK) if lh > 0
+          case accent
+          when :top
+            ink_divider(cached, 12, 3, [w - 24, 16].max)
+          when :left
+            lh = [h - 14, 10].min
+            cached.fill_rect(2, 8, 2, [h - 16, 8].max, Theme.with_alpha(Theme::ASH_CYAN, 130))
+            cached.fill_rect(2, 8, 2, lh, Theme::VERMILION_DARK) if lh > 0
+          end
+
+          if @ink_wash_order.size >= 16
+            old_k = @ink_wash_order.shift
+            old_b = @ink_wash_cache.delete(old_k)
+            old_b.dispose if old_b && !old_b.disposed?
+          end
+          @ink_wash_cache[key] = cached
+          @ink_wash_order << key
         end
+        bmp.blt(x, y, cached, Rect.new(0, 0, w, h))
       end
 
       def self.fade_edges(bmp, ex, ey)
@@ -93,18 +116,26 @@ module RB
         ink_wash(bmp, x, y, w, h, alpha: bg.alpha, accent: accent, torn: corners)
       end
 
-      # 底部或局部渐变墨雾（上半柔散过渡，下半文字区保持高对比暗底）
+      # 底部或局部渐变墨雾（上半柔散过渡，下半文字区保持高对比暗底；缓存复用）
       def self.bottom_mist(bmp, x, y, w, h, max_alpha: 242)
         return if w <= 0 || h <= 0
-        h.times do |i|
-          t = i.to_f / [h - 1, 1].max
-          curve = t < 0.36 ? ((t / 0.36) ** 1.5) * 0.78 : (0.78 + ((t - 0.36) / 0.64) * 0.22)
-          a = (max_alpha * curve).round.clamp(0, 255)
-          bmp.fill_rect(x, y + i, w, 1, Theme.with_alpha(Theme::INK_DEEP, a))
+        key = [w, h, max_alpha]
+        cached = @bottom_mist_cache[key]
+        unless cached && !cached.disposed?
+          cached = Bitmap.new(w, h)
+          h.times do |i|
+            t = i.to_f / [h - 1, 1].max
+            curve = t < 0.36 ? ((t / 0.36) ** 1.5) * 0.78 : (0.78 + ((t - 0.36) / 0.64) * 0.22)
+            a = (max_alpha * curve).round.clamp(0, 255)
+            cached.fill_rect(0, i, w, 1, Theme.with_alpha(Theme::INK_DEEP, a))
+          end
+          @bottom_mist_cache.clear if @bottom_mist_cache.size >= 8
+          @bottom_mist_cache[key] = cached
         end
+        bmp.blt(x, y, cached, Rect.new(0, 0, w, h))
       end
 
-      # 干笔飞白分隔线（两端自然渐隐收笔，杜绝硬切齐边）
+      # 干笔飞白分隔线（两端自然渐隐收笔，杜绝硬切齐边；缓存复用免逐像素回读）
       def self.ink_divider(bmp, x, y, w, opacity = 220)
         return if w <= 4
         tex = Assets.get("brushes/ink_divider.png")
@@ -112,14 +143,21 @@ module RB
           if w <= 36
             Assets.blit_fit(bmp, x, y, w, 6, "brushes/ink_divider.png", opacity)
           else
-            tmp = Bitmap.new(w, 6)
-            begin
-              tmp.stretch_blt(Rect.new(0, 0, w, 6), tex, Rect.new(0, 0, tex.width, tex.height), opacity)
-              fade_edges(tmp, [w / 6, 22].min, 0)
-              bmp.blt(x, y, tmp, Rect.new(0, 0, w, 6))
-            ensure
-              tmp.dispose
+            key = [w, opacity]
+            cached = @ink_divider_cache[key]
+            unless cached && !cached.disposed?
+              cached = Bitmap.new(w, 6)
+              cached.stretch_blt(Rect.new(0, 0, w, 6), tex, Rect.new(0, 0, tex.width, tex.height), opacity)
+              fade_edges(cached, [w / 6, 22].min, 0)
+              if @ink_divider_order.size >= 24
+                old_k = @ink_divider_order.shift
+                old_b = @ink_divider_cache.delete(old_k)
+                old_b.dispose if old_b && !old_b.disposed?
+              end
+              @ink_divider_cache[key] = cached
+              @ink_divider_order << key
             end
+            bmp.blt(x, y, cached, Rect.new(0, 0, w, 6))
           end
           return
         end

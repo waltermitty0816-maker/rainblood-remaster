@@ -276,17 +276,20 @@ class Scene_WorldMap
   end
 
   def draw_ink_dot(bmp, cx, cy, r, fill_col, core_col = nil)
+    r2 = r * r
+    c2 = (r * 0.45) * (r * 0.45)
     (-r..r).each do |dy|
-      (-r..r).each do |dx|
-        d2 = dx * dx + dy * dy
-        next if d2 > r * r
-        px = cx + dx; py = cy + dy
-        next unless px.between?(2, bmp.width - 3) && py.between?(2, bmp.height - 3)
-        if core_col && d2 <= (r * 0.45) * (r * 0.45)
-          bmp.set_pixel(px, py, core_col)
-        else
-          bmp.set_pixel(px, py, fill_col)
-        end
+      py = cy + dy
+      next unless py.between?(2, bmp.height - 3)
+      span = Math.sqrt([r2 - dy * dy, 0].max).floor
+      lx = (cx - span).clamp(2, bmp.width - 3)
+      rx = (cx + span).clamp(2, bmp.width - 3)
+      bmp.fill_rect(lx, py, rx - lx + 1, 1, fill_col) if rx >= lx
+      if core_col && dy * dy <= c2
+        cspan = Math.sqrt([c2 - dy * dy, 0].max).floor
+        clx = (cx - cspan).clamp(2, bmp.width - 3)
+        crx = (cx + cspan).clamp(2, bmp.width - 3)
+        bmp.fill_rect(clx, py, crx - clx + 1, 1, core_col) if crx >= clx
       end
     end
   end
