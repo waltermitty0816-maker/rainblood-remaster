@@ -469,9 +469,14 @@ module RB
     # 去 SaaS 化确认弹窗（无硬方框与胶囊按钮，使用残卷墨底 + 行楷题字 + 剑痕焦点）
     class ModalConfirm
       def initialize(title, message, confirm_label = "确认", cancel_label = "取消", z = 26000)
-        @title = title
-        @message = message
-        @labels = [confirm_label, cancel_label]
+        @title = title.to_s
+        @message = message.to_s
+        if confirm_label.is_a?(Array)
+          z = cancel_label.is_a?(Numeric) ? cancel_label.to_i : z
+          @labels = [confirm_label[0].to_s, (confirm_label[1] || "取消").to_s]
+        else
+          @labels = [confirm_label.to_s, cancel_label.to_s]
+        end
         @index = 1
         @result = nil
         @dim = Sprite.new

@@ -73,7 +73,9 @@ module RB
       # 使用 Rect 参数签名绘制文本与 1px 物理墨影，支持可选自动折行 (wrap: true)
       def self.draw(bmp, x, y, w, h, str, align = 0, size: UI, color: Theme::PAPER_WHITE,
                     bold: false, shadow: true, role: :ui, wrap: false)
-        return if str.nil? || str.empty? || w <= 0 || h <= 0
+        return if str.nil? || w <= 0 || h <= 0
+        s_txt = str.to_s
+        return if s_txt.empty?
         eff = effective_size(size, role)
         hi = bmp.respond_to?(:rb_hires_backing) ? bmp.rb_hires_backing : nil
         s = hi ? bmp.rb_ui_scale : 1
