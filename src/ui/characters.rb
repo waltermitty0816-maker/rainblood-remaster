@@ -80,11 +80,24 @@ class Scene_Characters
     if !path.empty? && FileTest.exist?(path)
       crop = nil
       if path.include?('Characters/')
+        # 对像素行走图采用水墨衬底 + 克制比例居中呈现，避免强行拉满导致粗糙锯齿
         raw = Bitmap.new(path)
-        cw = raw.width / 4
-        ch = raw.height / 4
-        crop = Rect.new(0, 0, cw, [ch * 0.72, ch].min.to_i)
-        raw.dispose
+        begin
+          cw = raw.width / 4
+          ch = raw.height / 4
+          sr = Rect.new(0, 0, cw, ch)
+          RB::UI::Draw.ink_wash(bmp, x + 4, y + 4, w - 8, h - 8, alpha: 215, accent: :none, torn: true)
+          bmp.fill_rect(x + 14, y + h - 18, w - 28, 1, RB::UI::Theme.with_alpha(RB::UI::Theme::GOLD_MUTED, 110))
+          scale = [(h - 24).to_f / ch, (w - 20).to_f / cw, 1.5].min
+          dw = (cw * scale).round
+          dh = (ch * scale).round
+          dx = x + (w - dw) / 2
+          dy = y + (h - 14 - dh) / 2
+          bmp.stretch_blt(Rect.new(dx, dy, dw, dh), raw, sr, 245)
+        ensure
+          raw.dispose
+        end
+        return
       elsif path.include?('Pictures/')
         raw = Bitmap.new(path)
         if path.include?('thunder0')
@@ -172,7 +185,8 @@ class Scene_Characters
       ry = 10 + row * ROW_H
       sel = (idx == @index)
       RB::UI::Draw.brush_focus(b, 4, ry, w - 8, ROW_H - 2, scar_w: 58) if sel
-      RB::UI::Type.draw(b, 18, ry + 5, 132, 24, c[:name], 0, size: 14, role: :heading,
+      # 右移至 x=28 避开朱砂小印，避免压住首字“左”“雷”
+      RB::UI::Type.draw(b, 28, ry + 5, 122, 24, c[:name], 0, size: 14, role: :heading,
                         color: sel ? t::PAPER_BRIGHT : t::PAPER_WHITE)
       RB::UI::Type.draw(b, w - 54, ry + 6, 44, 20, "#{ce[:tier]}卷", 2, size: 11, role: :num,
                         color: sel ? t::GOLD_TEXT : t::PAPER_DIM)

@@ -85,10 +85,16 @@ module RB
             end
           end
 
-          # 更新右上通知栏（同屏最多 2 条，与对白底部/选项错位）
+          # 处于过场/对白/战斗/菜单/阅读时暂不展示右上角非关键通知（隐藏而不丢弃）
+          blocked = modal_blocking?
           @top_active.each_with_index do |e, idx|
             ty = 12 + idx * 38
             tx = 640 - e[:w] - 14
+            if blocked && e[:kind] != :critical
+              e[:sprite].visible = false if e[:sprite] && !e[:sprite].disposed?
+              next
+            end
+            e[:sprite].visible = true if e[:sprite] && !e[:sprite].disposed?
             tick_entry(e, tx, ty)
           end
           @top_active.reject! do |e|
@@ -100,7 +106,7 @@ module RB
             end
           end
 
-          while @top_active.size < MAX_TOP_VISIBLE && !@queue.empty? && !modal_blocking?
+          while @top_active.size < MAX_TOP_VISIBLE && !@queue.empty? && !blocked
             nxt = @queue.shift
             spawn_top_entry(nxt)
           end
@@ -128,7 +134,9 @@ module RB
         private
 
         def modal_blocking?
-          false
+          return false unless defined?(RB::StoryState)
+          return true unless $scene.is_a?(Scene_Map)
+          RB::StoryState.cutscene_or_blocked?
         end
 
         def infer_kind(text)
@@ -180,8 +188,14 @@ module RB
           pad_l = compact ? 22 : (icon_w > 0 ? 12 + icon_w : 26)
           pad_r = compact ? 14 : 18
 
-          probe = sp.bitmap && !sp.bitmap.disposed? ? sp.bitmap : RB::UI::HiRes.bitmap(540, 36)
+          tmp_probe = nil
+          probe = if sp.bitmap && !sp.bitmap.disposed?
+                    sp.bitmap
+                  else
+                    tmp_probe = RB::UI::HiRes.bitmap(540, 36)
+                  end
           tw = Type.measure(probe, text, size: fsize, role: :body).width
+          tmp_probe.dispose if tmp_probe && !tmp_probe.disposed?
           w = [pad_l + tw + pad_r, compact ? 420 : 480].min.clamp(120, 480)
           h = compact ? 28 : 34
           entry[:w] = w

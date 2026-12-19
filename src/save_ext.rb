@@ -213,11 +213,14 @@ module RB
           @explored_maps.sort!
           added = true
         end
-        if added && notify && $scene.is_a?(Scene_Map) && defined?(RB::UI::Notify)
+        can_notify = notify && $scene.is_a?(Scene_Map) && defined?(RB::UI::Notify) &&
+                     (!defined?(RB::StoryState) || !RB::StoryState.cutscene_or_blocked?) &&
+                     (!defined?(RB::HintManager) || RB::HintManager.mode != 'immersion')
+        if added && can_notify
           m = RB::V04Data::PLAYABLE_MAPS[mid]
           RB::UI::Notify.push("踏入新境 · #{m[:name]}", kind: :story, merge_key: [:map, mid]) if m
         end
-        sync_notifications if notify
+        sync_notifications if can_notify
         added
       end
 
@@ -272,112 +275,57 @@ module RB
       end
 
       def condition_met?(cond)
-        return true if cond[:always]
-        has_any_cond = false
-        ok = true
-        if cond[:switches_all] && !cond[:switches_all].empty?
-          has_any_cond = true
-          ok &&= cond[:switches_all].all? { |s| sw?(s) }
-        end
-        any_checks = []
-        if cond[:switches_any] && !cond[:switches_any].empty?
-          has_any_cond = true
-          any_checks << cond[:switches_any].any? { |s| sw?(s) }
-        end
-        if cond[:items_any] && !cond[:items_any].empty?
-          has_any_cond = true
-          any_checks << cond[:items_any].any? { |it| has_item?(it) }
-        end
-        if cond[:maps_any] && !cond[:maps_any].empty?
-          has_any_cond = true
-          cur = $game_map ? $game_map.map_id : 0
-          any_checks << cond[:maps_any].any? { |m| @explored_maps.include?(m) || cur == m }
-        end
-        if cond[:vars_min] && !cond[:vars_min].empty?
-          has_any_cond = true
-          any_checks << cond[:vars_min].any? { |vid, vmin| var(vid) >= vmin }
-        end
-        return false unless has_any_cond
-        ok &&= any_checks.any? unless any_checks.empty?
-        ok
+        return RB::StoryState.condition_met?(cond, explored_maps: @explored_maps) if defined?(RB::StoryState)
+        false
       end
 
       def unlocked_journal
-        return [] unless defined?(RB::V04Data)
-        cur = $game_map ? $game_map.map_id : 0
-        RB::V04Data::JOURNAL.select do |j|
-          if j[:switches_all].empty?
-            j[:default_map].nil? || cur == j[:default_map] || @explored_maps.include?(j[:default_map]) || !@explored_maps.empty?
-          else
-            j[:switches_all].all? { |s| sw?(s) }
-          end
-        end
+        return RB::StoryResolver.unlocked_journal(explored_maps: @explored_maps) if defined?(RB::StoryResolver)
+        []
       end
 
       def character_tier(char_def)
-        return 0 unless char_def
-        best = 0
-        char_def[:tiers].each do |t|
-          if condition_met?(t)
-            best = t[:tier] if t[:tier] > best
-          end
-        end
-        best = 1 if best == 0 && char_def[:always_known]
-        best
+        return RB::CharacterUnlockResolver.character_tier(char_def, explored_maps: @explored_maps) if defined?(RB::CharacterUnlockResolver)
+        0
       end
 
       def unlocked_characters
-        return [] unless defined?(RB::V04Data)
-        out = []
-        RB::V04Data::CHARACTERS.each do |c|
-          tier = character_tier(c)
-          next if tier <= 0
-          out << { def: c, tier: tier, bios: c[:tiers].select { |t| t[:tier] <= tier } }
-        end
-        out
+        return RB::CharacterUnlockResolver.unlocked_characters(explored_maps: @explored_maps) if defined?(RB::CharacterUnlockResolver)
+        []
       end
 
       def unlocked_relationships
-        return [] unless defined?(RB::V04Data)
-        tiers = {}
-        RB::V04Data::CHARACTERS.each { |c| tiers[c[:id]] = character_tier(c) }
-        out = []
-        RB::V04Data::RELATIONSHIPS.each do |r|
-          next unless tiers[r[:a]].to_i > 0 && tiers[r[:b]].to_i > 0
-          next unless r[:switches].empty? || r[:switches].all? { |s| sw?(s) }
-          up = !r[:up_switches].empty? && r[:up_switches].all? { |s| sw?(s) }
-          out << {
-            id: r[:id], a: r[:a], b: r[:b], kind: r[:kind],
-            label: (up && r[:up_label]) ? r[:up_label] : r[:label],
-            desc:  (up && r[:up_desc])  ? r[:up_desc]  : r[:desc]
-          }
-        end
-        out
+        return RB::CharacterUnlockResolver.unlocked_relationships(explored_maps: @explored_maps) if defined?(RB::CharacterUnlockResolver)
+        []
       end
 
       def unlocked_clues
-        return [] unless defined?(RB::V04Data)
-        RB::V04Data::CLUES.select { |cl| condition_met?(cl) }
+        return RB::StoryResolver.unlocked_clues(explored_maps: @explored_maps) if defined?(RB::StoryResolver)
+        []
       end
 
       def seed_seen_from_current!
         @seen_journal = unlocked_journal.each_with_object({}) { |j, h| h[j[:id]] = true }
         @seen_clues = unlocked_clues.each_with_object({}) { |c, h| h[c[:id]] = true }
         @seen_char_tiers = unlocked_characters.each_with_object({}) { |c, h| h[c[:def][:id]] = c[:tier] }
+        RB::HintManager.seed_from_current! if defined?(RB::HintManager)
       end
 
       def sync_notifications
         return unless $scene.is_a?(Scene_Map) && defined?(RB::UI::Notify)
+        # 严格禁止在对白、过场、战斗、阅读书籍、切换画面或沉浸模式下弹出剧情提示
+        return if defined?(RB::StoryState) && RB::StoryState.cutscene_or_blocked?
+        immersion = defined?(RB::HintManager) && RB::HintManager.mode == 'immersion'
         unlocked_journal.each do |j|
           unless @seen_journal[j[:id]]
             @seen_journal[j[:id]] = true
-            RB::UI::Notify.push("江湖手记更新 · #{j[:title]}", kind: :story, merge_key: [:journal, j[:id]])
+            RB::UI::Notify.push("江湖手记更新 · #{j[:title]}", kind: :story, merge_key: [:journal, j[:id]]) unless immersion
           end
         end
         unlocked_clues.each do |cl|
           unless @seen_clues[cl[:id]]
             @seen_clues[cl[:id]] = true
-            RB::UI::Notify.push("收录线索 · #{cl[:title]}", kind: :story, merge_key: [:clue, cl[:id]])
+            RB::UI::Notify.push("收录线索 · #{cl[:title]}", kind: :story, merge_key: [:clue, cl[:id]]) unless immersion
           end
         end
         unlocked_characters.each do |ce|
@@ -386,7 +334,7 @@ module RB
           if ce[:tier] > prev
             @seen_char_tiers[cid] = ce[:tier]
             msg = prev == 0 ? "人物志收录 · #{ce[:def][:name]}" : "人物档案更新 · #{ce[:def][:name]}"
-            RB::UI::Notify.push(msg, kind: :story, merge_key: [:char, cid])
+            RB::UI::Notify.push(msg, kind: :story, merge_key: [:char, cid]) unless immersion
           end
         end
       end
@@ -428,7 +376,7 @@ module RB
         record_map(1, notify: false) if cur > 0 && (playable_map?(cur) || sw?(1))
         record_map(2, notify: false) if sw?(4) || sw?(6) || sw?(11)
         record_map(3, notify: false) if sw?(11)
-        record_map(5, notify: false) if sw?(14) || sw?(21)
+        record_map(5, notify: false) if sw?(15) || sw?(18) || sw?(21)
         record_map(26, notify: false) if sw?(25)
         record_map(28, notify: false) if sw?(29)
         record_map(29, notify: false) if sw?(30)
@@ -519,12 +467,16 @@ class Scene_Title
     alias rb_ext_title_main main
     def main
       RB::ExtState.reset!
+      RB::HintManager.reset! if defined?(RB::HintManager)
+      RB::UI::Notify.clear_all if defined?(RB::UI::Notify)
       rb_ext_title_main
     end
 
     alias rb_ext_title_new command_new_game
     def command_new_game
       RB::ExtState.reset!
+      RB::HintManager.reset! if defined?(RB::HintManager)
+      RB::UI::Notify.clear_all if defined?(RB::UI::Notify)
       rb_ext_title_new
       RB::ExtState.record_map($game_map.map_id, notify: false) if $game_map
       RB::ExtState.seed_seen_from_current!
@@ -547,6 +499,8 @@ class Scene_Load
     alias rb_ext_read_save_data read_save_data
     def read_save_data(file)
       RB::ExtState.reset!
+      RB::HintManager.reset! if defined?(RB::HintManager)
+      RB::UI::Notify.clear_all if defined?(RB::UI::Notify)
       rb_ext_read_save_data(file)
       if file && file.respond_to?(:path)
         RB::ExtState.load_for(file.path)
@@ -572,6 +526,8 @@ if defined?(RB::Saves)
         old_ext = RB::ExtState.snapshot_mem
         ok = rb_ext_saves_restore(path)
         if ok
+          RB::HintManager.reset! if defined?(RB::HintManager)
+          RB::UI::Notify.clear_all if defined?(RB::UI::Notify)
           RB::ExtState.load_for(path)
         else
           RB::ExtState.restore_mem(old_ext)

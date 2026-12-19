@@ -34,7 +34,8 @@ module RB
 
         sx, sy, text, inspected = hint
         @sp.x = (sx - 86).clamp(8, 640 - 180)
-        @sp.y = (sy - 38).clamp(8, 444)
+        # 抬升至头顶上方安全区，避免覆盖原版门框 ▽ 提示三角
+        @sp.y = (sy - 62).clamp(8, 440)
         @sp.visible = true
 
         sig = [text, inspected, RB.font]
