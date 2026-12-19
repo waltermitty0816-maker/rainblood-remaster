@@ -151,7 +151,11 @@ class Window_Selectable
     if RB.mouse_click?
       self.index = idx; Input.rb_emit_c
     elsif Input.rb_mouse[2] && idx != self.index
-      $game_system.se_play($data_system.cursor_se) if $game_system && $data_system
+      if defined?(RB::UI::Audio)
+        RB::UI::Audio.play(:cursor, source: :hover)
+      elsif $game_system && $data_system
+        $game_system.se_play($data_system.cursor_se)
+      end
       self.index = idx
     end
   end

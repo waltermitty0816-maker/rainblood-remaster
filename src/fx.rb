@@ -37,7 +37,8 @@ module RB::FX
       case k
       when :bgm   then (base * @bgm / 100.0).round.clamp(0, 100)
       when :bgs   then (base * @bgs / 100.0).round.clamp(0, 100)
-      when :ui_se then (base * (@se / 100.0) * (@use / 100.0)).round.clamp(0, 100)
+      # UI 音量完全独立，不再受战斗/全局 SE 缩放耦合；0 = 真静音
+      when :ui_se then (base * @use / 100.0).round.clamp(0, 100)
       else (base * (@se / 100.0) * (@bse / 100.0)).round.clamp(0, 100)
       end
     end
@@ -97,7 +98,9 @@ class << Audio
     def me_play(f, volume = 100, pitch = 100, *r);  rb_fx_me_play(f,  RB::FX.vol(volume, :bgm), pitch, *r); end
     def se_play(f, volume = 100, pitch = 100, *r)
       ch = RB::FX.instance_variable_get(:@ui_se_depth).to_i > 0 ? :ui_se : :se
-      rb_fx_se_play(f, RB::FX.vol(volume, ch), pitch, *r)
+      v = RB::FX.vol(volume, ch)
+      return if v <= 0
+      rb_fx_se_play(f, v, pitch, *r)
     end
   end
 end

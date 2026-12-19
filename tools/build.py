@@ -38,10 +38,10 @@ def assemble(test=None,modern=False,full=False):
         adapt(items)
     extra=[]
     if full:
-        base_mods=['controls','input','fx','save_features','data/v04_data','save_ext','reader','intro','auto','enemy_bars','battle']
+        base_mods=['controls','input','fx','save_features','data/v04_data','story_state','save_ext','reader','intro','auto','ui/battle_entities','enemy_bars','battle']
         ui_mods=[
-            'ui/theme','ui/hires_layer','ui/typography','ui/animation','ui/assets','ui/components',
-            'ui/notify','ui/settings','ui/title','ui/dialogue','ui/battle',
+            'ui/theme','ui/hires_layer','ui/typography','ui/animation','ui/assets','ui/audio','ui/components',
+            'ui/notify','ui/story_hint','ui/settings','ui/title','ui/dialogue','ui/battle',
             'ui/menu','ui/status','ui/inventory','ui/skills','ui/equipment','ui/save_load',
             'ui/map','ui/journal','ui/characters','ui/relationships','ui/clues','ui/explore_hints'
         ]
@@ -74,15 +74,16 @@ def verify():
         if hashlib.sha256((BASE/name).read_bytes()).hexdigest()!=sha:raise ValueError(name)
     return expected
 
-def sync_extra_assets(src_dir, dst_dir):
+def sync_extra_assets(src_dir, dst_dir, patterns=('*.png',)):
     if not src_dir.is_dir():
         return
-    for p in src_dir.rglob('*.png'):
-        rel = p.relative_to(src_dir)
-        t = dst_dir / rel
-        if not t.exists() or hashlib.sha256(t.read_bytes()).hexdigest() != hashlib.sha256(p.read_bytes()).hexdigest():
-            t.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(p, t)
+    for pat in patterns:
+        for p in src_dir.rglob(pat):
+            rel = p.relative_to(src_dir)
+            t = dst_dir / rel
+            if not t.exists() or hashlib.sha256(t.read_bytes()).hexdigest() != hashlib.sha256(p.read_bytes()).hexdigest():
+                t.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(p, t)
 
 def build(dest,test=None,modern=False,full=False,fast=False,hd=False):
     data=assemble(test,modern,full)
@@ -102,7 +103,8 @@ def build(dest,test=None,modern=False,full=False,fast=False,hd=False):
             target.parent.mkdir(exist_ok=True,parents=True)
             shutil.copy2(BASE/name,target)
     if modern and full:
-        sync_extra_assets(ROOT/'assets'/'ui', dest/'Graphics'/'UI')
+        sync_extra_assets(ROOT/'assets'/'ui', dest/'Graphics'/'UI', ('*.png',))
+        sync_extra_assets(ROOT/'assets'/'audio'/'ui', dest/'Audio'/'SE'/'UI', ('*.ogg',))
         if hd:
             sync_extra_assets(ROOT/'assets'/'hd', dest/'Graphics'/'HD')
         else:
@@ -130,7 +132,7 @@ def build(dest,test=None,modern=False,full=False,fast=False,hd=False):
 if __name__=='__main__':
     p=argparse.ArgumentParser()
     p.add_argument('name')
-    p.add_argument('--test',choices=['playthrough','smoke','slots','legacy','review','dialogue','skip','combat','menu_ui','v04_systems'])
+    p.add_argument('--test',choices=['playthrough','smoke','slots','legacy','review','dialogue','skip','combat','menu_ui','v04_systems','v042_polish'])
     p.add_argument('--modern',action='store_true')
     p.add_argument('--full',action='store_true')
     p.add_argument('--fast',action='store_true')
