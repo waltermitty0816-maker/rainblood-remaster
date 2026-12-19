@@ -1,0 +1,202 @@
+{
+  "original_system_se": {
+    "001-System01.ogg": {
+      "duration_ms": 34.8,
+      "peak_dbfs": -3.05,
+      "rms_dbfs": -14.81,
+      "centroid_hz": 2735.4,
+      "energy_gt_4khz_pct": 28.73,
+      "clipped_samples": 0
+    },
+    "002-System02.ogg": {
+      "duration_ms": 200.0,
+      "peak_dbfs": -2.29,
+      "rms_dbfs": -14.82,
+      "centroid_hz": 1631.0,
+      "energy_gt_4khz_pct": 0.96,
+      "clipped_samples": 0
+    },
+    "003-System03.ogg": {
+      "duration_ms": 114.0,
+      "peak_dbfs": -2.91,
+      "rms_dbfs": -11.34,
+      "centroid_hz": 506.3,
+      "energy_gt_4khz_pct": 0.14,
+      "clipped_samples": 0
+    },
+    "004-System04.ogg": {
+      "duration_ms": 296.1,
+      "peak_dbfs": -6.7,
+      "rms_dbfs": -15.1,
+      "centroid_hz": 1710.8,
+      "energy_gt_4khz_pct": 18.6,
+      "clipped_samples": 0
+    },
+    "005-System05.ogg": {
+      "duration_ms": 354.1,
+      "peak_dbfs": -0.85,
+      "rms_dbfs": -17.68,
+      "centroid_hz": 3599.9,
+      "energy_gt_4khz_pct": 38.94,
+      "clipped_samples": 0
+    },
+    "006-System06.ogg": {
+      "duration_ms": 621.1,
+      "peak_dbfs": -0.0,
+      "rms_dbfs": -20.46,
+      "centroid_hz": 3614.6,
+      "energy_gt_4khz_pct": 43.33,
+      "clipped_samples": 1
+    },
+    "007-System07.ogg": {
+      "duration_ms": 516.6,
+      "peak_dbfs": -4.65,
+      "rms_dbfs": -16.29,
+      "centroid_hz": 3041.2,
+      "energy_gt_4khz_pct": 31.74,
+      "clipped_samples": 0
+    },
+    "008-System08.ogg": {
+      "duration_ms": 249.6,
+      "peak_dbfs": -2.59,
+      "rms_dbfs": -13.42,
+      "centroid_hz": 1570.2,
+      "energy_gt_4khz_pct": 1.17,
+      "clipped_samples": 0
+    }
+  },
+  "new_ui_se": {
+    "ui_cursor": {
+      "duration_ms": 58.0,
+      "peak_dbfs": -14.0,
+      "rms_dbfs": -25.9,
+      "centroid_hz": 537.7,
+      "energy_gt_4khz_pct": 0.01,
+      "clipped_samples": 0,
+      "source": "042-Knock03.ogg",
+      "desc": "极轻木叩/指触（光标移动）",
+      "file": "Audio/SE/UI/ui_cursor.ogg"
+    },
+    "ui_confirm": {
+      "duration_ms": 128.0,
+      "peak_dbfs": -10.5,
+      "rms_dbfs": -24.52,
+      "centroid_hz": 493.8,
+      "energy_gt_4khz_pct": 0.0,
+      "clipped_samples": 0,
+      "source": "040-Knock01.ogg",
+      "desc": "短促沉木轻扣（确认）",
+      "file": "Audio/SE/UI/ui_confirm.ogg"
+    },
+    "ui_cancel": {
+      "duration_ms": 108.0,
+      "peak_dbfs": -13.48,
+      "rms_dbfs": -22.5,
+      "centroid_hz": 629.9,
+      "energy_gt_4khz_pct": 0.0,
+      "clipped_samples": 0,
+      "source": "003-System03.ogg",
+      "desc": "低频收束轻声（取消）",
+      "file": "Audio/SE/UI/ui_cancel.ogg"
+    },
+    "ui_menu_open": {
+      "duration_ms": 240.0,
+      "peak_dbfs": -12.5,
+      "rms_dbfs": -30.93,
+      "centroid_hz": 741.3,
+      "energy_gt_4khz_pct": 0.37,
+      "clipped_samples": 0,
+      "source": "047-Book02.ogg",
+      "desc": "轻柔宣纸翻卷（打开菜单）",
+      "file": "Audio/SE/UI/ui_menu_open.ogg"
+    },
+    "ui_menu_close": {
+      "duration_ms": 175.0,
+      "peak_dbfs": -13.0,
+      "rms_dbfs": -30.93,
+      "centroid_hz": 520.3,
+      "energy_gt_4khz_pct": 0.06,
+      "clipped_samples": 0,
+      "source": "047-Book02.ogg",
+      "desc": "短促收卷（关闭菜单）",
+      "file": "Audio/SE/UI/ui_menu_close.ogg"
+    },
+    "ui_save": {
+      "duration_ms": 240.0,
+      "peak_dbfs": -10.0,
+      "rms_dbfs": -24.91,
+      "centroid_hz": 360.9,
+      "energy_gt_4khz_pct": 0.0,
+      "clipped_samples": 0,
+      "source": "040-Knock01.ogg",
+      "desc": "沉厚落印封卷（存档）",
+      "file": "Audio/SE/UI/ui_save.ogg"
+    },
+    "ui_load": {
+      "duration_ms": 220.0,
+      "peak_dbfs": -12.0,
+      "rms_dbfs": -30.69,
+      "centroid_hz": 520.9,
+      "energy_gt_4khz_pct": 0.06,
+      "clipped_samples": 0,
+      "source": "047-Book02.ogg",
+      "desc": "轻柔启卷（读档）",
+      "file": "Audio/SE/UI/ui_load.ogg"
+    },
+    "ui_buzzer": {
+      "duration_ms": 145.0,
+      "peak_dbfs": -12.0,
+      "rms_dbfs": -24.75,
+      "centroid_hz": 267.9,
+      "energy_gt_4khz_pct": 0.0,
+      "clipped_samples": 0,
+      "source": "042-Knock03.ogg",
+      "desc": "沉闷轻钝阻滞（无效/禁止）",
+      "file": "Audio/SE/UI/ui_buzzer.ogg"
+    },
+    "ui_equip": {
+      "duration_ms": 190.0,
+      "peak_dbfs": -11.5,
+      "rms_dbfs": -25.26,
+      "centroid_hz": 2211.1,
+      "energy_gt_4khz_pct": 2.57,
+      "clipped_samples": 0,
+      "source": "063-Swing02.ogg",
+      "desc": "克制衣袂/鞘刃轻扣（换装）",
+      "file": "Audio/SE/UI/ui_equip.ogg"
+    },
+    "ui_loot": {
+      "duration_ms": 180.0,
+      "peak_dbfs": -11.5,
+      "rms_dbfs": -29.86,
+      "centroid_hz": 668.0,
+      "energy_gt_4khz_pct": 0.16,
+      "clipped_samples": 0,
+      "source": "042-Knock03.ogg",
+      "desc": "短促东方木器清响（获物）",
+      "file": "Audio/SE/UI/ui_loot.ogg"
+    },
+    "ui_battle_cursor": {
+      "duration_ms": 52.0,
+      "peak_dbfs": -13.5,
+      "rms_dbfs": -26.48,
+      "centroid_hz": 677.0,
+      "energy_gt_4khz_pct": 0.05,
+      "clipped_samples": 0,
+      "source": "042-Knock03.ogg",
+      "desc": "轻敏竹木切点（选敌移动）",
+      "file": "Audio/SE/UI/ui_battle_cursor.ogg"
+    },
+    "ui_battle_confirm": {
+      "duration_ms": 155.0,
+      "peak_dbfs": -10.0,
+      "rms_dbfs": -23.94,
+      "centroid_hz": 2582.1,
+      "energy_gt_4khz_pct": 4.88,
+      "clipped_samples": 0,
+      "source": "063-Swing02.ogg",
+      "desc": "克制兵刃掠锋（确认出招）",
+      "file": "Audio/SE/UI/ui_battle_confirm.ogg"
+    }
+  }
+}

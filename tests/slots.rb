@@ -32,7 +32,9 @@ module RBSlots
       image = Bitmap.new(name)
       begin
         pixel = image.get_pixel(32, 32)
-        check(name + " preview", image.width == Graphics.width && image.height == Graphics.height)
+        hires_ok = (image.width == Graphics.width && image.height == Graphics.height) ||
+                   (image.width == Graphics.width * 2 && image.height == Graphics.height * 2)
+        check(name + " preview", hires_ok)
         # An opaque colored frame distinguishes a stale image from a real shot.
         check(name + " frame red=#{red} actual=#{pixel.red.to_i}",
               (pixel.red - red).abs <= 8)

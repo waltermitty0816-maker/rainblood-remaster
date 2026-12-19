@@ -27,3 +27,13 @@
 ## ADR-006：v0.5 高清运行时路线与双模式资源路由
 - **背景**：`work/experiments/hd_render/` 实测证明，`enableHires=True` 加 `34×34` Window 剪裁探针虽可将裁切从 `103/178` 帧降至 `0/178`，但仍会触发 `105× megaSurface` 与 `21× Tilemap autotiles` 引擎警告且使帧率降至 `40.6–41.0 FPS` 临界线。
 - **决策**：v0.5 稳定主线维持 `640×480` 逻辑帧缓冲与显式显示端 `Lanczos3` 缩放，大尺寸展示槽位（`160×202`–`240×303`）直接调用 `4×` 高清母版，原版 `80×101` 窄槽位采用离线抗锯齿 `1×` 高清衍生物，通过 `src/hd_loader.rb` 在原生与高清模式间安全切换与回退。
+
+## ADR-007：v0.4.2 沿用 v0.4.1 独立高清 UI 输出路径并全量统一霞鹜文楷
+- **决策**：保留 v0.4.1 `enableHires=True, textureScalingFactor=2.0, framebufferScalingFactor=2.0, atlasScalingFactor=1.0, fontHinting=1, vsync=True` 与 `34×34 GLScissorBox` 探针路径（实测 4 缩放模式帧间差 `0.006`、0 裁切），不开启 `atlasScalingFactor=2.0`。全游戏及 WinForms 启动器（GDI+ `PrivateFontCollection`）统一标准比例 **LXGW WenKai v1.530**（SIL OFL-1.1），仅保留原画 `1title.jpg` 题字。
+
+## ADR-008：v0.4.2 联合对白、无剧透状态机、战斗空间模型与独立 UI 音频
+- **决策**：
+  1. 对白以 `DialogueGroup` 为最小整体布局单元先算包围盒再定坐标；
+  2. 一切剧情提示/人物解锁/线索统一经由 `RB::StoryState` 溯源，无确凿方向则留白 `nil`；
+  3. 一切战斗 UI（血条、准星、鼠标 Alpha 掩码、键盘空间导航、调试层）统一以 `RB::UI::BattleSpatial`（按 `enemy.index` 索引）为唯一几何源，收口 `RB::EnemyBars` 至 `src/enemy_bars.rb`；
+  4. UI 音效统一经 `RB::UI::Audio` 节流去重，`UISeVol` 完全独立于全局 `SE`。

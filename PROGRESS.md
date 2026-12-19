@@ -1,5 +1,15 @@
 # PROGRESS.md — 《雨血：死镇 Remastered》开发进度日志
 
+## 2026-12-20 · v0.4.2 六项体验修复与霞鹜文楷统一专项收官
+- **已完成并验证**：
+  1. **任务 5（统一霞鹜文楷 LXGW WenKai v1.530）**：官方标准比例版 Regular + Medium + SIL OFL-1.1 归档至 `vendor/fonts/lxgw-wenkai/`；全游戏 1,848 CJK/标点字形 **100.00% 覆盖（0 缺字）**；重构 `tools/modern.py`、`src/runtime.rb`、`src/ui/typography.rb`、`src/ui/settings.rb`、`src/ui/components.rb`、`src/Launcher.cs`（GDI+ `PrivateFontCollection` 直载真文楷，移除旧字体族切换器，保留 `1title.jpg` 题字）。
+  2. **任务 1 & 2（联合 `DialogueGroup` 布局与中文智能重排）**：重构 `src/ui/dialogue.rb` 与 `src/ui/typography.rb`、`src/ui/assets.rb`；修复 `PAD_X/Y=16`、`M005E004P01` 宽缩至 `397px (62.0%)`、9 宫格边界 100% 安全、头像等比无裁切、消除 `年纪相/近` 撕裂、句末优先分页、紧缩头像间距至 `2px` 并收纳停顿金点入框。
+  3. **任务 3（剧情状态机与右上角提示重构）**：修正 `src/data/v04_data.rb` 中 `char_zuoshang`/`char_leidan` 头像与解锁错配及 `S014`/`S011`/`S025` 剧透；新建 `src/story_state.rb`、`src/ui/story_hint.rb`（三模式 + 全场景自动隐藏）；修复 `src/ui/notify.rb` 测量泄漏与阻塞逻辑；`src/save_ext.rb` 切档/标题/读档统一清队列并修正 `Map005` 回填条件；抬升 `src/ui/explore_hints.rb` 避让原版 `▽`。
+  4. **任务 6（战斗实体空间模型、选敌与血条重构）**：新建 `src/ui/battle_entities.rb`（`BattleEntityView`、`BattleSpatial`、`BattleAlphaCache`、`BattleDebugOverlay`、`BattleAudit`）；收口 `RB::EnemyBars` 至 `src/enemy_bars.rb`（修复 `best_cost` 优先级缺陷，新增天空带无重叠避让与金线引导、聚焦满透明度高对比血条）；重写 `Arrow_Enemy` 修复 `Spriteset_Battle` 逆序错选 Bug，支持空间方向键、Alpha 掩码+血条鼠标点击、滚轮切换与完整 36 段脚底椭圆。
+  5. **任务 4（UI 音效重制与去重）**：编写 `tools/audio/build_ui_audio.py` 生成 12 个自然器物/纸木/衣袂拟音（`assets/audio/ui/*.ogg`，0 削波、>4kHz 显著降低）；新建 `src/ui/audio.rb`（`immersive`/`original`/`silent`、同帧去重、优先级抑制、冷却节流）；修复 `src/fx.rb` 独立 `UISeVol` 音量控制与真静音。
+  6. **验收与交付**：全套回归（`smoke`、`dialogue`、`review`、`menu_ui` 16/16、`v04_systems` 23/23、`slots` 115/115、`legacy` 2/2、`combat`、`v042_polish` 22/22）与 4 模式多分辨率校验全部 PASS；定位并修复 5 项内存/句柄泄漏（`fade_edges`/`masked_portrait` `get_pixel`/`set_pixel` GPU 回读泄漏等），完成 **30 分钟（1,800.1s / 10,753 轮）正常渲染稳定性烤机**（RSS 322.70 → 293.55 MB、净漂移 −29.15 MB、存活 `Bitmap` 恒定 44、句柄平稳 8,335–12,890、零崩溃零 `Fail.txt`，见 `docs/testing/v0.4.2_soak_metrics.csv`）；独立 Agent 12 两轮视觉审查 `75/100 → 90/100 PASS`；`builds/Rainblood-v0.4.2/` 与 `builds/Rainblood-v0.4.2.zip` 已重新构建并通过解压冷启动校验，基准 `Game/` 843 文件零变动。
+- **待用户实机确认**：主观 UI 音效听感（试听样本位于 `docs/testing/audio_samples/`）与 Agent 12 R2 轻微 P2 项（`BUG-013`）。
+
 ## 2026-12-18 · Sprint 1 启动
 - **状态核查**：
   - 仓库分支 `phase-3/v0.3`，最新提交 `941524a`（`v0.3.0-alpha1`）。
