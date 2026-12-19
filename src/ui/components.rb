@@ -87,27 +87,49 @@ module RB
       end
 
       def self.fade_edges(bmp, ex, ey)
-        w, h = bmp.width, bmp.height
-        ey.times do |y|
-          sc = (y + 1).to_f / (ey + 1)
+        return unless bmp && !bmp.disposed?
+        src = (bmp.respond_to?(:hires) && bmp.hires && !bmp.hires.disposed?) ? bmp.hires : bmp
+        return unless src.respond_to?(:raw_data) && src.respond_to?(:raw_data=)
+        w, h = src.width, src.height
+        return if w <= 0 || h <= 0
+        expected = w * h * 4
+        raw = src.raw_data
+        return unless raw && raw.bytesize == expected
+        sc_x = w.to_f / [bmp.width, 1].max
+        sc_y = h.to_f / [bmp.height, 1].max
+        ex_s = (ex * sc_x).round.clamp(0, w / 2)
+        ey_s = (ey * sc_y).round.clamp(0, h / 2)
+        return if ex_s <= 0 && ey_s <= 0
+        buf = raw.dup
+        row_stride = w * 4
+        ey_s.times do |y|
+          sc = (y + 1).to_f / (ey_s + 1)
+          row_top = y * row_stride
+          row_bot = (h - 1 - y) * row_stride
           w.times do |x|
-            px = bmp.get_pixel(x, y)
-            bmp.set_pixel(x, y, Color.new(px.red, px.green, px.blue, (px.alpha * sc).to_i)) if px.alpha > 0
-            py2 = h - 1 - y
-            px2 = bmp.get_pixel(x, py2)
-            bmp.set_pixel(x, py2, Color.new(px2.red, px2.green, px2.blue, (px2.alpha * sc).to_i)) if px2.alpha > 0
+            i1 = row_top + x * 4 + 3
+            a1 = buf.getbyte(i1)
+            buf.setbyte(i1, (a1 * sc).to_i) if a1 > 0
+            i2 = row_bot + x * 4 + 3
+            a2 = buf.getbyte(i2)
+            buf.setbyte(i2, (a2 * sc).to_i) if a2 > 0
           end
         end
-        ex.times do |x|
-          sc = (x + 1).to_f / (ex + 1)
-          (ey...(h - ey)).each do |y|
-            px = bmp.get_pixel(x, y)
-            bmp.set_pixel(x, y, Color.new(px.red, px.green, px.blue, (px.alpha * sc).to_i)) if px.alpha > 0
-            px_r = w - 1 - x
-            px2 = bmp.get_pixel(px_r, y)
-            bmp.set_pixel(px_r, y, Color.new(px2.red, px2.green, px2.blue, (px2.alpha * sc).to_i)) if px2.alpha > 0
+        ex_s.times do |x|
+          sc = (x + 1).to_f / (ex_s + 1)
+          x_l = x * 4 + 3
+          x_r = (w - 1 - x) * 4 + 3
+          (ey_s...(h - ey_s)).each do |y|
+            row = y * row_stride
+            i1 = row + x_l
+            a1 = buf.getbyte(i1)
+            buf.setbyte(i1, (a1 * sc).to_i) if a1 > 0
+            i2 = row + x_r
+            a2 = buf.getbyte(i2)
+            buf.setbyte(i2, (a2 * sc).to_i) if a2 > 0
           end
         end
+        src.raw_data = buf
       end
 
       # 向下兼容旧接口名，内部已升级为无闭合边框的开放墨池风格
@@ -129,7 +151,10 @@ module RB
             a = (max_alpha * curve).round.clamp(0, 255)
             cached.fill_rect(0, i, w, 1, Theme.with_alpha(Theme::INK_DEEP, a))
           end
-          @bottom_mist_cache.clear if @bottom_mist_cache.size >= 8
+          if @bottom_mist_cache.size >= 8
+            @bottom_mist_cache.each_value { |b| b.dispose if b && !b.disposed? }
+            @bottom_mist_cache.clear
+          end
           @bottom_mist_cache[key] = cached
         end
         bmp.blt(x, y, cached, Rect.new(0, 0, w, h))
@@ -702,8 +727,7 @@ module RB
           RB.set_setting('Screen', nxt)
           RB.screen if RB.respond_to?(:screen)
         when :font
-          nxt = RB.setting('Font', 'kaiti') == 'kaiti' ? 'hei' : 'kaiti'
-          RB.set_setting('Font', nxt)
+          # 字体已全游戏统一为霞鹜文楷，旧槽位不再切换字体族
           Type.clear_cache
         when :bgm
           v = (RB.setting('BGM', '80').to_i + dir * 10).clamp(0, 100)
@@ -739,7 +763,7 @@ module RB
       def value_label(key)
         case key
         when :screen then SCREEN_NAMES[RB.setting('Screen', 'auto')] || '自动等比'
-        when :font   then RB.setting('Font', 'kaiti') == 'hei' ? '黑体' : '楷体/宋体'
+        when :font   then '霞鹜文楷'
         when :bgm    then "#{RB.setting('BGM', '80').to_i}%"
         when :se     then "#{RB.setting('SE', '90').to_i}%"
         when :bspd   then "#{RB.setting('BattleSpeed', '1').to_i}×"

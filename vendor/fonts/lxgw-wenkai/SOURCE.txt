@@ -1,0 +1,18 @@
+Repository: https://github.com/lxgw/LxgwWenKai
+Release: v1.530
+Release URL: https://github.com/lxgw/LxgwWenKai/releases/tag/v1.530
+
+File: LXGWWenKai-Regular.ttf
+URL: https://github.com/lxgw/LxgwWenKai/releases/download/v1.530/LXGWWenKai-Regular.ttf
+Size: 25928940 bytes
+SHA-256: 2d73eea94ad808999d90c0000c239a84a33b09d4bc6ab6c5b8bbf1eda8a7fc8b
+
+File: LXGWWenKai-Medium.ttf
+URL: https://github.com/lxgw/LxgwWenKai/releases/download/v1.530/LXGWWenKai-Medium.ttf
+Size: 25800076 bytes
+SHA-256: f4b8a34d1f838fe411540cb7c97b1c384ac9738a876c4104500bc42508b2312a
+
+File: OFL.txt
+URL: https://raw.githubusercontent.com/lxgw/LxgwWenKai/v1.530/OFL.txt
+Size: 5171 bytes
+SHA-256: 1a25e35da1031c6c3436fde545bb9cb5aca954e9873afe510c834b8b79bd21a0

@@ -1,5 +1,5 @@
 module RB
-  UI_VERSION = "0.4.0"
+  UI_VERSION = "0.4.2"
   @settings = {}
   if File.file?("Rainblood.ini")
     File.readlines("Rainblood.ini", encoding: "UTF-8").each do |l|
@@ -65,9 +65,15 @@ module RB
 
   def self.font
     @font ||= begin
-      choices = %w[KaiTi SimHei]
-      choices.reverse! if setting("Font", "kaiti") == "hei"
-      choices.find { |name| Font.exist?(name) } || "SimSun"
+      # 全游戏统一标准比例霞鹜文楷 (LXGW WenKai)；兼容旧 Rainblood.ini 中的 Font=kaiti/hei
+      %w[LXGW\ WenKai 霞鹜文楷].find { |name| Font.exist?(name) } ||
+        %w[KaiTi SimHei].find { |name| Font.exist?(name) } || "SimSun"
+    end
+  end
+
+  def self.font_medium
+    @font_medium ||= begin
+      %w[LXGW\ WenKai\ Medium 霞鹜文楷\ Medium].find { |name| Font.exist?(name) } || font
     end
   end
 
@@ -114,6 +120,16 @@ module RB
     end
     @note.opacity = 255
     @until = Time.now + (compact ? 1.65 : 2.7)
+  end
+
+  def self.maybe_gc(min_interval = 2.0)
+    now = Time.now
+    if @last_gc_at.nil? || (now - @last_gc_at) >= min_interval
+      @last_gc_at = now
+      GC.start(full_mark: true, immediate_sweep: true)
+    end
+  rescue StandardError
+    nil
   end
 
   def self.tick

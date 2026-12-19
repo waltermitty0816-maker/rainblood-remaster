@@ -12,18 +12,30 @@ def install(engine,dest,test):
     (dest/'Game.ini').write_text('[Game]\nLibrary=RGSS102J.dll\nScripts=Data\\Scripts.rxdata\nTitle=Rainblood\nRTP1=\nRTP2=\nRTP3=\n',encoding='ascii')
     fonts=dest/'Fonts'
     fonts.mkdir(exist_ok=True)
-    for font in ['simkai.ttf','simhei.ttf','STXINGKA.TTF','STSONG.TTF','STFANGSO.TTF']:
-        fp=Path(os.environ['WINDIR'])/'Fonts'/font
+    # 仅打包开源标准比例版霞鹜文楷 (LXGW WenKai, SIL OFL-1.1) 及其许可与来源清单
+    wk_src = ROOT/'vendor'/'fonts'/'lxgw-wenkai'
+    for fname in ['LXGWWenKai-Regular.ttf', 'LXGWWenKai-Medium.ttf', 'OFL.txt', 'SOURCE.txt']:
+        fp = wk_src / fname
         if fp.is_file():
-            shutil.copy2(fp,fonts/font)
-    cfg=dict(rgssVersion=1,defScreenW=640,defScreenH=480,windowTitle='雨血之死镇 · v0.4',execName='Game',
+            shutil.copy2(fp, fonts / fname)
+    # 清理旧预览遗留的混杂字体副本
+    for old_font in ['simkai.ttf','simhei.ttf','STXINGKA.TTF','STSONG.TTF','STFANGSO.TTF']:
+        op = fonts / old_font
+        if op.is_file():
+            op.unlink()
+    cfg=dict(rgssVersion=1,defScreenW=640,defScreenH=480,windowTitle='雨血之死镇 · v0.4.2',execName='Game',
              enableHires=True,textureScalingFactor=2.0,framebufferScalingFactor=2.0,atlasScalingFactor=1.0,
              fixedAspectRatio=True,winResizable=True,smoothScaling=1,fontHinting=1,smoothScalingDown=1,enableSettings=False,enableReset=False,
-             fontSub=['楷体>KaiTi','黑体>SimHei','宋体>STSong','华文行楷>STXingkai','华文宋体>STSong','华文仿宋>STFangsong'],fontKerning=False,
-             dataPathOrg='RainbloodLocal',dataPathApp='Preview040',useScriptNames=True,
+             fontSub=[
+                 '楷体>LXGW WenKai','黑体>LXGW WenKai','宋体>LXGW WenKai',
+                 '华文行楷>LXGW WenKai Medium','华文宋体>LXGW WenKai','华文仿宋>LXGW WenKai',
+                 'KaiTi>LXGW WenKai','SimHei>LXGW WenKai','SimSun>LXGW WenKai',
+                 'STXingkai>LXGW WenKai Medium','STSong>LXGW WenKai','STFangsong>LXGW WenKai'
+             ],fontKerning=False,
+             dataPathOrg='RainbloodLocal',dataPathApp='Preview042',useScriptNames=True,
              pathCache=False,showCursor=True,vsync=True)
     (dest/'mkxp.json').write_text(json.dumps(cfg,ensure_ascii=False,indent=2),encoding='utf-8')
-    (dest/'mkxp-source.txt').write_text('https://github.com/mkxp-z/mkxp-z/tree/a8f9d9ee331034b7778d0f6c3a5603de8b87388f\nLocal Windows fonts in Fonts/ are specific to this installation.\n',encoding='ascii')
+    (dest/'mkxp-source.txt').write_text('https://github.com/mkxp-z/mkxp-z/tree/a8f9d9ee331034b7778d0f6c3a5603de8b87388f\nBundled font: LXGW WenKai (SIL OFL-1.1) in Fonts/ (see Fonts/OFL.txt & Fonts/SOURCE.txt).\n',encoding='ascii')
     if not (dest/'Rainblood.ini').exists():shutil.copy2(ROOT/'src/Rainblood.ini',dest/'Rainblood.ini')
 
 def adapt(items):

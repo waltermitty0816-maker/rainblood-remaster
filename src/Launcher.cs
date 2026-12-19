@@ -6,12 +6,13 @@ using System.Diagnostics;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
+using System.Drawing.Text;
 using System.Windows.Forms;
 using System.Runtime.InteropServices;
 using System.Reflection;
 
 [assembly: AssemblyTitle("雨血：死镇 · 启动器")]
-[assembly: AssemblyVersion("0.3.0.0")]
+[assembly: AssemblyVersion("0.4.2.0")]
 
 internal static class Palette {
     internal static readonly Color Paper = Color.FromArgb(235, 230, 215);
@@ -24,23 +25,45 @@ internal static class Palette {
     internal static readonly Color Warm  = Color.FromArgb(225, 198, 158);
     internal static int Scale(double value, float scale) { return (int)Math.Round(value * scale); }
     internal static void Text(Graphics g, string value, Font font, Color color, Rectangle rect, bool center) {
-        TextRenderer.DrawText(g, value, font, rect, color, TextFormatFlags.NoPadding |
-            TextFormatFlags.NoPrefix | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine |
-            (center ? TextFormatFlags.HorizontalCenter : TextFormatFlags.Left));
+        g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
+        using (SolidBrush br = new SolidBrush(color))
+        using (StringFormat sf = new StringFormat(StringFormatFlags.NoWrap)) {
+            sf.Alignment = center ? StringAlignment.Center : StringAlignment.Near;
+            sf.LineAlignment = StringAlignment.Center;
+            sf.HotkeyPrefix = HotkeyPrefix.None;
+            g.DrawString(value, font, br, rect, sf);
+        }
+    }
+}
+
+internal sealed class InkLabel : Control {
+    public bool Center = false;
+    public InkLabel() {
+        SetStyle(ControlStyles.UserPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.SupportsTransparentBackColor | ControlStyles.AllPaintingInWmPaint, true);
+        BackColor = Palette.Ink;
+        TabStop = false;
+    }
+    protected override void OnTextChanged(EventArgs e) { Invalidate(); base.OnTextChanged(e); }
+    protected override void OnForeColorChanged(EventArgs e) { Invalidate(); base.OnForeColorChanged(e); }
+    protected override void OnPaint(PaintEventArgs e) {
+        e.Graphics.Clear(BackColor);
+        Palette.Text(e.Graphics, Text, Font, ForeColor, ClientRectangle, Center);
     }
 }
 
 internal sealed class Options {
     public readonly Dictionary<string,string> Values = new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);
     public static readonly string[] Keys = {
-        "Screen","Font","FontSize","TextSpeed","AutoDialogue",
-        "BattleSpeed","DefaultAutoBattle","BGM","SE","BGSVol","BattleSEVol","UISeVol",
+        "Screen","FontSize","TextSpeed","AutoDialogue",
+        "DialogueLayout","PortraitSize","DialogueAlpha","StoryHintMode",
+        "BattleSpeed","DefaultAutoBattle","BGM","SE","BGSVol","BattleSEVol","UISeVol","UISeStyle",
         "MoveKeys","ActionKey","Mouse","AlwaysRun","AutoSave","UIAnim","ShakeStrength","EnvFx"
     };
     public const string Reserved = "CXZQ";
     private static readonly string[] Defaults = {
-        "auto","kaiti","standard","0","0",
-        "1","0","80","90","85","100","90",
+        "auto","standard","0","0",
+        "smart","standard","86","brief",
+        "1","0","80","90","85","100","90","immersive",
         "WSAD","E","1","0","1","1","100","high"
     };
     public string this[string key] { get { return Values[key]; } set { Values[key]=value; } }
@@ -77,9 +100,13 @@ internal sealed class Options {
             int n;
             bool bad = false;
             if (k=="Screen") bad = Array.IndexOf(new string[]{"auto","1","2","3","full"},s)<0;
-            else if (k=="Font") bad = (s!="hei" && s!="kaiti");
-            else if (k=="FontSize") bad = (s!="standard" && s!="large");
+            else if (k=="FontSize") bad = Array.IndexOf(new string[]{"small","standard","large"},s)<0;
             else if (k=="TextSpeed") bad = (s!="0" && s!="1" && s!="2");
+            else if (k=="DialogueLayout") bad = Array.IndexOf(new string[]{"smart","compact","bottom"},s)<0;
+            else if (k=="PortraitSize") bad = Array.IndexOf(new string[]{"small","standard","large"},s)<0;
+            else if (k=="DialogueAlpha") bad = (!Int32.TryParse(s,out n) || n<55 || n>98);
+            else if (k=="StoryHintMode") bad = Array.IndexOf(new string[]{"immersion","brief","persistent"},s)<0;
+            else if (k=="UISeStyle") bad = Array.IndexOf(new string[]{"immersive","original","silent"},s)<0;
             else if (k=="BattleSpeed") bad = (s!="1" && s!="2" && s!="3");
             else if (k=="BGM"||k=="SE"||k=="BGSVol"||k=="BattleSEVol"||k=="UISeVol") bad = (!Int32.TryParse(s,out n) || n<0 || n>100);
             else if (k=="ShakeStrength") bad = Array.IndexOf(new string[]{"100","50","0"},s)<0;
@@ -245,28 +272,56 @@ internal sealed class Launcher : Form {
     private readonly Bitmap art;
     private readonly float zoom;
     private readonly Font body, small, headline, startFont, keyFont;
-    private Label status,confirmHint;
+    private InkLabel status,confirmHint;
     private InkButton play;
     private int pending=-1;
     private string Letters { get {return prefs["MoveKeys"]+prefs["ActionKey"];} }
 
     [DllImport("user32.dll")] private static extern bool SetProcessDPIAware();
     [DllImport("dwmapi.dll")] private static extern int DwmSetWindowAttribute(IntPtr h, int i, ref int v, int cb);
+    private readonly PrivateFontCollection pfc = new PrivateFontCollection();
+    private FontFamily uiFam = null;
+    private FontFamily uiFamMed = null;
+
+    private void LoadBundledFonts() {
+        string[] roots = new string[] {
+            Path.Combine(folder, "Fonts"),
+            Path.GetFullPath(Path.Combine(folder, "..", "..", "..", "vendor", "fonts", "lxgw-wenkai"))
+        };
+        string foundDir = null;
+        foreach (string r in roots) {
+            if (File.Exists(Path.Combine(r, "LXGWWenKai-Regular.ttf"))) { foundDir = r; break; }
+        }
+        if (foundDir == null) return;
+        foreach (string fn in new string[] { "LXGWWenKai-Regular.ttf", "LXGWWenKai-Medium.ttf" }) {
+            string p = Path.Combine(foundDir, fn);
+            if (File.Exists(p)) pfc.AddFontFile(p);
+        }
+        foreach (FontFamily ff in pfc.Families) {
+            string n = ff.GetName(1033);
+            if (n == "LXGW WenKai Medium") uiFamMed = ff;
+            else if (n == "LXGW WenKai") uiFam = ff;
+        }
+        if (uiFam == null && pfc.Families.Length > 0) uiFam = pfc.Families[0];
+        if (uiFamMed == null) uiFamMed = uiFam;
+    }
 
     private int S(double v) {return Palette.Scale(v,zoom);}
     private Rectangle Box(double x, double y, double w, double h) {return new Rectangle(S(x),S(y),S(x+w)-S(x),S(y+h)-S(y));}
-    private Font Face(string name, float size, FontStyle style) { return new Font(name,size*zoom,style,GraphicsUnit.Pixel); }
+    private Font Face(bool med, float size) {
+        FontFamily fam = med ? uiFamMed : uiFam;
+        if (fam != null) return new Font(fam, size * zoom, FontStyle.Regular, GraphicsUnit.Pixel);
+        return new Font("Microsoft YaHei UI", size * zoom, FontStyle.Regular, GraphicsUnit.Pixel);
+    }
     private void Add(Control control, int x,int y,int w,int h) {
         control.Bounds=Box(x,y,w,h);
         Controls.Add(control);
     }
-    private Label Caption(string text,int x,int y,int w,int h,Font font,Color color) {
-        Label l=new Label();
+    private InkLabel Caption(string text,int x,int y,int w,int h,Font font,Color color) {
+        InkLabel l=new InkLabel();
         l.Text=text;
-        l.TextAlign=ContentAlignment.MiddleLeft;
         l.Font=font;
         l.ForeColor=color;
-        l.UseMnemonic=false;
         Add(l,x,y,w,h);
         return l;
     }
@@ -301,8 +356,8 @@ internal sealed class Launcher : Form {
         Add(bar,x,y,width,30);
         redraw.Add(delegate {bar.Value=int.Parse(prefs[key]);});
     }
-    private Label Hint(string key,string action,int x,int y,int keyWidth) {
-        Label l=Caption(key,x,y,keyWidth,25,body,Palette.Warm);
+    private InkLabel Hint(string key,string action,int x,int y,int keyWidth) {
+        InkLabel l=Caption(key,x,y,keyWidth,25,body,Palette.Warm);
         Caption(action,x+keyWidth,y,160,25,small,Palette.Muted);
         return l;
     }
@@ -356,14 +411,8 @@ internal sealed class Launcher : Form {
             string game=Path.Combine(folder,"Game.exe");
             if (!File.Exists(game)) {Note("同目录中未找到 Game.exe",true);return;}
             string fonts=Path.Combine(folder,"Fonts");
-            Directory.CreateDirectory(fonts);
-            foreach (string face in new string[] {"simkai.ttf","simhei.ttf"}) {
-                string path=Path.Combine(fonts,face);
-                string original=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Fonts),face);
-                if (!File.Exists(path) && File.Exists(original)) File.Copy(original,path);
-            }
-            if(!File.Exists(Path.Combine(fonts,"simhei.ttf")) && !File.Exists(Path.Combine(fonts,"simkai.ttf"))) {
-                Note("请先安装楷体或黑体",true);return;
+            if(!File.Exists(Path.Combine(fonts,"LXGWWenKai-Regular.ttf"))) {
+                Note("缺少 Fonts\\LXGWWenKai-Regular.ttf",true);return;
             }
             Directory.CreateDirectory(Path.Combine(folder,"Save"));
             play.Enabled=false;
@@ -391,17 +440,18 @@ internal sealed class Launcher : Form {
         StartPosition=FormStartPosition.CenterScreen;
         BackColor=Palette.Ink;
         DoubleBuffered=true;
-        Text="雨血：死镇   ·   v0.3";
+        Text="雨血：死镇   ·   v0.4.2";
         Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+        LoadBundledFonts();
         Rectangle area=Screen.FromPoint(Cursor.Position).WorkingArea;
         using (Graphics desktop=Graphics.FromHwnd(IntPtr.Zero))
             zoom=Math.Min(desktop.DpiX/96f, Math.Min((area.Width-28f)/WidthUnits,(area.Height-68f)/HeightUnits));
         ClientSize=new Size(S(WidthUnits),S(HeightUnits));
-        body=Face("Microsoft YaHei UI",14,FontStyle.Regular);
-        small=Face("Microsoft YaHei UI",13,FontStyle.Regular);
-        headline=Face("STKaiti",30,FontStyle.Bold);
-        startFont=Face("Microsoft YaHei UI",19,FontStyle.Bold);
-        keyFont=Face("Segoe UI",16,FontStyle.Bold);
+        body=Face(false,14);
+        small=Face(false,13);
+        headline=Face(true,28);
+        startFont=Face(true,19);
+        keyFont=Face(true,16);
         using(Stream file=Assembly.GetExecutingAssembly().GetManifestResourceStream("Title.jpg"))
         using(Image image=Image.FromStream(file)) art=new Bitmap(image);
         SuspendLayout();
@@ -410,12 +460,10 @@ internal sealed class Launcher : Form {
 
         Caption("画面",LeftEdge,72,56,31,body,Palette.Paper);
         Group("Screen",496,72,488,"auto","自适应","1","原始","2","2 倍","3","3 倍","full","全屏");
-        Caption("字体",LeftEdge,114,56,31,body,Palette.Paper);
-        Group("Font",496,114,136,"kaiti","楷体/宋体","hei","黑体");
-        Caption("字号",638,114,44,31,body,Palette.Paper);
-        Group("FontSize",682,114,112,"standard","标准","large","放大");
-        Caption("对白",802,114,44,31,body,Palette.Paper);
-        Group("TextSpeed",848,114,136,"0","瞬显","1","快","2","缓");
+        Caption("字号",LeftEdge,114,56,31,body,Palette.Paper);
+        Group("FontSize",496,114,196,"small","小","standard","标准","large","大");
+        Caption("对白",712,114,52,31,body,Palette.Paper);
+        Group("TextSpeed",768,114,216,"0","瞬显","1","快","2","缓");
 
         Caption("音乐",LeftEdge,156,56,30,body,Palette.Paper);
         Volume("BGM","音乐",496,156,196);
@@ -443,18 +491,23 @@ internal sealed class Launcher : Form {
         Caption("倍速",754,338,48,31,body,Palette.Paper);
         Group("BattleSpeed",804,338,180,"1","1×","2","2×","3","3×");
 
-        Caption("震动",LeftEdge,380,56,31,body,Palette.Paper);
-        Group("ShakeStrength",496,380,196,"100","强","50","柔","0","关");
-        Caption("环境效",712,380,62,31,body,Palette.Paper);
-        Group("EnvFx",776,380,208,"high","完整","low","柔和","off","关");
+        Caption("气泡",LeftEdge,380,56,31,body,Palette.Paper);
+        Group("DialogueLayout",496,380,196,"smart","智能","compact","紧凑","bottom","底栏");
+        Caption("提示",712,380,52,31,body,Palette.Paper);
+        Group("StoryHintMode",768,380,216,"immersion","沉浸","brief","简洁","persistent","常驻");
 
-        Caption("常用按键 · F6 自动战斗 · F7 调速 · 长按 Esc 跳片头",432,434,540,26,small,Palette.Warm);
-        Hint("Shift","按住切换走跑",432,464,104);
-        Hint("Tab","按住加速",432,492,104);
-        confirmHint=Hint("空格 / E","确认与对话",432,520,104);
-        Hint("F5 / F9","快存 / 双按快读",722,464,96);
-        Hint("F8","双按读自动档",722,492,96);
-        Hint("F1 / F12","回看 / 暂停",722,520,96);
+        Caption("音效",LeftEdge,418,56,28,small,Palette.Paper);
+        Group("UISeStyle",496,418,196,"immersive","沉浸","original","原版","silent","静默");
+        Caption("震动",712,418,52,28,small,Palette.Paper);
+        Group("ShakeStrength",768,418,216,"100","强","50","柔","0","关");
+
+        Caption("常用按键 · F6 自动战斗 · F7 调速 · 长按 Esc 跳片头",432,456,540,24,small,Palette.Warm);
+        Hint("Shift","按住切换走跑",432,482,104);
+        Hint("Tab","按住加速",432,506,104);
+        confirmHint=Hint("空格 / E","确认与对话",432,530,104);
+        Hint("F5 / F9","快存 / 双按快读",722,482,96);
+        Hint("F8","双按读自动档",722,506,96);
+        Hint("F1 / F12","回看 / 暂停",722,530,96);
         status=Caption("",432,568,221,48,small,Palette.Muted);
         Make("保存设置","choice",662,568,116,48,delegate{Apply(false);});
         play=Make("启动游戏","primary",793,568,191,48,delegate{Apply(true);});
@@ -470,7 +523,7 @@ internal sealed class Launcher : Form {
         g.PixelOffsetMode=PixelOffsetMode.HighQuality;
         g.DrawImage(art, Box(0,0,397,HeightUnits),0,0,(float)397*art.Height/HeightUnits,art.Height,GraphicsUnit.Pixel);
         using(Pen p=new Pen(Palette.Line)) {
-            foreach(int y in new int[]{240,422,556}) g.DrawLine(p,S(LeftEdge),S(y),S(RightEdge),S(y));
+            foreach(int y in new int[]{240,451,556}) g.DrawLine(p,S(LeftEdge),S(y),S(RightEdge),S(y));
             g.DrawLine(p,S(397),0,S(397),Height);
         }
         using(SolidBrush accent=new SolidBrush(Palette.Rust)) g.FillRectangle(accent, Box(432,29,5,25));
@@ -478,6 +531,7 @@ internal sealed class Launcher : Form {
     protected override void Dispose(bool disposing) {
         if (disposing && art!=null) {
             art.Dispose(); body.Dispose(); small.Dispose(); headline.Dispose(); startFont.Dispose(); keyFont.Dispose();
+            pfc.Dispose();
         }
         base.Dispose(disposing);
     }

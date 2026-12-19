@@ -215,7 +215,7 @@ module RB
 
         # 右下角极低权重版本落款
         ver = defined?(RB::UI_VERSION) ? "v#{RB::UI_VERSION}" : 'v0.3.1'
-        Type.draw(b, 480, 446, 144, 20, ver, 2, size: 11, role: :num, color: Theme.with_alpha(Theme::PAPER_MUTED, 195))
+        Type.draw(b, 480, 446, 144, 20, ver, 2, size: 11, role: :num, color: Theme.with_alpha(Theme::PAPER_WHITE, 215))
       end
     end
   end
