@@ -14,6 +14,7 @@ class Scene_Battle
     @rb_bars.dispose
     @rb_panel.bitmap.dispose
     @rb_panel.dispose
+    RB.maybe_gc if defined?(RB) && RB.respond_to?(:maybe_gc)
   end
 
   def rb_commands

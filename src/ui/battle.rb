@@ -325,127 +325,7 @@ class Window_BattleStatus < Window_Base
   end
 end
 
-# ─────────────────────────────────────────────────────────────
-# 敌人轻盈血条：常态细血线，选中锁定目标时展开敌名与精确数值，100% 保留 debug_bars 契约
-# ─────────────────────────────────────────────────────────────
-class RB::EnemyBars
-  %i[W H MIN_X MAX_X MIN_Y MAX_Y SX SY DXS].each { |c| remove_const(c) if const_defined?(c, false) }
-  W = 124; H = 26; MIN_X = 6; MAX_X = 634 - W; MIN_Y = 42; MAX_Y = 368 - H
-  SX = W + 4; SY = H + 4
-  DXS = [0, -24, 24, -48, 48, -76, 76].freeze
-
-  def update(spriteset)
-    return if @disposed
-    sprites = spriteset && spriteset.instance_variable_get(:@enemy_sprites)
-    return @bars.each_value { |e| e[0].visible = false if e[0] && !e[0].disposed? } unless sprites.is_a?(Array)
-    focused = $scene.is_a?(Scene_Battle) && $scene.respond_to?(:rb_focused_enemy) ? $scene.rb_focused_enemy : nil
-    active = []
-    sprites.each_with_index do |sp, idx|
-      next unless sp && !sp.disposed? && sp.visible && sp.opacity > 0 && sp.bitmap && !sp.bitmap.disposed?
-      b = sp.battler; next unless b && b.exist? && !b.hidden && b.hp > 0 && b.maxhp > 0
-      sr = sp.src_rect; fw = sr.width.to_i; fh = sr.height.to_i; next if fw <= 0 || fh <= 0
-      left = (sp.x - sp.ox).to_i; top = (sp.y - sp.oy).to_i; bottom = [sp.y.to_i, top + fh].max
-      next if left + fw <= 0 || left >= 640 || bottom <= 0 || top >= 480
-      active << [b, b.hp.to_i, b.maxhp.to_i, sp.opacity, left + fw / 2, top, bottom, left, left + fw, idx]
-    end
-    active.sort_by! { |e| [-e[5], e[9]] }
-    layout = active.map { |e| [e[0], e[4], e[5], e[6], e[7], e[8]] }
-    refresh = @layout != layout
-    @layout = layout
-    boxes = active.map { |e| [e[7], e[5], e[8], e[6]] }
-    placed = []; seen = {}
-    active.each do |b, hp, maxhp, op, cx, top, bottom, *|
-      seen[b] = true
-      if refresh
-        bx, by = place(cx, top, bottom, placed, boxes)
-        placed << [bx, by]
-      end
-      e = @bars[b]
-      if !e || e[0].disposed? || !e[0].bitmap || e[0].bitmap.disposed?
-        e[0].dispose if e && e[0] && !e[0].disposed?
-        e = @bars[b] = [make_bar_sprite, nil, nil, hp.to_f, nil, nil]
-      end
-      is_focus = b.equal?(focused)
-      trail = e[3] || hp.to_f
-      trail = (hp >= trail) ? hp.to_f : RB::UI::Anim.approach(trail, hp.to_f, 0.16, 0.5)
-      t_key = trail.round
-      if e[1] != hp || e[2] != maxhp || e[4] != t_key || e[5] != is_focus
-        e[1] = hp; e[2] = maxhp; e[3] = trail; e[4] = t_key; e[5] = is_focus
-        redraw(e[0].bitmap, b, hp, maxhp, trail, is_focus)
-      else
-        e[3] = trail
-      end
-      sp = e[0]; sp.x = bx if refresh; sp.y = by if refresh
-      sp.opacity = is_focus ? op : (op * 0.85).round
-      sp.visible = true
-    end
-    @bars.each { |b, e| e[0].visible = false if !seen[b] && e[0] && !e[0].disposed? }
-  end
-
-  private
-
-  def make_bar_sprite
-    sp = Sprite.new; sp.z = 2500; sp.visible = false
-    sp.bitmap = RB::UI::HiRes.bitmap(W, H)
-    sp
-  end
-
-  def place(cx, top, bottom, placed, boxes)
-    ix = (cx - W / 2).clamp(MIN_X, MAX_X); iy = (top - H - 4).clamp(MIN_Y, MAX_Y); fy = (bottom + 4).clamp(MIN_Y, MAX_Y)
-    xs = DXS.map { |d| ix + d }
-    ys = [iy, iy - SY, iy - SY * 2, iy - SY * 3, iy + SY, fy, fy + SY, MIN_Y]
-    placed.each { |px, py| xs.push(px - SX, px + SX); ys.push(py - SY, py + SY) }
-    xs = xs.map { |v| v.clamp(MIN_X, MAX_X) }.uniq; ys = ys.map { |v| v.clamp(MIN_Y, MAX_Y) }.uniq
-    bx = ix; by = iy; best = Float::INFINITY
-    ys.each do |y|
-      xs.each do |x|
-        next if placed.any? { |px, py| x < px + SX && x + SX > px && y < py + SY && y + SY > py }
-        s = (x - ix).abs * 1.4 + (y - iy).abs + (y > iy ? 12 : 0)
-        boxes.each { |l, t, r, f| s += 26 if x < r && x + W > l && y < f && y + H > t }
-        best, bx, by = s, x, y if s < best
-      end
-    end
-    [bx, by]
-  end
-
-  def redraw(bmp, battler, hp, maxhp, trail, focused)
-    bmp.clear
-    t = RB::UI::Theme
-    ratio = maxhp > 0 ? hp.to_f / maxhp : 0.0
-    t_ratio = maxhp > 0 ? trail.to_f / maxhp : ratio
-
-    if focused
-      num = maxhp >= 100_000 ? "#{[hp * 100 / maxhp, 1].max}%" : "#{hp} / #{maxhp}"
-      RB::UI::Draw.ink_wash(bmp, 8, 0, W - 16, 16, alpha: 222, accent: :none)
-      RB::UI::Type.draw(bmp, 4, 0, W - 8, 15, num, 1, size: 12, role: :num, color: t::PAPER_BRIGHT)
-      bw = W - 16
-      bx = 8; by = 18
-      bmp.fill_rect(bx, by, bw, 6, t::INK_DEEP)
-      if t_ratio > ratio
-        tw = ((bw - 2) * t_ratio.clamp(0.0, 1.0)).round
-        bmp.fill_rect(bx + 1, by + 1, tw, 4, t::HP_TRAIL) if tw > 0
-      end
-      fw = ratio > 0 ? ((bw - 2) * ratio).round.clamp(1, bw - 2) : 0
-      fw = bw - 3 if ratio < 1.0 && fw == bw - 2 && bw > 3
-      bmp.fill_rect(bx + 1, by + 1, fw, 4, t::VERMILION_CORE) if fw > 0
-      bmp.fill_rect(bx + 1, by + 1, fw, 1, t::VERMILION_BRIGHT) if fw > 0
-    else
-      # 未选中敌人：轻盈低干扰细血线（无冗余黑底框），保留变化可感性
-      bw = 68
-      bx = (W - bw) / 2
-      by = 19
-      bmp.fill_rect(bx, by, bw, 5, t.with_alpha(t::INK_DEEP, 200))
-      if t_ratio > ratio
-        tw = ((bw - 2) * t_ratio.clamp(0.0, 1.0)).round
-        bmp.fill_rect(bx + 1, by + 1, tw, 3, t::HP_TRAIL) if tw > 0
-      end
-      fw = ratio > 0 ? ((bw - 2) * ratio).round.clamp(1, bw - 2) : 0
-      fw = bw - 3 if ratio < 1.0 && fw == bw - 2 && bw > 3
-      bmp.fill_rect(bx + 1, by + 1, fw, 3, t::VERMILION_DARK) if fw > 0
-      bmp.fill_rect(bx + 1, by + 1, fw, 1, t::VERMILION_CORE) if fw > 0
-    end
-  end
-end
+# （RB::EnemyBars 已统一收口至 src/enemy_bars.rb + src/ui/battle_entities.rb，此处不再重复覆盖）
 
 # ─────────────────────────────────────────────────────────────
 # 战斗内 Help / Skill / Item 轻透水墨卷选单（保留上方战场视野）
@@ -746,68 +626,165 @@ class Arrow_Base < Sprite
 end
 
 class Arrow_Enemy < Arrow_Base
+  def initialize(viewport)
+    @rb_just_opened = true
+    @rb_foot_arc = nil
+    @rb_overlap_cycle = 0
+    super(viewport)
+  end
+
+  def dispose
+    if @rb_foot_arc && !@rb_foot_arc.disposed?
+      @rb_foot_arc.bitmap.dispose if @rb_foot_arc.bitmap && !@rb_foot_arc.bitmap.disposed?
+      @rb_foot_arc.dispose
+    end
+    @rb_foot_arc = nil
+    super
+  end
+
   def update
     super
+    # 消费刚进入选敌态的第一帧残留点击，防止选招点击穿透直接攻击
+    if @rb_just_opened
+      @rb_just_opened = false
+      RB.consume_click if defined?(RB) && RB.respond_to?(:consume_click)
+      # 记忆上次有效存活目标
+      if defined?(RB::UI::BattleSpatial) && RB::UI::BattleSpatial.last_target_enemy_idx
+        last_idx = RB::UI::BattleSpatial.last_target_enemy_idx
+        cand = $game_troop.enemies[last_idx]
+        @index = last_idx if cand && cand.exist? && !cand.hidden
+      end
+    end
+
     $game_troop.enemies.size.times do
-      break if self.enemy && self.enemy.exist?
+      break if self.enemy && self.enemy.exist? && !self.enemy.hidden
       @index = (@index + 1) % $game_troop.enemies.size
     end
-    if Input.repeat?(Input::RIGHT) || Input.repeat?(Input::DOWN)
-      $game_system.se_play($data_system.cursor_se)
-      $game_troop.enemies.size.times do
-        @index = (@index + 1) % $game_troop.enemies.size
-        break if self.enemy && self.enemy.exist?
+
+    ss = $scene.is_a?(Scene_Battle) ? $scene.instance_variable_get(:@spriteset) : nil
+    has_spatial = defined?(RB::UI::BattleSpatial) && ss
+
+    play_cur = lambda do |src|
+      if defined?(RB::UI::Audio)
+        RB::UI::Audio.play(:battle_cursor, source: src)
+      elsif $game_system && $data_system
+        $game_system.se_play($data_system.cursor_se)
       end
     end
-    if Input.repeat?(Input::LEFT) || Input.repeat?(Input::UP)
-      $game_system.se_play($data_system.cursor_se)
-      $game_troop.enemies.size.times do
-        @index = (@index + $game_troop.enemies.size - 1) % $game_troop.enemies.size
-        break if self.enemy && self.enemy.exist?
+
+    # 1. 空间方向键导航（按真实屏幕 body_center 投影/夹角/距离择优）
+    dir = if Input.repeat?(Input::RIGHT) then :right
+          elsif Input.repeat?(Input::LEFT) then :left
+          elsif Input.repeat?(Input::UP) then :up
+          elsif Input.repeat?(Input::DOWN) then :down
+          end
+    if dir
+      nxt = has_spatial ? RB::UI::BattleSpatial.next_in_direction(ss, @index, dir) : nil
+      if nxt && nxt != @index
+        play_cur.call(:key)
+        @index = nxt
+        RB::UI::BattleSpatial.last_target_enemy_idx = @index
+        RB::BattleAudit.record(:keyboard_select, { dir: dir, troop_index: @index }) if defined?(RB::BattleAudit)
+      elsif !has_spatial
+        step = (dir == :right || dir == :down) ? 1 : -1
+        play_cur.call(:key)
+        $game_troop.enemies.size.times do
+          @index = (@index + step) % $game_troop.enemies.size
+          break if self.enemy && self.enemy.exist?
+        end
       end
     end
-    if RB.option('Mouse', true) && Input.rb_mouse_in? && $scene.is_a?(Scene_Battle)
-      ss = $scene.instance_variable_get(:@spriteset)
-      es = ss && ss.instance_variable_get(:@enemy_sprites)
-      if es.is_a?(Array)
-        mx, my = Input.mouse_x, Input.mouse_y
-        es.each_with_index do |sp, i|
-          next unless sp && !sp.disposed? && sp.visible && sp.battler && sp.battler.exist?
-          sr = sp.src_rect
-          l = sp.x - sp.ox; t_y = sp.y - sp.oy
-          if mx.between?(l, l + sr.width) && my.between?(t_y, t_y + sr.height)
-            if @index != i && Input.rb_mouse[2]
-              $game_system.se_play($data_system.cursor_se)
-              @index = i
+
+    # 2. 精确鼠标选敌（Alpha 掩码 + 血条命中 + 滚轮切换重叠目标 + 静止鼠标不抢焦点）
+    if RB.option('Mouse', true) && Input.rb_mouse_in? && has_spatial
+      mx, my = Input.mouse_x, Input.mouse_y
+      # 屏蔽底部指令区 / 右上 F6/F7 区点击穿透
+      over_hud = (my >= 382) || (mx >= 394 && my <= 64)
+      unless over_hud
+        # 鼠标滚轮切换重叠目标
+        sv = Input.respond_to?(:scroll_v) ? Input.scroll_v.to_i : 0
+        if sv != 0
+          hits = RB::UI::BattleSpatial.all_at_mouse(ss, mx, my)
+          if hits.size > 1
+            ci = hits.index { |v| v.troop_index == @index } || 0
+            picked = hits[(ci + (sv > 0 ? -1 : 1)) % hits.size]
+            if picked && picked.troop_index != @index
+              play_cur.call(:mouse)
+              @index = picked.troop_index
+              RB::UI::BattleSpatial.last_target_enemy_idx = @index
+              RB::BattleAudit.record(:wheel_select, { troop_index: @index }) if defined?(RB::BattleAudit)
             end
-            if RB.mouse_click?
-              RB.consume_click
-              @index = i
-              Input.rb_emit_c
-            end
-            break
+          end
+        end
+
+        hit = RB::UI::BattleSpatial.pick_at_mouse(ss, mx, my)
+        if hit
+          view, kind = hit
+          # 严格写入真实 troop_index (enemy.index)，绝不用逆序精灵数组下标！
+          real_idx = view.troop_index
+          if @index != real_idx && Input.rb_mouse[2]
+            play_cur.call(:hover)
+            @index = real_idx
+            RB::UI::BattleSpatial.last_target_enemy_idx = real_idx
+            RB::BattleAudit.record(:mouse_hover, { kind: kind, troop_index: real_idx, sprite_index: view.sprite_index }) if defined?(RB::BattleAudit)
+          end
+          if RB.mouse_click?
+            RB.consume_click
+            @index = real_idx
+            RB::UI::BattleSpatial.last_target_enemy_idx = real_idx
+            RB::BattleAudit.record(:mouse_confirm, { kind: kind, troop_index: real_idx, sprite_index: view.sprite_index }) if defined?(RB::BattleAudit)
+            Input.rb_emit_c
           end
         end
       end
     end
+
+    # 3. 克制双编码聚焦指示：头顶朱砂剑锋 + 脚底淡墨弧圈（共享 BattleSpatial 锚点）
     if self.enemy != nil
-      tx = self.enemy.screen_x
-      ty = self.enemy.screen_y - 70
-      if $scene.is_a?(Scene_Battle)
-        ss = $scene.instance_variable_get(:@spriteset)
-        es = ss && ss.instance_variable_get(:@enemy_sprites)
-        sp = es.is_a?(Array) && es.find { |s| s && !s.disposed? && s.battler.equal?(self.enemy) }
-        if sp && sp.bitmap && !sp.bitmap.disposed?
-          fw = sp.src_rect.width.to_i
-          fh = sp.src_rect.height.to_i
-          tx = (sp.x - sp.ox + fw / 2).to_i if fw > 0
-          ty = (sp.y - sp.oy + fh * 0.45).to_i if fh > 0
-        end
+      RB::UI::BattleSpatial.last_target_enemy_idx = @index if defined?(RB::UI::BattleSpatial)
+      view = has_spatial ? RB::UI::BattleSpatial.views(ss).find { |v| v.enemy.equal?(self.enemy) } : nil
+      if view
+        hx, hy = view.head_anchor
+        fx, fy = view.foot_anchor
+        # 剑锋悬于真实头顶正上方 13px（位于抬高的聚焦血条之下，三者互不遮挡）
+        self.x = hx.clamp(24, 616)
+        self.y = (hy - 13 + (@bob_y || 0)).clamp(38, 358)
+        self.z = view.sprite.z + 180
+        ensure_foot_arc(fx, fy, [view.stable_rect[2] * 0.72, 48].max.clamp(48, 122).round)
+      else
+        self.x = self.enemy.screen_x.clamp(24, 616)
+        self.y = (self.enemy.screen_y - 70 + (@bob_y || 0)).clamp(48, 358)
+        self.z = self.enemy.screen_z + 150
+        @rb_foot_arc.visible = false if @rb_foot_arc && !@rb_foot_arc.disposed?
       end
-      self.x = tx.clamp(24, 616)
-      self.y = (ty + (@bob_y || 0)).clamp(62, 368)
-      self.z = self.enemy.screen_z + 150
     end
+  end
+
+  private
+
+  def ensure_foot_arc(fx, fy, w)
+    h = 20
+    if @rb_foot_arc.nil? || @rb_foot_arc.disposed?
+      @rb_foot_arc = Sprite.new
+      @rb_foot_arc.z = 2600
+    end
+    if !@rb_foot_arc.bitmap || @rb_foot_arc.bitmap.disposed? || @rb_foot_arc.bitmap.width != w || @rb_foot_arc.bitmap.height != h
+      @rb_foot_arc.bitmap.dispose if @rb_foot_arc.bitmap && !@rb_foot_arc.bitmap.disposed?
+      b = @rb_foot_arc.bitmap = Bitmap.new(w, h)
+      rx = w * 0.45
+      ry = h * 0.34
+      cx = w * 0.5
+      cy = h * 0.50
+      36.times do |i|
+        ang = i * Math::PI * 2.0 / 36.0
+        px = (cx + Math.cos(ang) * rx).round
+        py = (cy + Math.sin(ang) * ry).round
+        b.fill_rect(px - 1, py - 1, 3, 2, Color.new(224, 82, 54, 215)) if px.between?(1, w - 3) && py.between?(1, h - 2)
+      end
+    end
+    @rb_foot_arc.x = (fx - w / 2).clamp(4, 636 - w)
+    @rb_foot_arc.y = (fy - h / 2 - 2).clamp(40, 366)
+    @rb_foot_arc.visible = true
   end
 end
 
@@ -934,11 +911,49 @@ class Scene_Battle
   alias rb_ui_battle_main main
   def main
     @rb_retry_snapshot, @rb_retry_meta = Scene_Battle.capture_prebattle_snapshot unless $BTEST
+    @rb_battle_debug = RB::UI::BattleDebugOverlay.new if defined?(RB::UI::BattleDebugOverlay)
     rb_ui_battle_main
   ensure
+    @rb_battle_debug.dispose if @rb_battle_debug
+    @rb_battle_debug = nil
     if @rb_bottom_mist && !@rb_bottom_mist.disposed?
       @rb_bottom_mist.bitmap.dispose if @rb_bottom_mist.bitmap && !@rb_bottom_mist.bitmap.disposed?
       @rb_bottom_mist.dispose
+    end
+  end
+
+  alias rb_ui_battle_update_dbg update
+  def update
+    rb_ui_battle_update_dbg
+    if @rb_battle_debug && $scene == self
+      @rb_battle_debug.update(@spriteset, rb_focused_enemy)
+    end
+  end
+
+  alias rb_audit_make_basic make_basic_action_result
+  def make_basic_action_result
+    rb_audit_make_basic
+    if defined?(RB::BattleAudit) && @active_battler && @active_battler.is_a?(Game_Actor)
+      tids = Array(@target_battlers).map { |t| t.respond_to?(:index) ? t.index : nil }
+      RB::BattleAudit.record(:basic_settled, {
+        actor: @active_battler.name,
+        action_target_index: @active_battler.current_action.target_index,
+        settled_indices: tids
+      })
+    end
+  end
+
+  alias rb_audit_make_skill make_skill_action_result
+  def make_skill_action_result
+    rb_audit_make_skill
+    if defined?(RB::BattleAudit) && @active_battler && @active_battler.is_a?(Game_Actor)
+      tids = Array(@target_battlers).map { |t| t.respond_to?(:index) ? t.index : nil }
+      RB::BattleAudit.record(:skill_settled, {
+        actor: @active_battler.name,
+        skill_id: @active_battler.current_action.skill_id,
+        action_target_index: @active_battler.current_action.target_index,
+        settled_indices: tids
+      })
     end
   end
 
