@@ -41,49 +41,80 @@ module RB
         target = out.respond_to?(:rb_hires_backing) && out.rb_hires_backing ? out.rb_hires_backing : out
         pw, ph = target.width, target.height
         begin
-          sr = crop_rect || (raw.width > 12 && raw.height > 12 ? Rect.new(2, 2, raw.width - 4, raw.height - 4) : Rect.new(0, 0, raw.width, raw.height))
+          sr = crop_rect || (raw.width > 20 && raw.height > 20 ? Rect.new(1, 1, raw.width - 2, raw.height - 2) : Rect.new(0, 0, raw.width, raw.height))
           target.stretch_blt(Rect.new(0, 0, pw, ph), raw, sr)
         ensure
           raw.dispose
         end
 
-        mask = get("frames/portrait_ink_mask.png")
-        if mask && !mask.disposed?
-          # 在目标尺寸上按外围 18%（上限 25%）区域混合 mask 透明通道，保持面部中心区域完全锐利
-          mw, mh = mask.width, mask.height
-          ex = [[pw * 0.18, 6].max.to_i, pw / 4].min
-          ey = [[ph * 0.18, 6].max.to_i, ph / 4].min
-          pw.times do |x|
-            mx = (x * mw / pw).clamp(0, mw - 1)
-            edge_x = x < ex || x >= pw - ex
-            ph.times do |y|
-              next unless edge_x || y < ey || y >= ph - ey
-              my = (y * mh / ph).clamp(0, mh - 1)
-              ma = mask.get_pixel(mx, my).alpha
-              next if ma >= 250
-              px = target.get_pixel(x, y)
-              next if px.alpha == 0
-              na = (px.alpha * ma / 255).to_i
-              target.set_pixel(x, y, Color.new(px.red, px.green, px.blue, na))
-            end
-          end
-        else
-          # 无外部遮罩时的优雅外缘渐隐兜底
-          rings = 4 * s
-          rings.times do |ring|
-            a_scale = (ring + 1).to_f / (rings + 1)
-            [ring, pw - 1 - ring].each do |rx|
-              ph.times do |ry|
-                px = target.get_pixel(rx, ry)
-                target.set_pixel(rx, ry, Color.new(px.red, px.green, px.blue, (px.alpha * a_scale).to_i))
+        dst = (target.respond_to?(:hires) && target.hires && !target.hires.disposed?) ? target.hires : target
+        if dst.respond_to?(:raw_data) && dst.respond_to?(:raw_data=)
+          dw, dh = dst.width, dst.height
+          raw_dst = dst.raw_data
+          if raw_dst && raw_dst.bytesize == dw * dh * 4
+            buf = raw_dst.dup
+            scale = dw.to_f / [w, 1].max
+            row_stride = dw * 4
+            mask = get("frames/portrait_ink_mask.png")
+            mask_src = (mask && !mask.disposed? && mask.respond_to?(:hires) && mask.hires && !mask.hires.disposed?) ? mask.hires : mask
+            raw_mask = (mask_src && !mask_src.disposed? && mask_src.respond_to?(:raw_data)) ? mask_src.raw_data : nil
+            if raw_mask && raw_mask.bytesize == mask_src.width * mask_src.height * 4
+              # 仅在外围 10%（上限 14%）区域做柔和边缘羽化，最外 3px 自然淡出消除硬矩形框，五官发梢保持锐利
+              mw, mh = mask_src.width, mask_src.height
+              mask_stride = mw * 4
+              ex = [[dw * 0.10, (5 * scale).round].max.to_i, [dw / 7, (14 * scale).round].min].min
+              ey = [[dh * 0.10, (5 * scale).round].max.to_i, [dh / 7, (14 * scale).round].min].min
+              edge_ring = [(3 * scale).round, 2].max
+              dw.times do |x|
+                mx = (x * mw / dw).clamp(0, mw - 1)
+                edge_x = x < ex || x >= dw - ex
+                dist_x = [x, dw - 1 - x].min
+                x_off = x * 4 + 3
+                mx_off = mx * 4 + 3
+                dh.times do |y|
+                  dist_y = [y, dh - 1 - y].min
+                  next unless edge_x || y < ey || y >= dh - ey
+                  idx = y * row_stride + x_off
+                  pa = buf.getbyte(idx)
+                  next if pa == 0
+                  my = (y * mh / dh).clamp(0, mh - 1)
+                  ma = raw_mask.getbyte(my * mask_stride + mx_off)
+                  d_edge = [dist_x, dist_y].min
+                  eff_ma = if d_edge < edge_ring
+                             (ma * (d_edge + 1) / (edge_ring + 1.0)).round
+                           else
+                             [ma, 110].max
+                           end
+                  next if eff_ma >= 250
+                  buf.setbyte(idx, (pa * eff_ma / 255).to_i)
+                end
+              end
+            else
+              # 无外部遮罩时的优雅外缘渐隐兜底（纯 CPU raw_data，杜绝 GPU 回读泄漏）
+              rings = [(4 * scale).round, 2].max.clamp(1, [dw / 2, dh / 2].min)
+              rings.times do |ring|
+                a_scale = (ring + 1).to_f / (rings + 1)
+                xl = ring * 4 + 3
+                xr = (dw - 1 - ring) * 4 + 3
+                dh.times do |ry|
+                  row = ry * row_stride
+                  al = buf.getbyte(row + xl)
+                  buf.setbyte(row + xl, (al * a_scale).to_i) if al > 0
+                  ar = buf.getbyte(row + xr)
+                  buf.setbyte(row + xr, (ar * a_scale).to_i) if ar > 0
+                end
+                rt = ring * row_stride
+                rb = (dh - 1 - ring) * row_stride
+                (rings...(dw - rings)).each do |rx|
+                  xo = rx * 4 + 3
+                  at = buf.getbyte(rt + xo)
+                  buf.setbyte(rt + xo, (at * a_scale).to_i) if at > 0
+                  ab = buf.getbyte(rb + xo)
+                  buf.setbyte(rb + xo, (ab * a_scale).to_i) if ab > 0
+                end
               end
             end
-            [ring, ph - 1 - ring].each do |ry|
-              pw.times do |rx|
-                px = target.get_pixel(rx, ry)
-                target.set_pixel(rx, ry, Color.new(px.red, px.green, px.blue, (px.alpha * a_scale).to_i))
-              end
-            end
+            dst.raw_data = buf
           end
         end
 
