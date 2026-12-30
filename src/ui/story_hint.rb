@@ -48,7 +48,7 @@ module RB
           @sp.bitmap = RB::UI::HiRes.bitmap(w, h)
           b = @sp.bitmap
           t = Theme
-          Draw.ink_wash(b, 0, 0, w, h, alpha: 210, accent: :none, torn: true)
+          Draw.ink_wash(b, 0, 0, w, h, alpha: 196, accent: :none, torn: true)
           Draw.fade_edges(b, 8, 4)
           b.fill_rect(10, 9, 4, 8, t::GOLD_MUTED)
           Type.draw(b, 20, 4, w - 28, 18, text, 0, size: 13, role: :hint, color: t::PAPER_WHITE)

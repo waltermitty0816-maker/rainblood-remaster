@@ -10,7 +10,11 @@ module RB::FX
     def key?(c, s = keys); v = s && s[c]; v ? v != 0 : false; end
     def int_cfg(k, d, lo, hi); (RB.setting(k, d.to_s).to_s.strip =~ /\A-?\d+/ ? $&.to_i : d).clamp(lo, hi); end
     # 仅首次与场景切换同步配置，避免热循环读文件（外部改配置可调 RB::FX.reload）
-    def reload
+    def reset_session_speed!
+      @session_speed = nil
+    end
+    def reload(reset_session: false)
+      @session_speed = nil if reset_session
       @bgm   = int_cfg('BGM', 80, 0, 100)
       @bgs   = int_cfg('BGSVol', 85, 0, 100)
       @se    = int_cfg('SE', 90, 0, 100)
@@ -35,11 +39,13 @@ module RB::FX
       sync
       base = (v.nil? ? 100 : v).to_f
       case k
-      when :bgm   then (base * @bgm / 100.0).round.clamp(0, 100)
-      when :bgs   then (base * @bgs / 100.0).round.clamp(0, 100)
+      when :bgm       then (base * @bgm / 100.0).round.clamp(0, 100)
+      when :bgs       then (base * @bgs / 100.0).round.clamp(0, 100)
       # UI 音量完全独立，不再受战斗/全局 SE 缩放耦合；0 = 真静音
-      when :ui_se then (base * @use / 100.0).round.clamp(0, 100)
-      else (base * (@se / 100.0) * (@bse / 100.0)).round.clamp(0, 100)
+      when :ui_se     then (base * @use / 100.0).round.clamp(0, 100)
+      # CR-10：仅战斗内非 UI 音效受 BattleSEVol 衰减，地图事件 SE 仅受全局 SE 控制
+      when :battle_se then (base * (@se / 100.0) * (@bse / 100.0)).round.clamp(0, 100)
+      else (base * (@se / 100.0)).round.clamp(0, 100)
       end
     end
     def dash?
@@ -97,7 +103,13 @@ class << Audio
     def bgs_play(f, volume = 100, pitch = 100, *r); rb_fx_bgs_play(f, RB::FX.vol(volume, :bgs), pitch, *r); end
     def me_play(f, volume = 100, pitch = 100, *r);  rb_fx_me_play(f,  RB::FX.vol(volume, :bgm), pitch, *r); end
     def se_play(f, volume = 100, pitch = 100, *r)
-      ch = RB::FX.instance_variable_get(:@ui_se_depth).to_i > 0 ? :ui_se : :se
+      ch = if RB::FX.instance_variable_get(:@ui_se_depth).to_i > 0
+             :ui_se
+           elsif (defined?(Scene_Battle) && $scene.is_a?(Scene_Battle)) || ($game_temp && $game_temp.in_battle)
+             :battle_se
+           else
+             :map_se
+           end
       v = RB::FX.vol(volume, ch)
       return if v <= 0
       rb_fx_se_play(f, v, pitch, *r)

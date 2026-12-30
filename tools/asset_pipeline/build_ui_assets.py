@@ -226,9 +226,32 @@ def main():
     sw_im = tint_rgba(b1_sweep, ASH_SLATE, ASH_CYAN, max_alpha=215).resize((240, 36), Image.Resampling.LANCZOS)
     sw_im.save(UI_DIR / "brushes" / "focus_ink_sweep.png")
 
-    # 2. Ink divider (320x10) - cold slate tapering stroke
-    div_im = tint_rgba(b2_slash, ASH_CYAN, ASH_MIST, max_alpha=225).resize((320, 10), Image.Resampling.LANCZOS)
-    div_im.save(UI_DIR / "brushes" / "ink_divider.png")
+    # 2. Ink divider (320x6) - FB-07: slender tapering warm-ash/gold dry-brush stroke (no gray rectangular band!)
+    div_w, div_h = 320, 6
+    x_norm = np.linspace(-1.0, 1.0, div_w, dtype=np.float32)
+    y_idx = np.arange(div_h, dtype=np.float32)[:, None]
+    # Taper strongly toward both ends; keep top row (y=0) and bottom row (y=5) completely transparent
+    h_taper = np.clip(1.0 - np.abs(x_norm) ** 2.4, 0.0, 1.0)
+    h_taper = np.where(np.abs(x_norm) > 0.82, h_taper * np.clip((1.0 - np.abs(x_norm)) / 0.18, 0.0, 1.0), h_taper)
+    # Center bristle line between y=2.1 and y=2.9 with subtle organic dry-brush wave
+    rng_div = np.random.default_rng(403)
+    center_y = 2.5 + 0.18 * np.sin(x_norm * 9.0) + 0.08 * np.cos(x_norm * 23.0)
+    dist_y = np.abs(y_idx - center_y[None, :])
+    v_prof = np.clip(1.0 - (dist_y / 1.45) ** 1.9, 0.0, 1.0)
+    v_prof[0, :] = 0.0
+    v_prof[-1, :] = 0.0
+    # Subtle feibai dry-brush gaps
+    grain = gaussian_filter(rng_div.uniform(0.76, 1.0, (div_h, div_w)).astype(np.float32), sigma=(0.3, 1.4))
+    div_alpha = np.clip(v_prof * h_taper[None, :] * grain, 0.0, 1.0)
+    div_alpha[1, :] = np.minimum(div_alpha[1, :], 0.14)
+    div_alpha[4, :] = np.minimum(div_alpha[4, :], 0.14)
+    div_rgba = np.zeros((div_h, div_w, 4), dtype=np.uint8)
+    # Warm faded ash-gold pigment so divider reads gracefully on dark ink panels without muddy slate stripe
+    div_rgba[..., 0] = np.clip(148 + 38 * h_taper[None, :], 0, 255).astype(np.uint8)
+    div_rgba[..., 1] = np.clip(144 + 34 * h_taper[None, :], 0, 255).astype(np.uint8)
+    div_rgba[..., 2] = np.clip(134 + 24 * h_taper[None, :], 0, 255).astype(np.uint8)
+    div_rgba[..., 3] = (div_alpha * 220).round().astype(np.uint8)
+    Image.fromarray(div_rgba, "RGBA").save(UI_DIR / "brushes" / "ink_divider.png")
 
     # 3. Sword scar red (220x10) - razor-thin tapering crimson silk/sword stroke
     scar_im = tint_rgba(b2_slash, VERM_CORE, VERM_BRIGHT, max_alpha=245).resize((220, 10), Image.Resampling.LANCZOS)

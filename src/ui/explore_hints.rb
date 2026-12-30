@@ -91,18 +91,49 @@ module RB
           end
         end
 
-        # 2. 次选：邻近 1 格内的已知可玩地图出口方向微提示
+        # 2. 次选：邻近 2 格内当前真正可触发的可玩地图出口微提示（FB-04 精确页条件与页内门控过滤）
         m = defined?(RB::V04Data) ? RB::V04Data::PLAYABLE_MAPS[mid] : nil
         if m && m[:exits]
           m[:exits].each do |ex|
             dist = (ex[:x] - px).abs + (ex[:y] - py).abs
             next unless dist <= 2
+            next unless exit_active_now?(mid, ex)
             known = RB::ExtState.explored_maps.include?(ex[:to])
-            lbl = known ? "通往 · #{ex[:name]}" : '通往 · 未知去路'
+            ev = ex[:event_id] && $game_map.events ? $game_map.events[ex[:event_id]] : nil
+            prefix = (ev && ev.trigger == 0) ? '调查通往' : '通往'
+            lbl = known ? "#{prefix} · #{ex[:name]}" : "#{prefix} · 未知去路"
             return [$game_player.screen_x, $game_player.screen_y, lbl, !known]
           end
         end
         nil
+      end
+
+      def exit_active_now?(mid, ex)
+        # a) 验证实时事件存在、未抹除、当前激活页 trigger ∈ 0..2 且列表含指向 ex[:to] 的 201 传送指令
+        if ex[:event_id]
+          ev = $game_map.events ? $game_map.events[ex[:event_id]] : nil
+          return false unless ev && !ev.instance_variable_get(:@erased)
+          trig = ev.trigger
+          return false unless trig && trig >= 0 && trig <= 2
+          list = ev.list
+          return false unless list && list.any? { |cmd| cmd && cmd.code == 201 && cmd.parameters && cmd.parameters[1] == ex[:to] }
+        end
+
+        # b) 针对 3 个页内 code==111 门控出口的精确运行时校验
+        case ex[:gate]
+        when :m028_e001
+          # P01 需 Item 37; P02 (S030) 需 S031; P03 (S035) 无 201 已在上方过滤
+          return (!$game_switches[30] && $game_party.item_number(37) > 0) ||
+                 ($game_switches[30] && $game_switches[31] && !$game_switches[35])
+        when :m028_e002
+          return $game_party.item_number(37) > 0
+        when :m001_e030
+          if $game_switches[44]
+            a1 = $game_actors ? $game_actors[1] : nil
+            return !!(a1 && a1.maxsp < 9000)
+          end
+        end
+        true
       end
     end
   end

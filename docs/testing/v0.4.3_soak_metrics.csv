@@ -1,0 +1,6 @@
+elapsed_sec,rss_mb,handles,live_bmps,status
+0.3,1.91,0,,init
+60.3,356.14,11278,44,cycles=182 elapsed=57.9 frame=0 live_bmps=44
+120.3,372.67,10214,44,cycles=429 elapsed=118.1 frame=0 live_bmps=44
+180.3,377.49,12756,44,cycles=737 elapsed=178.0 frame=0 live_bmps=44
+184.3,374.79,10651,44,cycles=748 elapsed=180.1 frame=0 live_bmps=44

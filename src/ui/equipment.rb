@@ -58,25 +58,26 @@ class Scene_Equip
     end
   end
 
-  # 供测试直调：在无飘移前提下安全预览更换属性
+  # CR-11：使用独立克隆体计算换装预览属性，绝不触碰真实 @actor、$game_party、满栈 99 件道具或 $rb_new_items
   def preview_stats(slot_id, cand)
     return nil unless @actor
-    orig_id = current_equip_id(slot_id)
-    last_hp = @actor.hp
-    last_sp = @actor.sp
-    res = {}
-    begin
-      @actor.equip(slot_id, cand ? cand.id : 0)
-      res = {
-        atk: @actor.atk, pdef: @actor.pdef, mdef: @actor.mdef,
-        str: @actor.str, dex: @actor.dex, agi: @actor.agi, int: @actor.int, eva: @actor.eva
-      }
-    ensure
-      @actor.equip(slot_id, orig_id)
-      @actor.hp = last_hp
-      @actor.sp = last_sp
+    new_id = cand ? cand.id : 0
+    clone = Marshal.load(Marshal.dump(@actor))
+    case slot_id
+    when 0
+      clone.instance_variable_set(:@weapon_id, new_id)
+    when 1..4
+      ivar = :"@armor#{slot_id}_id"
+      old_id = clone.instance_variable_get(ivar).to_i
+      clone.instance_variable_set(ivar, new_id)
+      if clone.respond_to?(:update_auto_state) && $data_armors
+        clone.update_auto_state($data_armors[old_id], $data_armors[new_id])
+      end
     end
-    res
+    {
+      atk: clone.atk, pdef: clone.pdef, mdef: clone.mdef,
+      str: clone.str, dex: clone.dex, agi: clone.agi, int: clone.int, eva: clone.eva
+    }
   end
 
   private

@@ -1,5 +1,5 @@
 # frozen_string_literal: true
-# 《雨血：死镇 Remastered》v0.4.2 唯一权威敌人血条与引导线组件
+# 《雨血：死镇 Remastered》v0.4.3 唯一权威敌人血条与引导线组件
 # 基于 RB::UI::BattleSpatial 稳定四帧联合头顶锚点，严格按 Game_Enemy 实例绑定；
 # 100% 保留 tests/bars_check.rb 所需的 @bars 结构与 debug_bars 契约。
 
@@ -12,7 +12,7 @@ class RB::EnemyBars
   H_IDLE  = 8
   MIN_X = 6
   MAX_X = 634
-  MIN_Y = 44
+  MIN_Y = 14
   MAX_Y = 356
 
   def initialize
@@ -37,22 +37,43 @@ class RB::EnemyBars
       return
     end
 
+    # P0-1：当战斗技能或道具选单展开时，立即隐藏全部敌方血条及引线层，杜绝虚线穿透面板
+    if $scene.is_a?(Scene_Battle)
+      sw = $scene.instance_variable_get(:@skill_window)
+      iw = $scene.instance_variable_get(:@item_window)
+      if (sw && !sw.disposed? && sw.visible) || (iw && !iw.disposed? && iw.visible)
+        @bars.each_value { |e| e[0].visible = false if e[0] && !e[0].disposed? }
+        @leader_sp.visible = false if @leader_sp && !@leader_sp.disposed?
+        RB::UI::BattleSpatial.clear_bar_rects
+        return
+      end
+    end
+
     focused = ($scene.is_a?(Scene_Battle) && $scene.respond_to?(:rb_focused_enemy)) ? $scene.rb_focused_enemy : nil
-    # 若战斗顶部有对白窗显示，抬高避让界线
+    # 若战斗顶部有对白窗显示，抬高避让界线；同时收集可见 help_window 与右上 F6/F7 状态区作为硬避障矩形
     min_y = MIN_Y
+    obstacles = [[396, 8, 236, 56]]
     if $scene.is_a?(Scene_Battle)
       mw = $scene.instance_variable_get(:@message_window)
       if mw && !mw.disposed? && mw.visible && mw.y < 140
         min_y = [mw.y + mw.height + 6, MIN_Y].max.clamp(MIN_Y, 200)
       end
+      hw = $scene.instance_variable_get(:@help_window)
+      if hw && !hw.disposed? && hw.visible
+        hsp = hw.instance_variable_get(:@rb_battle_sp)
+        if !hsp || (!hsp.disposed? && hsp.visible)
+          obstacles << [hw.x, hw.y, hw.width, hw.height]
+          min_y = [hw.y + hw.height + 6, min_y].max.clamp(MIN_Y, 200) if hw.y < 84 && hw.width >= 200
+        end
+      end
     end
 
-    # 只在稳定包围盒 / 聚焦目标 / 顶界变化时重新解算布局，避免帧间抖动
-    sig = [min_y, focused ? focused.object_id : nil,
+    # 只在稳定包围盒 / 聚焦目标 / 顶界 / 避障矩形变化时重新解算布局，避免帧间抖动
+    sig = [min_y, obstacles, focused ? focused.object_id : nil,
            views.map { |v| [v.enemy.object_id, v.head_anchor, v.stable_rect] }]
     if @last_sig != sig
       @last_sig = sig
-      @cached_pos = solve_positions(views, focused, min_y)
+      @cached_pos = solve_positions(views, focused, min_y, obstacles)
     end
 
     ensure_leader_sprite
@@ -114,17 +135,33 @@ class RB::EnemyBars
 
       RB::UI::BattleSpatial.register_bar_rect(b, [bx, by, bw, bh])
 
-      # 当血条偏离真实头顶 OR 覆盖到其他敌人躯干时，绘制清晰细引导线建立唯一归属
+      # 当血条偏离真实头顶 OR 覆盖到其他敌人躯干时，绘制高对比带暗墨描边引导线建立唯一归属
       hx, hy = v.head_anchor
-      bar_cx = bx + bw / 2
-      bar_cy = by + bh
-      dist = Math.hypot(bar_cx - hx, bar_cy - hy)
+      ax = hx.clamp(MIN_X + 2, MAX_X - 2)
+      ay = hy.clamp(16, 440)
+      # 若血条落在自身头肩附近内部或两侧，取血条外缘最近锚点，避免斜穿整条血槽
+      bar_cx = if ax < bx
+                 bx
+               elsif ax > bx + bw
+                 bx + bw
+               else
+                 bx + bw / 2
+               end
+      bar_cy = if ay < by
+                 by
+               elsif ay > by + bh
+                 by + bh
+               else
+                 by + bh / 2
+               end
+      dist = Math.hypot(bar_cx - ax, bar_cy - ay)
       overlaps_other = views.any? { |ov| !ov.enemy.equal?(b) && overlap_area(bx, by, bw, bh, ov.stable_rect[0], ov.stable_rect[1], ov.stable_rect[2], ov.stable_rect[3]) > 180 }
-      if (dist > 20 || overlaps_other) && hy >= 0 && hy <= 460
+      if (dist > 16 || overlaps_other) && hy >= -40 && hy <= 460
         any_leader = true
-        lcol = is_f ? Color.new(236, 204, 128, 225) : Color.new(165, 170, 168, 120)
-        draw_line(lb, bar_cx, bar_cy, hx, hy.clamp(min_y, 440), lcol)
-        lb.fill_rect(hx - 2, hy.clamp(min_y, 440) - 2, 5, 5, lcol) if is_f
+        lcol = is_f ? Color.new(242, 206, 134, 235) : Color.new(218, 222, 220, 205)
+        draw_line(lb, bar_cx, bar_cy, ax, ay, lcol)
+        draw_anchor(lb, ax, ay, lcol, is_f ? 4 : 3)
+        draw_anchor(lb, bar_cx, bar_cy, lcol, 3) if is_f
       end
     end
 
@@ -180,13 +217,33 @@ class RB::EnemyBars
   def draw_line(bmp, x0, y0, x1, y1, col)
     steps = [(x1 - x0).abs, (y1 - y0).abs].max.to_i
     return if steps <= 0
-    step_inc = [steps / 28, 1].max
-    (0..steps).step(step_inc) do |i|
+    outline = Color.new(12, 10, 12, 215)
+    # 固定步长点划线（每 4px 绘制 2px，间隔 2px），暗墨包边保证亮砖/暗墙均清晰可辨
+    (0..steps).each do |i|
+      next unless (i % 5) < 3
       t = i.to_f / steps
       px = (x0 + (x1 - x0) * t).round
       py = (y0 + (y1 - y0) * t).round
-      bmp.fill_rect(px, py, 1, 1, col) if px.between?(0, 639) && py.between?(0, 479)
+      next unless px.between?(1, 638) && py.between?(1, 478)
+      bmp.fill_rect(px - 1, py, 3, 1, outline)
+      bmp.fill_rect(px, py - 1, 1, 3, outline)
     end
+    (0..steps).each do |i|
+      next unless (i % 5) < 3
+      t = i.to_f / steps
+      px = (x0 + (x1 - x0) * t).round
+      py = (y0 + (y1 - y0) * t).round
+      bmp.fill_rect(px, py, 2, 1, col) if px.between?(0, 638) && py.between?(0, 479)
+    end
+  end
+
+  def draw_anchor(bmp, cx, cy, col, size)
+    outline = Color.new(12, 10, 12, 225)
+    r = size / 2
+    ox = (cx - r).clamp(1, 638 - size)
+    oy = (cy - r).clamp(1, 478 - size)
+    bmp.fill_rect(ox - 1, oy - 1, size + 2, size + 2, outline)
+    bmp.fill_rect(ox, oy, size, size, col)
   end
 
   def overlap_area(ax, ay, aw, ah, bx, by, bw, bh)
@@ -195,8 +252,8 @@ class RB::EnemyBars
     (ix > 0 && iy > 0) ? (ix * iy) : 0
   end
 
-  # 基于真实头顶稳定锚点与躯干避让解算血条位置
-  def solve_positions(views, focused, min_y)
+  # 基于真实头顶稳定锚点、水平漂移上限与障碍避让解算血条位置
+  def solve_positions(views, focused, min_y, obstacles = [])
     # 聚焦敌人优先占最优头顶位置，其余敌人按从上到下/从左到右错层
     ordered = views.sort_by do |v|
       is_f = (focused && v.enemy.equal?(focused)) ? 0 : 1
@@ -205,6 +262,8 @@ class RB::EnemyBars
     placed = []
     out = {}
     body_boxes = views.map { |v| [v.enemy, v.stable_rect] }
+    # P1-5：保护全部敌人脚底选中弧环区域，杜绝血条沉底压盖脚环
+    foot_zones = views.map { |v| [v.foot_anchor[0] - 48, v.foot_anchor[1] - 18, 96, 30] }
 
     ordered.each do |v|
       is_f = !!(focused && v.enemy.equal?(focused))
@@ -212,47 +271,71 @@ class RB::EnemyBars
       bh = is_f ? H_FOCUS : H_IDLE
       hx, hy = v.head_anchor
       fx, fy = v.foot_anchor
+      cramped_top = (hy - bh - (is_f ? 24 : 8) < min_y) || (hy < min_y + 38)
+      own_face = [hx - 48, [hy - 10, 0].max, 96, 74]
 
       ix = (hx - bw / 2).clamp(MIN_X, MAX_X - bw)
       # 为聚焦目标的头顶朱砂剑锋留出 22px 净空槽位，杜绝血条与剑锋重叠
       iy = (hy - bh - (is_f ? 24 : 8)).clamp(min_y, MAX_Y - bh)
 
-      # 生成丰富候选坐标（头顶上方净空 -> 错层上方 -> 左右宽域 -> 顶部天际带 -> 脚底兜底）
+      # 生成贴身候选坐标（优先头顶净空与 ±24/±48/±72 近距错层）
       cands = []
-      [0, -34, 34, -70, 70, -110, 110, 150].each do |dx|
-        [0, -16, -32, -48, -64, 16, 32].each do |dy|
+      if cramped_top
+        # P1-3：大型/触顶 Boss（如雷当）优先放置于头肩外侧空石墙，彻底露出面部与双眼
+        [v.stable_rect[0] + v.stable_rect[2] + 8, v.stable_rect[0] - bw - 8, hx + 54, hx - bw - 54].each do |sx|
+          [min_y + 4, min_y + 24, min_y + 44, min_y + 68].each do |sy|
+            cands << [sx.clamp(MIN_X, MAX_X - bw), sy.clamp(min_y, MAX_Y - bh)]
+          end
+        end
+      end
+      [0, -24, 24, -48, 48, -72, 72, -108, 108].each do |dx|
+        [0, -16, -32, -48, 16, 32].each do |dy|
           cands << [(ix + dx).clamp(MIN_X, MAX_X - bw), (iy + dy).clamp(min_y, MAX_Y - bh)]
         end
       end
-      # 顶部安全天际带兜底（确保密集 4 敌绝不互叠）
-      [0, 14, 28, 44].each do |sy|
-        (MIN_X..(MAX_X - bw)).step(24) do |sx|
+      # 顶部安全天际带兜底（确保密集 4 敌均稳坐上方石墙，绝不沉底压脚环）
+      [0, 14, 28, 42].each do |sy|
+        (MIN_X..(MAX_X - bw)).step(22) do |sx|
           cands << [sx, (min_y + sy).clamp(min_y, MAX_Y - bh)]
-        end
-      end
-      # 对过高 Boss（头顶出屏幕），也提供侧方贴头顶候选
-      if hy < min_y + 10
-        [v.stable_rect[0] + v.stable_rect[2] + 8, v.stable_rect[0] - bw - 8].each do |sx|
-          [min_y + 4, min_y + 38, min_y + 72].each do |sy|
-            cands << [sx.clamp(MIN_X, MAX_X - bw), sy.clamp(min_y, MAX_Y - bh)]
-          end
         end
       end
       cands << [(fx - bw / 2).clamp(MIN_X, MAX_X - bw), (fy + 4).clamp(min_y, MAX_Y - bh)]
       cands.uniq!
 
+      horiz_limit = cramped_top ? 145 : 95
       best_xy = nil
       best_cost = Float::INFINITY
       cands.each do |cx, cy|
         # 严格禁止与已放置血条互叠
         next if placed.any? { |px, py, pw, ph| overlap_area(cx - 2, cy - 2, bw + 4, bh + 4, px, py, pw, ph) > 0 }
-        cost = (cx - ix).abs * 1.25 + (cy - iy).abs * 1.05
+        dx_abs = ((cx + bw / 2) - hx).abs
+        # 限制水平漂移：正常敌人 95px 内平滑，触顶大 Boss 允许头肩旁侧 145px 避让脸部
+        horiz_pen = if dx_abs <= horiz_limit
+                      dx_abs * 1.15
+                    else
+                      horiz_limit * 1.15 + ((dx_abs - horiz_limit) ** 2) * 0.15 + 180.0
+                    end
+        cost = horiz_pen + (cy - iy).abs * 1.05
+        # P1-5：重罚掉到头顶下方（避免拉出 200px 穿身竖线）及覆盖任何敌人脚底圆环
+        cost += 2200.0 + (cy - hy) * 6.0 if !cramped_top && cy > hy
+        foot_zones.each do |fz|
+          fov = overlap_area(cx, cy, bw, bh, fz[0], fz[1], fz[2], fz[3])
+          cost += 3500.0 + fov * 2.0 if fov > 0
+        end
+        # P1-3：严禁压遮自身面部与双眼
+        face_ov = overlap_area(cx, cy, bw, bh, own_face[0], own_face[1], own_face[2], own_face[3])
+        cost += 3200.0 + face_ov * 2.5 if face_ov > 0
+        # 强避让顶部可见 Help 窗与右上 F6/F7 状态区
+        obstacles.each do |ox, oy, ow, oh|
+          ov = overlap_area(cx, cy, bw, bh, ox, oy, ow, oh)
+          cost += 5000.0 + ov * 4.0 if ov > 0
+        end
         # 避免压在他人身体上（尤其禁止压在另一敌人面部/头部！）
         body_boxes.each do |be, br|
           next unless br
           ov = overlap_area(cx, cy, bw, bh, br[0], br[1], br[2], br[3])
           if be.equal?(v.enemy)
-            cost += ov * 0.12
+            cost += ov * (cramped_top ? 0.08 : 0.14)
           else
             # 额外惩罚覆盖他人上半身/头部区域
             head_ov = overlap_area(cx, cy, bw, bh, br[0], br[1], br[2], [br[3] * 0.45, 52].max)
@@ -285,7 +368,8 @@ class RB::EnemyBars
         bmp.fill_rect(0, 0, bw, 1, t.with_alpha(t::GOLD_MUTED, 190))
         num = maxhp >= 100_000 ? "#{[hp * 100 / maxhp, 1].max}%" : "#{hp}/#{maxhp}"
         ename = battler.name.to_s
-        RB::UI::Type.draw(bmp, 6, 1, bw - 12, 13, ename, 0, size: 11, role: :heading, color: t::GOLD_TEXT, shadow: true)
+        RB::UI::Type.draw(bmp, 6, 0, bw - 12, 15, ename, 0, size: 12, role: :heading,
+                          color: Color.new(248, 224, 158, 255), shadow: true)
         RB::UI::Type.draw(bmp, 6, 12, bw - 12, 12, num, 2, size: 11, role: :number, color: t::PAPER_BRIGHT, shadow: true)
         # 关键异常状态微签（若有）
         if battler.respond_to?(:states) && $data_states

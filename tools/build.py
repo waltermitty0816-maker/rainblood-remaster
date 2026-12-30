@@ -132,7 +132,7 @@ def build(dest,test=None,modern=False,full=False,fast=False,hd=False):
 if __name__=='__main__':
     p=argparse.ArgumentParser()
     p.add_argument('name')
-    p.add_argument('--test',choices=['playthrough','smoke','slots','legacy','review','dialogue','skip','combat','menu_ui','v04_systems','v042_polish'])
+    p.add_argument('--test',choices=['playthrough','smoke','slots','legacy','review','dialogue','skip','combat','menu_ui','v04_systems','v042_polish','v043_fixes','auto_strategy'])
     p.add_argument('--modern',action='store_true')
     p.add_argument('--full',action='store_true')
     p.add_argument('--fast',action='store_true')

@@ -1,5 +1,23 @@
 # PROGRESS.md — 《雨血：死镇 Remastered》开发进度日志
 
+## 2026-12-30 · v1.0.0 最终封版正式结项（方案 A 收尾）
+- **结项决策**：基于 `HD人物修复技术验证报告.md` 与 `v0.5-高清渲染管线研究报告.md` 的实测结论，全量 `v0.5`（250+ 美术资源批处理）存在 AI 走形/闪帧与风格割裂风险，固定版 `mkxp-z` 在 Hires 与像素级动态光影上已近天花板；按用户确认的方案 A，在现有高完成度基线上收尾封版为 `v1.0.0` 正式结项。
+- **已完成并验证**：
+  1. **战术自动战斗合入**：纳入 `src/auto.rb` 与 `tests/auto_strategy.rb` 并注册至 `tools/build.py --test auto_strategy`。
+  2. **`BUG-016` 封版视觉精修**：修复 `Window_Item#refresh` 空态 `contents=nil` 导致未缩高的问题（收束至 `68px` 单行紧凑墨带）；为 `Assets.masked_portrait` 小尺寸肖像（`<= 56×68`）加入椭圆水墨软羽化并默认裁除 `2px` 原图边；收紧 `PORTRAIT_GAP = 0` 与非对称 `Draw.fade_edges` 缩小对白气泡与头像衔接缝。
+  3. **版本统一与全量回归**：升级至 `v1.0.0`（`runtime.rb` / `Launcher.cs` / `modern.py`）；全套 **11 组自动化回归 `11/11 PASS`**；原版 `Game/` 843 文件零变动。
+  4. **独立视觉复核**：Agent 12（`edf3f5df-d9bc-4db7-b6a8-f5d9ccb70d42`）独立复审 `docs/design/screenshots/v1.0/` 全部 22 张实机图，评定 **`93 / 100 PASS`**（0 P0 / 0 P1 / 15 条红线零触犯），正式准予封版。
+  5. **正式发行构建**：独立交付 `builds/Rainblood-v1.0/`（含通过 `--preview` 校验的 `Rainblood.exe` 启动器）与 `builds/Rainblood-v1.0.zip`（882 文件，189.54 MB，SHA-256 `fdb0df4415c6c9a2393bc733dda5b166dfb848153fb481daa2c1444499dd7f7c`），既有历史构建目录全部保持零改动。
+
+## 2026-12-20 · v0.4.3 全量 22 项核心代码审查与实机反馈修复收官
+- **已完成并验证**：
+  1. **P0（4 项）**：`FB-01`（`visible=` 即时同步 + 技能/道具面板展开隐藏敌血条与引线）、`FB-02`（方案 A 隐藏选敌顶部冗余 `Window_Help` + 动态避障）、`FB-03`（`MIN_Y=14`、头脸/脚环保护、限制漂移、高对比暗墨描边点划线引导线）、`FB-04`（移除 3 个 `trigger>=3` 过场假出口与 `M028→34` 误边，`ExploreHintsOverlay` 运行时精确校验激活页与页内门控）。
+  2. **P1（6 项）**：`CR-01`（手动存档原子写入+失败回滚+预览图解耦）、`CR-02`（`.new`/`.bak` 伴生路径修复与主副档同代原子提交）、`CR-03`（战斗空物品栏安全拦截与空态提示）、`FB-05`（`fade_edges` 移至文字前、`+2000` 右缘基线 `w-24` 对齐）、`FB-06`（移除 `ink_wash` `180` 硬下限实现精确合成透明度 `115.0/191.0/242.0`，全局默认 `DialogueAlpha=75`、范围 `45–95`，书籍模式响应透明度与短选项紧凑宽 `180px`）、`FB-07`（重建 `320×6` 纤细暖浅灰金飞白 `ink_divider.png`）。
+  3. **P2（8 项）**：`FB-08`（单人选己方精简提示+互斥金弧环）、`FB-09`（闭环 `BUG-013` 亮砖 `battle1` 对比度）、`CR-04`/`CR-05`（`items_all`/`up_items`、`Q_J05B`、严格门控 `Item 37`、分阶段姓名/称号/肖像、拆分 `影魅` 与新 `隐狗`、修正 `白头客`/`雷当`/`神秘客` 剧透与设定、恢复 `J03`/`CLUE_06_MOSHA_TOKEN`、关系图篆印/抗锯齿/碰撞避让）、`CR-06`（滚轮切敌锁定原位左键确认）、`CR-07`（孤字平衡 `cut` 修复零重复吐字）、`CR-08`（即时操作反馈无视非地图阻塞+`clear_deferred`）、`CR-09`（Phase 5 左键关闭结算）。
+  4. **P3（4 项）**：`CR-10`（`BattleSEVol` 与地图 SE 隔离）、`CR-11`（装备预览克隆体计算，99 满栈零丢件）、`CR-12`（恢复默认重置战斗会话倍速）、`CR-13`（实测 `mkxp-z` `Bitmap#hires=nil` 触发段错误，清理死代理代码并让 `HiResUI=0/1` 真实切换高清立绘与 2× 羽化路径）。
+  5. **测试、审查与交付**：全部 10 套自动化回归测试 PASS（含 `v043_fixes` 31/31），4 模式多分辨率校验 `ok: True`，180s 稳定性烤机 PASS（748 轮、`LIVE_BMPS` 恒定 44、RSS 356.14→377.49MB、零 `Fail.txt`），`Rainblood-v0.4.3` 独立构建及 `Rainblood.exe` 启动器编译验证通过；Agent 12 两轮独立视觉审查 **`76/100 → 91/100 PASS`**（0 P0 / 0 P1 / 15 条红线零触犯）；基准 `Game/` 843 文件零变动。
+- **详细交付报告**：`docs/testing/v0.4.3-修复验证与交付报告.md`。
+
 ## 2026-12-20 · v0.4.2 六项体验修复与霞鹜文楷统一专项收官
 - **已完成并验证**：
   1. **任务 5（统一霞鹜文楷 LXGW WenKai v1.530）**：官方标准比例版 Regular + Medium + SIL OFL-1.1 归档至 `vendor/fonts/lxgw-wenkai/`；全游戏 1,848 CJK/标点字形 **100.00% 覆盖（0 缺字）**；重构 `tools/modern.py`、`src/runtime.rb`、`src/ui/typography.rb`、`src/ui/settings.rb`、`src/ui/components.rb`、`src/Launcher.cs`（GDI+ `PrivateFontCollection` 直载真文楷，移除旧字体族切换器，保留 `1title.jpg` 题字）。

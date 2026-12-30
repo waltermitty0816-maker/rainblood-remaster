@@ -23,7 +23,7 @@ def install(engine,dest,test):
         op = fonts / old_font
         if op.is_file():
             op.unlink()
-    cfg=dict(rgssVersion=1,defScreenW=640,defScreenH=480,windowTitle='雨血之死镇 · v0.4.2',execName='Game',
+    cfg=dict(rgssVersion=1,defScreenW=640,defScreenH=480,windowTitle='雨血之死镇 · v1.0',execName='Game',
              enableHires=True,textureScalingFactor=2.0,framebufferScalingFactor=2.0,atlasScalingFactor=1.0,
              fixedAspectRatio=True,winResizable=True,smoothScaling=1,fontHinting=1,smoothScalingDown=1,enableSettings=False,enableReset=False,
              fontSub=[
@@ -32,7 +32,7 @@ def install(engine,dest,test):
                  'KaiTi>LXGW WenKai','SimHei>LXGW WenKai','SimSun>LXGW WenKai',
                  'STXingkai>LXGW WenKai Medium','STSong>LXGW WenKai','STFangsong>LXGW WenKai'
              ],fontKerning=False,
-             dataPathOrg='RainbloodLocal',dataPathApp='Preview042',useScriptNames=True,
+             dataPathOrg='RainbloodLocal',dataPathApp='Rainblood10',useScriptNames=True,
              pathCache=False,showCursor=True,vsync=True)
     (dest/'mkxp.json').write_text(json.dumps(cfg,ensure_ascii=False,indent=2),encoding='utf-8')
     (dest/'mkxp-source.txt').write_text('https://github.com/mkxp-z/mkxp-z/tree/a8f9d9ee331034b7778d0f6c3a5603de8b87388f\nBundled font: LXGW WenKai (SIL OFL-1.1) in Fonts/ (see Fonts/OFL.txt & Fonts/SOURCE.txt).\n',encoding='ascii')

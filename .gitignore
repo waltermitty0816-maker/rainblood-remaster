@@ -7,5 +7,7 @@ __pycache__/
 Thumbs.db
 .DS_Store
 /builds/*/
+/builds/*.zip
 /work/phase2/
 /work/v021-investigate/
+/work/temporary/

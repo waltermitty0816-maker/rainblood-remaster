@@ -3,6 +3,7 @@ class Scene_Battle
   alias rb_main_v2 main
   def main
     @rb_auto = RB.option('DefaultAutoBattle', false)
+    @rb_doses = RB.option('AutoMedicine', true) ? RB::Auto::DOSE_LIMIT : 0
     @rb_bars=RB::EnemyBars.new
     @rb_panel=Sprite.new
     @rb_panel.bitmap=Bitmap.new(192,80)
@@ -81,21 +82,13 @@ class Scene_Battle
     @rb_wait-=1
     return if @rb_wait>0
     @rb_wait=15
-    choice=RB::Auto.choose(@active_battler,$game_troop.enemies)
+    choice=RB::Auto.choose(@active_battler,$game_troop.enemies, doses: @rb_doses)
     unless choice
       @rb_auto=false
       return rb_manual_v2
     end
-    a=@active_battler.current_action
-    a.clear
-    if choice.first==:skill
-      a.kind=1
-      a.skill_id=choice[1]
-    else
-      a.kind=0
-      a.basic=0
-    end
-    a.target_index=choice.last
+    RB::Auto.assign(@active_battler.current_action, choice)
+    @rb_doses -= 1 if choice.first == :item
     phase3_next_actor
   end
 end

@@ -718,6 +718,8 @@ def build_map_topology(
                         "event_x": ev["x"],
                         "event_y": ev["y"],
                         "page_index": pid,
+                        "trigger": pg["trigger"],
+                        "in_conditional": (cmd["indent"] > 0),
                         "page_condition": cond_str,
                         "indent": cmd["indent"],
                         "target_map_id": dest_id,

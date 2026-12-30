@@ -415,20 +415,22 @@ module RB
               cut = prev_atoms.size - 1
               borrowed = []
               steps = 0
+              # CR-07：借出原子时立即递减 cut，保证 prev_atoms[0..cut] 与 borrowed 严格无交集完备划分
               while cut > 2 && steps < 2
                 a = prev_atoms[cut]
                 if a[0] == :text
                   break if NO_TAIL_PUNCT.include?(a[1][-1])
                   break if NO_HEAD_PUNCT.include?(a[1][0]) && steps == 0
                   borrowed.unshift(a)
+                  cut -= 1
                   steps += 1
                   # 避免把前一行尾标点留作新行头
-                  prev_t = prev_atoms[0...cut].reverse.find { |x| x[0] == :text }
+                  prev_t = prev_atoms[0..cut].reverse.find { |x| x[0] == :text }
                   break if prev_t && !NO_TAIL_PUNCT.include?(prev_t[1][-1]) && steps >= 2
                 else
                   borrowed.unshift(a)
+                  cut -= 1
                 end
-                cut -= 1
               end
               if steps > 0 && cut >= 2
                 new_prev = prev_atoms[0..cut].map { |x| x[1] }.join

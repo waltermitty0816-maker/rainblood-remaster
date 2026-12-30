@@ -1,0 +1,42 @@
+[
+  {
+    "mode": "1",
+    "info": "1 640x480 hires=true",
+    "phys_size": "1280x960",
+    "diff01": 0.049,
+    "diff12": 0.006,
+    "br_mean": 67.67,
+    "tr_mean": 52.25,
+    "ok": true
+  },
+  {
+    "mode": "2",
+    "info": "2 640x480 hires=true",
+    "phys_size": "1280x960",
+    "diff01": 0.049,
+    "diff12": 0.006,
+    "br_mean": 67.67,
+    "tr_mean": 52.25,
+    "ok": true
+  },
+  {
+    "mode": "auto",
+    "info": "auto 640x480 hires=true",
+    "phys_size": "1280x960",
+    "diff01": 0.049,
+    "diff12": 0.006,
+    "br_mean": 67.67,
+    "tr_mean": 52.25,
+    "ok": true
+  },
+  {
+    "mode": "full",
+    "info": "full 640x480 hires=true",
+    "phys_size": "1280x960",
+    "diff01": 0.049,
+    "diff12": 0.006,
+    "br_mean": 67.67,
+    "tr_mean": 52.25,
+    "ok": true
+  }
+]

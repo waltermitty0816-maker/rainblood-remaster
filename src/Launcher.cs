@@ -12,7 +12,7 @@ using System.Runtime.InteropServices;
 using System.Reflection;
 
 [assembly: AssemblyTitle("雨血：死镇 · 启动器")]
-[assembly: AssemblyVersion("0.4.2.0")]
+[assembly: AssemblyVersion("1.0.0.0")]
 
 internal static class Palette {
     internal static readonly Color Paper = Color.FromArgb(235, 230, 215);
@@ -62,7 +62,7 @@ internal sealed class Options {
     public const string Reserved = "CXZQ";
     private static readonly string[] Defaults = {
         "auto","standard","0","0",
-        "smart","standard","86","brief",
+        "smart","standard","75","brief",
         "1","0","80","90","85","100","90","immersive",
         "WSAD","E","1","0","1","1","100","high"
     };
@@ -104,7 +104,7 @@ internal sealed class Options {
             else if (k=="TextSpeed") bad = (s!="0" && s!="1" && s!="2");
             else if (k=="DialogueLayout") bad = Array.IndexOf(new string[]{"smart","compact","bottom"},s)<0;
             else if (k=="PortraitSize") bad = Array.IndexOf(new string[]{"small","standard","large"},s)<0;
-            else if (k=="DialogueAlpha") bad = (!Int32.TryParse(s,out n) || n<55 || n>98);
+            else if (k=="DialogueAlpha") bad = (!Int32.TryParse(s,out n) || n<45 || n>95);
             else if (k=="StoryHintMode") bad = Array.IndexOf(new string[]{"immersion","brief","persistent"},s)<0;
             else if (k=="UISeStyle") bad = Array.IndexOf(new string[]{"immersive","original","silent"},s)<0;
             else if (k=="BattleSpeed") bad = (s!="1" && s!="2" && s!="3");
@@ -440,7 +440,7 @@ internal sealed class Launcher : Form {
         StartPosition=FormStartPosition.CenterScreen;
         BackColor=Palette.Ink;
         DoubleBuffered=true;
-        Text="雨血：死镇   ·   v0.4.2";
+        Text="雨血：死镇   ·   v1.0";
         Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         LoadBundledFonts();
         Rectangle area=Screen.FromPoint(Cursor.Position).WorkingArea;

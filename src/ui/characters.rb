@@ -73,10 +73,11 @@ class Scene_Characters
     update_mouse
   end
 
-  # 统一绘制各角色羽化肖像（兼容 HD/Heads/Pictures/Characters 四类素材，零生硬矩形框）
-  def self.draw_char_portrait(bmp, x, y, w, h, char_def)
-    path = char_def[:portrait].to_s
+  # 统一绘制各角色羽化肖像（兼容 HD/Heads/Pictures/Characters 四类素材，支持分阶段隐脸剪影印）
+  def self.draw_char_portrait(bmp, x, y, w, h, char_def, portrait_override: :unset, name_override: nil)
+    path = (portrait_override == :unset ? char_def[:portrait] : portrait_override).to_s
     path = 'Graphics/Heads/1.png' if char_def[:id] == 'char_soul' && !FileTest.exist?(path)
+    disp_name = name_override || char_def[:name]
     if !path.empty? && FileTest.exist?(path)
       crop = nil
       if path.include?('Characters/')
@@ -86,7 +87,7 @@ class Scene_Characters
           cw = raw.width / 4
           ch = raw.height / 4
           sr = Rect.new(0, 0, cw, ch)
-          RB::UI::Draw.ink_wash(bmp, x + 4, y + 4, w - 8, h - 8, alpha: 215, accent: :none, torn: true)
+          RB::UI::Draw.ink_wash(bmp, x + 4, y + 4, w - 8, h - 8, alpha: 205, accent: :none, torn: true)
           bmp.fill_rect(x + 14, y + h - 18, w - 28, 1, RB::UI::Theme.with_alpha(RB::UI::Theme::GOLD_MUTED, 110))
           scale = [(h - 24).to_f / ch, (w - 20).to_f / cw, 1.5].min
           dw = (cw * scale).round
@@ -111,9 +112,9 @@ class Scene_Characters
       end
       return if RB::UI::Draw.masked_portrait(bmp, x, y, w, h, path, crop_rect: crop)
     end
-    # 暂无肖像时的水墨剪影印
+    # 暂无肖像（含尚未照面之角色阶段）时的水墨剪影印，绝不提前泄脸
     RB::UI::Draw.ink_wash(bmp, x, y, w, h, alpha: 180, accent: :none)
-    RB::UI::Type.draw(bmp, x, y + h / 2 - 14, w, 28, char_def[:name][0].to_s, 1,
+    RB::UI::Type.draw(bmp, x, y + h / 2 - 14, w, 28, disp_name[0].to_s, 1,
                       size: 26, role: :inscription, color: RB::UI::Theme::GOLD_MUTED)
   end
 
@@ -185,8 +186,9 @@ class Scene_Characters
       ry = 10 + row * ROW_H
       sel = (idx == @index)
       RB::UI::Draw.brush_focus(b, 4, ry, w - 8, ROW_H - 2, scar_w: 58) if sel
+      disp_name = ce[:name] || c[:name]
       # 右移至 x=28 避开朱砂小印，避免压住首字“左”“雷”
-      RB::UI::Type.draw(b, 28, ry + 5, 122, 24, c[:name], 0, size: 14, role: :heading,
+      RB::UI::Type.draw(b, 28, ry + 5, 122, 24, disp_name, 0, size: 14, role: :heading,
                         color: sel ? t::PAPER_BRIGHT : t::PAPER_WHITE)
       RB::UI::Type.draw(b, w - 54, ry + 6, 44, 20, "#{ce[:tier]}卷", 2, size: 11, role: :num,
                         color: sel ? t::GOLD_TEXT : t::PAPER_DIM)
@@ -204,17 +206,20 @@ class Scene_Characters
     return unless ce
     c = ce[:def]
 
-    Scene_Characters.draw_char_portrait(b, 20, 20, 96, 121, c)
-    RB::UI::Type.draw(b, 132, 20, w - 150, 32, c[:name], 0, size: 24, role: :inscription, color: t::PAPER_BRIGHT)
-    RB::UI::Draw.badge(b, 132, 56, c[:title], active: true, color: t::GOLD_TEXT)
+    disp_name = ce[:name] || c[:name]
+    disp_title = ce[:title] || c[:title]
+    disp_portrait = ce.key?(:portrait) ? ce[:portrait] : c[:portrait]
+    Scene_Characters.draw_char_portrait(b, 20, 20, 96, 121, c, portrait_override: disp_portrait, name_override: disp_name)
+    RB::UI::Type.draw(b, 132, 20, w - 150, 32, disp_name, 0, size: 24, role: :inscription, color: t::PAPER_BRIGHT)
+    RB::UI::Draw.badge(b, 132, 56, disp_title, active: true, color: t::GOLD_TEXT)
     first_place = RB::V04Data::PLAYABLE_MAPS[c[:first_map]] ? RB::V04Data::PLAYABLE_MAPS[c[:first_map]][:name] : '庞镇雨夜'
     RB::UI::Type.draw(b, 132, 84, w - 150, 20, "初遇地界：#{first_place}", 0, size: 12, role: :body, color: t::PAPER_MUTED)
 
     rels = RB::ExtState.unlocked_relationships.select { |r| r[:a] == c[:id] || r[:b] == c[:id] }
     rel_names = rels.first(2).map do |r|
       other_id = (r[:a] == c[:id]) ? r[:b] : r[:a]
-      oc = RB::V04Data::CHARACTERS.find { |x| x[:id] == other_id }
-      "#{oc ? oc[:name] : ''}（#{r[:label]}）"
+      oname = RB::CharacterUnlockResolver.display_name_for(other_id)
+      "#{oname}（#{r[:label]}）"
     end
     rel_line = rel_names.empty? ? '关联：暂未明朗' : "关联：#{rel_names.join('、')}"
     RB::UI::Type.draw(b, 132, 108, w - 150, 34, rel_line, 0, size: 12, role: :body, color: t::GOLD_MUTED, wrap: true)

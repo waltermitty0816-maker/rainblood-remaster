@@ -333,7 +333,8 @@ module RB
           prev = @seen_char_tiers[cid].to_i
           if ce[:tier] > prev
             @seen_char_tiers[cid] = ce[:tier]
-            msg = prev == 0 ? "人物志收录 · #{ce[:def][:name]}" : "人物档案更新 · #{ce[:def][:name]}"
+            cname = ce[:name] || ce[:def][:name]
+            msg = prev == 0 ? "人物志收录 · #{cname}" : "人物档案更新 · #{cname}"
             RB::UI::Notify.push(msg, kind: :story, merge_key: [:char, cid]) unless immersion
           end
         end
@@ -351,12 +352,24 @@ module RB
         }
       end
 
+      # CR-02：正确处理 .new / .bak 尾缀，绝不把二进制 .rxdata.bak 或打开中的 .rxdata.new 当成 JSON 路径！
       def sidecar_path(rx_path)
-        rx_path.to_s.sub(/\.rxdata\z/i, '.rbext.json')
+        s = rx_path.to_s
+        suffix = ''
+        if s =~ /(\.(?:bak|new))\z/i
+          suffix = $1
+          s = s[0, s.length - suffix.length]
+        end
+        base = if s =~ /\.rxdata\z/i
+                 s.sub(/\.rxdata\z/i, '.rbext.json')
+               else
+                 s + '.rbext.json'
+               end
+        base + suffix
       end
 
       def infer_kind_slot(rx_path)
-        base = File.basename(rx_path.to_s)
+        base = File.basename(rx_path.to_s).sub(/\.(?:bak|new)\z/i, '')
         if base.casecmp('Auto.rxdata') == 0
           ['auto', nil]
         elsif base.casecmp('Quick.rxdata') == 0
@@ -366,6 +379,71 @@ module RB
         else
           ['manual', nil]
         end
+      end
+
+      def sidecar_suppressed?
+        @suppress_sidecar_depth.to_i > 0
+      end
+
+      def with_suppressed_sidecar
+        @suppress_sidecar_depth = @suppress_sidecar_depth.to_i + 1
+        yield
+      ensure
+        @suppress_sidecar_depth = [@suppress_sidecar_depth.to_i - 1, 0].max
+      end
+
+      def build_payload(rx_path)
+        kind, slot = infer_kind_slot(rx_path)
+        record_map($game_map.map_id, notify: false) if $game_map
+        {
+          'schema_version' => SCHEMA_VERSION,
+          'save_kind' => kind,
+          'slot_index' => slot,
+          'binding' => current_binding,
+          'explored_maps' => @explored_maps.select { |m| playable_map?(m) }.uniq.sort,
+          'investigated_events' => @investigated_events.uniq,
+          'unlocked_journal_ids' => unlocked_journal.map { |j| j[:id] },
+          'unlocked_character_tiers' => unlocked_characters.each_with_object({}) { |c, h| h[c[:def][:id]] = c[:tier] },
+          'unlocked_clue_ids' => unlocked_clues.map { |c| c[:id] },
+          'custom_map_markers' => @custom_markers.select { |m| playable_map?(m['map_id']) }.first(MAX_MARKERS),
+          'updated_at_utc' => Time.now.utc.strftime('%Y-%m-%dT%H:%M:%SZ')
+        }
+      end
+
+      def stage_sidecar(rx_path)
+        return nil unless rx_path && !rx_path.to_s.empty?
+        sp = sidecar_path(rx_path)
+        tmp = sp + '.new'
+        raw = RB::MiniJSON.dump(build_payload(rx_path))
+        File.open(tmp, 'wb') { |f| f.write(raw); f.flush }
+        parsed = RB::MiniJSON.parse(File.read(tmp, encoding: 'UTF-8'))
+        raise IOError, 'sidecar verify failed' unless parsed.is_a?(Hash) && parsed['schema_version'].to_i == SCHEMA_VERSION
+        tmp
+      rescue StandardError
+        cleanup_stage_sidecar(tmp)
+        nil
+      end
+
+      def commit_sidecar(rx_path, tmp_path, rotate_bak: true)
+        return false unless tmp_path && File.file?(tmp_path)
+        sp = sidecar_path(rx_path)
+        bak = sp + '.bak'
+        if rotate_bak && File.file?(sp)
+          File.delete(bak) if File.file?(bak)
+          File.rename(sp, bak)
+        end
+        File.delete(sp) if File.file?(sp) && !rotate_bak
+        File.rename(tmp_path, sp)
+        true
+      rescue StandardError
+        cleanup_stage_sidecar(tmp_path)
+        false
+      end
+
+      def cleanup_stage_sidecar(tmp_path)
+        File.delete(tmp_path) if tmp_path && File.file?(tmp_path)
+      rescue StandardError
+        nil
       end
 
       def rebuild_from_globals!
@@ -386,42 +464,22 @@ module RB
 
       def save_for(rx_path)
         return false unless rx_path && !rx_path.to_s.empty?
-        kind, slot = infer_kind_slot(rx_path)
-        record_map($game_map.map_id, notify: false) if $game_map
-        payload = {
-          'schema_version' => SCHEMA_VERSION,
-          'save_kind' => kind,
-          'slot_index' => slot,
-          'binding' => current_binding,
-          'explored_maps' => @explored_maps.select { |m| playable_map?(m) }.uniq.sort,
-          'investigated_events' => @investigated_events.uniq,
-          'unlocked_journal_ids' => unlocked_journal.map { |j| j[:id] },
-          'unlocked_character_tiers' => unlocked_characters.each_with_object({}) { |c, h| h[c[:def][:id]] = c[:tier] },
-          'unlocked_clue_ids' => unlocked_clues.map { |c| c[:id] },
-          'custom_map_markers' => @custom_markers.select { |m| playable_map?(m['map_id']) }.first(MAX_MARKERS),
-          'updated_at_utc' => Time.now.utc.strftime('%Y-%m-%dT%H:%M:%SZ')
-        }
-        sp = sidecar_path(rx_path)
-        tmp = sp + '.new'
-        bak = sp + '.bak'
-        File.open(tmp, 'wb') { |f| f.write(RB::MiniJSON.dump(payload)) }
-        if File.file?(sp)
-          File.delete(bak) if File.file?(bak)
-          File.rename(sp, bak)
-        end
-        File.rename(tmp, sp)
-        true
-      rescue StandardError
-        File.delete(tmp) if tmp && File.file?(tmp)
-        false
+        tmp = stage_sidecar(rx_path)
+        return false unless tmp
+        commit_sidecar(rx_path, tmp, rotate_bak: true)
       end
 
       def load_for(rx_path)
         reset!
         kind, slot = infer_kind_slot(rx_path)
         sp = sidecar_path(rx_path)
+        cands = if sp =~ /\.bak\z/i
+                  [sp]
+                else
+                  [sp, sp + '.bak']
+                end
         raw_obj = nil
-        [sp, sp + '.bak'].each do |cand|
+        cands.each do |cand|
           next unless File.file?(cand)
           begin
             parsed = RB::MiniJSON.parse(File.read(cand, encoding: 'UTF-8'))
@@ -489,7 +547,12 @@ class Scene_Save
     alias rb_ext_write_save_data write_save_data
     def write_save_data(file)
       rb_ext_write_save_data(file)
-      RB::ExtState.save_for(file.path) if file && file.respond_to?(:path)
+      return if RB::ExtState.sidecar_suppressed?
+      if file && file.respond_to?(:path)
+        fpath = file.path.to_s
+        return if fpath =~ /\.(?:new|bak)\z/i
+        RB::ExtState.save_for(fpath)
+      end
     end
   end
 end
@@ -500,7 +563,9 @@ class Scene_Load
     def read_save_data(file)
       RB::ExtState.reset!
       RB::HintManager.reset! if defined?(RB::HintManager)
-      RB::UI::Notify.clear_all if defined?(RB::UI::Notify)
+      if defined?(RB::UI::Notify)
+        RB::UI::Notify.respond_to?(:clear_deferred) ? RB::UI::Notify.clear_deferred : RB::UI::Notify.clear_all
+      end
       rb_ext_read_save_data(file)
       if file && file.respond_to?(:path)
         RB::ExtState.load_for(file.path)
@@ -516,9 +581,10 @@ if defined?(RB::Saves)
     unless method_defined?(:rb_ext_saves_write)
       alias rb_ext_saves_write write
       def write(path)
-        ok = rb_ext_saves_write(path)
-        RB::ExtState.save_for(path) if ok
-        ok
+        # CR-02：抑制内层 write_save_data 的即时 sidecar 写入，由 RB::Saves.write 主从协同原子提交
+        RB::ExtState.with_suppressed_sidecar do
+          rb_ext_saves_write(path)
+        end
       end
 
       alias rb_ext_saves_restore restore
@@ -527,8 +593,9 @@ if defined?(RB::Saves)
         ok = rb_ext_saves_restore(path)
         if ok
           RB::HintManager.reset! if defined?(RB::HintManager)
-          RB::UI::Notify.clear_all if defined?(RB::UI::Notify)
-          RB::ExtState.load_for(path)
+          if defined?(RB::UI::Notify)
+            RB::UI::Notify.respond_to?(:clear_deferred) ? RB::UI::Notify.clear_deferred : RB::UI::Notify.clear_all
+          end
         else
           RB::ExtState.restore_mem(old_ext)
         end

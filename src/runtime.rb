@@ -1,5 +1,5 @@
 module RB
-  UI_VERSION = "0.4.2"
+  UI_VERSION = "1.0.0"
   @settings = {}
   if File.file?("Rainblood.ini")
     File.readlines("Rainblood.ini", encoding: "UTF-8").each do |l|
@@ -85,9 +85,9 @@ module RB
     @pressed && @pressed[vk - 112 + 58]
   end
 
-  def self.toast(msg, kind: nil, icon: nil, merge_key: nil, amount: nil)
+  def self.toast(msg, kind: nil, icon: nil, merge_key: nil, amount: nil, immediate: nil)
     if defined?(RB::UI::Notify)
-      RB::UI::Notify.push(msg, kind: kind, icon: icon, merge_key: merge_key, amount: amount)
+      RB::UI::Notify.push(msg, kind: kind, icon: icon, merge_key: merge_key, amount: amount, immediate: immediate)
       return
     end
     compact = msg.start_with?("已自动存档", "已快速存档")

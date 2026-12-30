@@ -1,25 +1,37 @@
-# 雨血：死镇 · v0.1 试玩版
+# 《雨血：死镇 Remastered》v1.0 正式版
 
-[下载 Windows x64 试玩版](https://github.com/waltermitty0816-maker/Rainblood-Workspace/releases/tag/v0.1) · [操作指南](docs/试玩指南.md) · [原版技术档案](技术档案.md)
+国产经典黑暗武侠 RPG《雨血：死镇》（RPG Maker XP / RGSS1）现代化复刻最终封版。基于 `mkxp-z` 运行时，在严格保持原版 843 个基础文件、剧情脚本、战斗数值与 12 段 Marshal 存档语义零破坏的前提下，完成全套水墨 UI 重制、统一字体与拟音、无剧透探索辅助及战术自动战斗升级。
 
-解压后运行 **Rainblood.exe**。启动器可以设置等比显示、键位、音量、字体和战斗演出速度。新游戏从“拔剑”进入，F1 回看对白，F5 快存，双按 F8 或 F9 读取自动档或快存。安装包的 Save 目录为空，首次运行时启动器会从本机 Windows 获取楷体或黑体。
+- [更新日志](CHANGELOG.md) · [项目总览](PROJECT.md) · [视觉审查记录](VISUAL_REVIEW.md) · [原版技术档案](技术档案.md)
 
-## 归档内容
+## 运行方式
 
-- [v0.1](https://github.com/waltermitty0816-maker/Rainblood-Workspace/releases/tag/v0.1) 保存本次试玩版、源码及测试。初版技术档案和原游戏基准保留在 `phase-1-baseline` 标签。
-- `src/` 包含中文启动器、默认设置和游戏增强脚本。`tools/` 包含构建与校验工具，`tests/` 保存游戏内测试驱动。
-- `Game/` 为 843 个文件的原版基准，含第一阶段已归档的两份旧存档。`baseline-sha256.csv` 记录其校验值。试玩包不包含个人存档或系统字体。
-- `docs/` 包含试玩指南、六章技术分析和数据索引。[第一阶段交接记录](HANDOFF.md) 反映改造前的状态。
+打开独立发行目录 `builds/Rainblood-v1.0`（或解压 `builds/Rainblood-v1.0.zip`），运行 **`Rainblood.exe`** 即可通过中文启动器配置并启动游戏（亦可直接运行 `Game.exe`）。
 
-本版已在 Windows 验证开场至教学战胜利回图、3 倍速配置的抽帧回归、115 项存档检查、两份旧档载入及地图渲染、基础改键与对白回看布局。尚未完整通关。
+- **显示与字体**：内置开源标准比例 **霞鹜文楷（LXGW WenKai v1.530，SIL OFL-1.1）**，0 缺字，默认启用 2× 高清 UI 渲染层（`1280×960` 锐利输出），支持自适应 / 1× / 2× / 3× / 全屏。
+- **常用快捷键**：`F1` 对白回看 · `F5` 快速存档 · `F6` 战斗自动/手操切换 · `F7` 战斗倍速 · `F8` 读取自动档 · `F9` 读取快速档 · 菜单内 `Q/W` 切换人物志与人物关系图谱。
+- **旧存档兼容**：完整支持读取原版 `Yuxue1_*.rxdata` 存档，自动按当前进度无剧透重建舆图、手记、人物志与线索档案。
 
-## 从归档恢复 Windows 构建
+## 核心特性总览（v0.1 → v1.0）
 
-运行游戏只需下载发行包。若要重建，解压发行包，将包内的 `Game.exe` 和 `mkxp-z-LICENSE.txt` 分别复制为 `work/phase2/engine/mkxp-z.x86_64.exe` 和 `work/phase2/engine/LICENSE.txt`。在装有楷体、黑体、Python 3.12 和 .NET Framework 的 Windows 电脑上，从仓库根目录运行以下 PowerShell 命令。
+1. **全套水墨 UI 重制**：重制标题、联合对白气泡与 F1 回看、战斗 HUD/选敌/血条/胜利结算/战败快照重挑战、江湖卷宗主菜单、人物状态、行囊背包、武学技能、兵甲对比、统一存读档（自动/快存/12 手动）与 3 页签 20 项游戏内设置（与 `Rainblood.exe` 双向同步 `Rainblood.ini`）。
+2. **无剧透探索与剧情辅助**：内置 29 张真实可玩地图手绘舆图、江湖手记、分阶段人物志、水墨人物关系图谱、线索案卷、探索出口微标及版本化伴生扩展存档（`.rbext.json` + 主副档同代原子 `.bak` 轮转）。
+3. **体验与战斗增强**：12 个自然器物/纸木拟音 UI 音效与独立音量控制；针对各敌群与 Boss 机制定制的战术自动战斗策略（`src/auto.rb`）；30 分钟正常渲染稳定性烤机零内存泄漏验证。
+
+## 仓库结构
+
+- `Game/`：843 个原版只读基准文件，`baseline-sha256.csv` 校验零变动。
+- `src/`：Ruby 游戏增强与 UI 模块（`src/ui/`、`src/data/`）、C# 中文启动器（`src/Launcher.cs`）与默认配置（`src/Rainblood.ini`）。
+- `assets/`：原创透明水墨 UI 素材（`assets/ui/`）、UI 拟音（`assets/audio/ui/`）、原始数据索引与主角“魂”HD 验证母版（`assets/hd/`）。
+- `vendor/fonts/lxgw-wenkai/`：随发行包附带的霞鹜文楷字体及 `OFL.txt` / `SOURCE.txt` 许可文件。
+- `tools/`、`tests/`：构建、校验与 11 套游戏内自动化回归测试套件。
+- `docs/`：设计规范、技术研究报告、测试验证报告与各阶段实机截图。
+
+## 从源码重建 Windows 发行版
+
+在装有 Python 3.12 与 .NET Framework 4.x 的 Windows 环境下，确保 `work/phase2/engine/mkxp-z.x86_64.exe` 与 `work/phase2/engine/LICENSE.txt`（对应 [mkxp-z a8f9d9e](https://github.com/mkxp-z/mkxp-z/tree/a8f9d9ee331034b7778d0f6c3a5603de8b87388f)）就位后，在仓库根目录执行：
 
 ```powershell
-python tools/build.py local-preview --modern --full
-./tools/build_launcher.ps1 -Destination builds/local-preview
+python tools/build.py Rainblood-v1.0 --modern --full
+./tools/build_launcher.ps1 -Destination builds/Rainblood-v1.0
 ```
-
-重建副本的启动器为 `builds/local-preview/Rainblood.exe`。运行时对应 [mkxp-z 源码版本 a8f9d9e](https://github.com/mkxp-z/mkxp-z/tree/a8f9d9ee331034b7778d0f6c3a5603de8b87388f)，许可文件随发行包提供。

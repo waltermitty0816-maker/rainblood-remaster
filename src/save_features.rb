@@ -40,14 +40,24 @@ module RB
       old_count = $game_system.save_count
       old_magic = $game_system.magic_number
       stage, backup = path + ".new", path + ".bak"
+      sidecar_tmp = nil
+      has_ext = defined?(RB::ExtState)
       Dir.mkdir(BBS_66RPG_DIR) unless File.directory?(BBS_66RPG_DIR)
       File.open(stage, "wb") do |io|
-        Scene_Save.new.write_save_data(io)
+        if has_ext
+          RB::ExtState.with_suppressed_sidecar { Scene_Save.new.write_save_data(io) }
+        else
+          Scene_Save.new.write_save_data(io)
+        end
         io.flush
       end
-      raise IOError unless valid?(stage)
+      raise IOError, "Primary staging validation failed" unless valid?(stage)
+
+      # CR-02：主档校验通过后先落盘并校验伴生 JSON .new，再同代轮转 .bak 与原子替换
+      sidecar_tmp = RB::ExtState.stage_sidecar(path) if has_ext
+      primary_valid = File.file?(path) && valid?(path)
       if File.file?(path)
-        if valid?(path)
+        if primary_valid
           File.delete(backup) if File.file?(backup)
           File.rename(path, backup)
         else
@@ -56,10 +66,19 @@ module RB
         end
       end
       File.rename(stage, path)
+      if has_ext && sidecar_tmp
+        RB::ExtState.commit_sidecar(path, sidecar_tmp, rotate_bak: primary_valid)
+        sidecar_tmp = nil
+      end
       true
     rescue StandardError
       $game_system.save_count = old_count
       $game_system.magic_number = old_magic
+      begin
+        File.delete(stage) if stage && File.file?(stage)
+      rescue StandardError
+      end
+      RB::ExtState.cleanup_stage_sidecar(sidecar_tmp) if has_ext && sidecar_tmp
       # A crash between renames also leaves a readable .bak for F8 / F9.
       begin
         File.rename(backup, path) if !File.exist?(path) && File.file?(backup)

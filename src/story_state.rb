@@ -1,5 +1,5 @@
 # frozen_string_literal: true
-# 《雨血：死镇 Remastered》v0.4.2 统一剧情状态机与无剧透提示解析器
+# 《雨血：死镇 Remastered》v0.4.3 统一剧情状态机与无剧透提示解析器
 # 严格遵循：
 #   1. 每条剧情提示、任务目标、人物志层级、线索均带完整可追溯数据依据；
 #   2. 严禁仅凭地图编号或访问顺序推断剧情进度；
@@ -72,14 +72,24 @@ module RB
         evidence: 'S021 景炀轩变故与雷当告诫完成、S023 客栈异变后'
       },
       {
+        id: 'Q_J05B', text: '搜寻影魅尸身寻回密信', stage: 'J05',
+        source_map: 28, source_event: 'M028E004P01', source_page: 1,
+        required_switches: [29], required_vars: {}, required_self_switches: [],
+        prereq_events: ['M028E004P01#707'],
+        complete_cond: { items_any: [37] },
+        invalidate_cond: { items_any: [37] },
+        priority: 64,
+        evidence: 'M028E004P01 战后置 S029，尚未取得 M028E019P02 物品37(密信)'
+      },
+      {
         id: 'Q_J06', text: '循林道深入青蛇屋方向', stage: 'J06',
         source_map: 28, source_event: 'M028E019P02', source_page: 2,
-        required_switches: [29], required_vars: {}, required_self_switches: [],
+        required_switches: [29], required_items: [37], required_vars: {}, required_self_switches: [],
         prereq_events: ['M028E004P01#707', 'M028E019P02#7'],
         complete_cond: { switches_any: [30, 31] },
         invalidate_cond: { switches_any: [31] },
         priority: 60,
-        evidence: 'S029 截获左殇密信(物品37)后'
+        evidence: '取得左殇密信(物品37)后方可离开树林南3前往青蛇屋'
       },
       {
         id: 'Q_J07', text: '探查青蛇屋迷宫机关', stage: 'J07',
@@ -152,6 +162,10 @@ module RB
           has_any = true
           ok &&= cond[:switches_all].all? { |s| sw?(s) }
         end
+        if cond[:items_all] && !cond[:items_all].empty?
+          has_any = true
+          ok &&= cond[:items_all].all? { |it| has_item?(it) }
+        end
         any_checks = []
         if cond[:switches_any] && !cond[:switches_any].empty?
           has_any = true
@@ -203,11 +217,13 @@ module RB
         exp = explored_maps || (defined?(RB::ExtState) ? RB::ExtState.explored_maps : [])
         # 在 M063/M062/M060 等启动/过场图且未探索任何可玩地图时，严禁提前解锁 J01
         RB::V04Data::JOURNAL.select do |j|
-          if j[:switches_all].empty?
-            j[:default_map].nil? || cur == j[:default_map] || exp.include?(j[:default_map])
-          else
-            j[:switches_all].all? { |s| RB::StoryState.sw?(s) }
-          end
+          sw_ok = if j[:switches_all].empty?
+                    j[:default_map].nil? || cur == j[:default_map] || exp.include?(j[:default_map])
+                  else
+                    j[:switches_all].all? { |s| RB::StoryState.sw?(s) }
+                  end
+          it_ok = j[:items_all].nil? || j[:items_all].empty? || j[:items_all].all? { |id| RB::StoryState.has_item?(id) }
+          sw_ok && it_ok
         end
       end
 
@@ -238,9 +254,31 @@ module RB
         RB::V04Data::CHARACTERS.each do |c|
           tier = character_tier(c, explored_maps: explored_maps)
           next if tier <= 0
-          out << { def: c, tier: tier, bios: c[:tiers].select { |t| t[:tier] <= tier } }
+          bios = c[:tiers].select { |t| t[:tier] <= tier }
+          cur_name = c[:name]
+          cur_title = c[:title]
+          cur_portrait = c[:portrait]
+          bios.each do |t|
+            cur_name = t[:name] if t.key?(:name)
+            cur_title = t[:title] if t.key?(:title)
+            cur_portrait = t[:portrait] if t.key?(:portrait)
+          end
+          out << { def: c, tier: tier, bios: bios, name: cur_name, title: cur_title, portrait: cur_portrait }
         end
         out
+      end
+
+      def display_name_for(char_id, explored_maps: nil)
+        return '' unless defined?(RB::V04Data)
+        c = RB::V04Data::CHARACTERS.find { |x| x[:id] == char_id }
+        return '' unless c
+        tier = character_tier(c, explored_maps: explored_maps)
+        cur_name = c[:name]
+        c[:tiers].each do |t|
+          break if t[:tier] > tier
+          cur_name = t[:name] if t.key?(:name)
+        end
+        cur_name
       end
 
       def unlocked_relationships(explored_maps: nil)
@@ -252,8 +290,13 @@ module RB
           next unless tiers[r[:a]].to_i > 0 && tiers[r[:b]].to_i > 0
           sw_all_ok = r[:switches].nil? || r[:switches].empty? || r[:switches].all? { |s| RB::StoryState.sw?(s) }
           sw_any_ok = r[:switches_any].nil? || r[:switches_any].empty? || r[:switches_any].any? { |s| RB::StoryState.sw?(s) }
-          next unless sw_all_ok && sw_any_ok
-          up = !r[:up_switches].empty? && r[:up_switches].all? { |s| RB::StoryState.sw?(s) }
+          it_all_ok = r[:items_all].nil? || r[:items_all].empty? || r[:items_all].all? { |it| RB::StoryState.has_item?(it) }
+          next unless sw_all_ok && sw_any_ok && it_all_ok
+          has_up_sw = r[:up_switches] && !r[:up_switches].empty?
+          has_up_it = r[:up_items] && !r[:up_items].empty?
+          up = (has_up_sw || has_up_it) &&
+               (!has_up_sw || r[:up_switches].all? { |s| RB::StoryState.sw?(s) }) &&
+               (!has_up_it || r[:up_items].all? { |it| RB::StoryState.has_item?(it) })
           out << {
             id: r[:id], a: r[:a], b: r[:b], kind: r[:kind],
             label: (up && r[:up_label]) ? r[:up_label] : r[:label],

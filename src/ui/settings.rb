@@ -68,7 +68,7 @@ module RB
         'MoveKeys' => 'WSAD', 'ActionKey' => 'E', 'BGM' => '80', 'SE' => '90',
         'BGSVol' => '85', 'BattleSEVol' => '100', 'UISeVol' => '90', 'UISeStyle' => 'immersive',
         'FontSize' => 'standard', 'DialogueLayout' => 'smart', 'PortraitSize' => 'standard',
-        'DialogueAlpha' => '86', 'StoryHintMode' => 'brief', 'Mouse' => '1',
+        'DialogueAlpha' => '75', 'StoryHintMode' => 'brief', 'Mouse' => '1',
         'UIAnim' => '1', 'TextSpeed' => '0', 'AutoDialogue' => '0',
         'DefaultAutoBattle' => '0', 'ShakeStrength' => '100', 'EnvFx' => 'high'
       }.freeze
@@ -167,7 +167,7 @@ module RB
         DEFAULTS.each { |k, v| RB.set_setting(k, v) }
         RB::UI::Type.clear_cache
         RB.screen if RB.respond_to?(:screen)
-        RB::FX.reload if defined?(RB::FX)
+        RB::FX.reload(reset_session: true) if defined?(RB::FX)
         RB::UI::Audio.reload if defined?(RB::UI::Audio)
         Graphics.show_cursor = RB.option('Mouse', true)
         RB.save_settings
@@ -305,7 +305,7 @@ module RB
             @index = i
             if %i[bgm bgs bse use dalpha].include?(key) && mx.between?(@w - 146, @w - 62)
               if key == :dalpha
-                pct = (55 + ((mx - (@w - 144)) / 80.0) * 40).round.clamp(55, 95)
+                pct = (45 + ((mx - (@w - 144)) / 80.0) * 50).round.clamp(45, 95)
                 RB.set_setting('DialogueAlpha', pct.to_s)
                 play_cursor(:mouse)
                 redraw
@@ -340,7 +340,7 @@ module RB
       def set_volume_pct(key, pct)
         ini_k = { bgm: 'BGM', bgs: 'BGSVol', bse: 'BattleSEVol', use: 'UISeVol' }[key]
         RB.set_setting(ini_k, pct.to_s)
-        RB::FX.reload if defined?(RB::FX)
+        RB::FX.reload(reset_session: true) if defined?(RB::FX)
         RB::UI::Audio.reload if defined?(RB::UI::Audio)
         if key == :bgm && $game_system && $game_system.playing_bgm
           $game_system.bgm_play($game_system.playing_bgm)
@@ -372,7 +372,7 @@ module RB
           idx = PSIZES.index(RB.setting('PortraitSize', 'standard')) || 1
           RB.set_setting('PortraitSize', PSIZES[(idx + dir) % PSIZES.size])
         when :dalpha
-          v = (RB.setting('DialogueAlpha', '86').to_i + dir * 5).clamp(55, 95)
+          v = (RB.setting('DialogueAlpha', '75').to_i + dir * 5).clamp(45, 95)
           RB.set_setting('DialogueAlpha', v.to_s)
         when :hmode
           idx = HMODES.index(RB.setting('StoryHintMode', 'brief')) || 1
@@ -409,14 +409,17 @@ module RB
         when :bspd
           v = ((RB.setting('BattleSpeed', '1').to_i - 1 + dir) % 3) + 1
           RB.set_setting('BattleSpeed', v.to_s)
-          RB::FX.speed = v if defined?(RB::FX)
+          if defined?(RB::FX)
+            RB::FX.reset_session_speed! if RB::FX.respond_to?(:reset_session_speed!)
+            RB::FX.speed = v
+          end
         when :dauto
           RB.set_setting('DefaultAutoBattle', RB.option('DefaultAutoBattle', false) ? '0' : '1')
         when :asave
           RB.set_setting('AutoSave', RB.option('AutoSave', true) ? '0' : '1')
         when :run
           RB.set_setting('AlwaysRun', RB.option('AlwaysRun', false) ? '0' : '1')
-          RB::FX.reload if defined?(RB::FX)
+          RB::FX.reload(reset_session: true) if defined?(RB::FX)
         when :mouse
           nv = RB.option('Mouse', true) ? '0' : '1'
           RB.set_setting('Mouse', nv)
@@ -458,7 +461,7 @@ module RB
         b = @sp.bitmap
         b.clear
         t = RB::UI::Theme
-        Draw.ink_wash(b, 0, 0, @w, @h, alpha: 244, accent: :top, torn: true)
+        Draw.ink_wash(b, 0, 0, @w, @h, alpha: 216, accent: :top, torn: true)
         Type.draw(b, 20, 16, 176, 30, '卷宗 · 游戏设置', 0, size: 21, role: :title, color: t::PAPER_BRIGHT)
         Type.draw(b, 196, 22, @w - 214, 20, '与启动器同步', 2, size: 12, role: :caption, color: t::PAPER_DIM)
 
@@ -490,8 +493,8 @@ module RB
 
           if %i[bgm bgs bse use dalpha].include?(key)
             if key == :dalpha
-              raw = RB.setting('DialogueAlpha', '86').to_i.clamp(55, 95)
-              frac = (raw - 55) / 40.0
+              raw = RB.setting('DialogueAlpha', '75').to_i.clamp(45, 95)
+              frac = (raw - 45) / 50.0
               disp = "#{raw}%"
             else
               ini_k, dflt = { bgm: ['BGM', '80'], bgs: ['BGSVol', '85'], bse: ['BattleSEVol', '100'], use: ['UISeVol', '90'] }[key]

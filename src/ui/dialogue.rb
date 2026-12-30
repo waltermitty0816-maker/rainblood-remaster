@@ -229,7 +229,7 @@ module RB
       LINE_H     = 26
       CHOICE_H   = 28
       FONT_SIZE  = 18
-      PORTRAIT_GAP = 2
+      PORTRAIT_GAP = 0
 
       @size_cache = {}
       @last_group_state = nil
@@ -252,8 +252,8 @@ module RB
       end
 
       def self.backdrop_alpha
-        pct = defined?(RB) && RB.respond_to?(:setting) ? RB.setting('DialogueAlpha', '86').to_i : 86
-        (pct.clamp(55, 95) * 255 / 100.0).round.clamp(140, 242)
+        pct = defined?(RB) && RB.respond_to?(:setting) ? RB.setting('DialogueAlpha', '75').to_i : 75
+        (pct.clamp(45, 95) * 255 / 100.0).round.clamp(110, 245)
       end
 
       # 读取真实头像宽高比并按 PortraitSize 等比缩放，绝不拉伸人物面部
@@ -364,15 +364,16 @@ module RB
         b
       end
 
-      # 水墨渐隐背景：严格绘制在 [x, y, w, h] 内（零负边距外溢），按 DialogueAlpha 调节透明度
-      def self.draw_bubble_backdrop(panel_sp, x, y, w, h, book_mode: false)
+      # 水墨渐隐背景：严格绘制在 [x, y, w, h] 内（零负边距外溢），按 DialogueAlpha 调节透明度（书籍模式同样响应！）
+      def self.draw_bubble_backdrop(panel_sp, x, y, w, h, book_mode: false, portrait_side: nil)
+        alpha = backdrop_alpha
         if book_mode
-          panel_sp.set(x, y, w, h, bg: Theme::INK_PANEL_SOLID, corners: true, accent: :top)
+          book_alpha = [alpha + 8, 242].min
+          panel_sp.set(x, y, w, h, bg: Theme.with_alpha(Theme::INK_BASE, book_alpha), corners: true, accent: :top)
           b = panel_sp.sprite.bitmap
           Draw.ink_divider(b, 18, h - 8, [w - 36, 16].max, 180)
           return
         end
-        alpha = backdrop_alpha
         bw = [w, 16].max
         bh = [h, 16].max
         sp = panel_sp.sprite
@@ -385,9 +386,13 @@ module RB
           sp.bitmap.clear
         end
         b = sp.bitmap
-        # 渐隐墨色底略微内收，无生硬矩形边框且绝不外溢安全区（去除悬浮孤线）
-        Draw.ink_wash(b, 2, 4, [bw - 4, 12].max, [bh - 8, 12].max, alpha: alpha, accent: :none, torn: true)
-        Draw.fade_edges(b, 12, 7)
+        # 贴近头像一侧收紧留白与渐隐（消除气泡与头像间的透明空缝），自由侧保留柔和墨雾散边
+        in_l = (portrait_side == :left) ? 0 : 2
+        in_r = (portrait_side == :right) ? 0 : 2
+        Draw.ink_wash(b, in_l, 4, [bw - in_l - in_r, 12].max, [bh - 8, 12].max, alpha: alpha, accent: :none, torn: true)
+        ex_l = (portrait_side == :left) ? 3 : 10
+        ex_r = (portrait_side == :right) ? 3 : 10
+        Draw.fade_edges(b, ex_l, 7, ex_right: ex_r)
         sp.visible = true
       end
 
@@ -648,8 +653,16 @@ class Window_FukiMessage < Window_Selectable
     choices_h = @rb_choice_lines.size * choice_h
     num_h = $game_temp.num_input_variable_id.to_i > 0 ? 34 : 0
 
-    # 内容驱动紧凑最小宽度（彻底移除旧版 420px 强制巨幅框）
-    min_w = @rb_book_mode ? 480 : (@rb_choice_lines.empty? ? 92 : 132)
+    # 内容驱动紧凑最小宽度（FB-06：纯短选项书籍如《黑伤武学》不再强制撑到 480px）
+    min_w = if @rb_book_mode
+              if !@rb_prompt_lines.empty? && (@rb_prompt_lines.size >= 3 || max_line_w >= 300)
+                460
+              else
+                180
+              end
+            else
+              @rb_choice_lines.empty? ? 92 : 132
+            end
     win_w = [max_line_w + pad_x * 2 + 10, min_w].max
     max_win_w = @rb_book_mode ? 548 : (@rb_has_portrait ? 416 : 460)
     win_w = [win_w, max_win_w].min
@@ -699,7 +712,9 @@ class Window_FukiMessage < Window_Selectable
     self.back_opacity = 0
 
     # 绘制严格受限于 wr 内的水墨渐隐底
-    RB::UI::DialogueHelper.draw_bubble_backdrop(@rb_bg, self.x, self.y, width, height, book_mode: @rb_book_mode)
+    RB::UI::DialogueHelper.draw_bubble_backdrop(@rb_bg, self.x, self.y, width, height,
+                                                book_mode: @rb_book_mode,
+                                                portrait_side: (@rb_has_portrait ? @rb_portrait_side : nil))
 
     # 绘制尾巴与头像/名字牌
     setup_tail_sprite
@@ -885,7 +900,7 @@ class Window_FukiMessage < Window_Selectable
         @rb_choice_hl.bitmap = RB::UI::HiRes.bitmap(cw, ch)
         RB::UI::Draw.brush_focus(@rb_choice_hl.bitmap, 0, 0, cw, ch, scar_w: [cw * 0.24, 48].min.round)
       end
-      @rb_choice_hl.x = self.x + 10
+      @rb_choice_hl.x = self.x + (@rb_book_mode ? 14 : 10)
       @rb_choice_hl.y = self.y + 16 + @rb_choice_ys[@index] + 2
       @rb_choice_hl.opacity = self.contents_opacity
       @rb_choice_hl.visible = self.visible
@@ -1425,7 +1440,7 @@ class Window_Message < Window_Selectable
         @rb_choice_hl.bitmap = RB::UI::HiRes.bitmap(cw, ch)
         RB::UI::Draw.brush_focus(@rb_choice_hl.bitmap, 0, 0, cw, ch, scar_w: [cw * 0.24, 48].min.round)
       end
-      @rb_choice_hl.x = self.x + 10
+      @rb_choice_hl.x = self.x + (@rb_book_mode ? 14 : 10)
       @rb_choice_hl.y = self.y + 16 + @rb_choice_ys[@index] + 2
       @rb_choice_hl.opacity = self.contents_opacity
       @rb_choice_hl.visible = self.visible

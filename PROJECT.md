@@ -8,10 +8,11 @@
 - **v0.6-preview**：克制的水墨动态雨景、雾气、局部光影与环境音频过渡样板。
 
 ## 2. 当前基线与运行环境
+- **项目状态**：**`v1.0.0` 正式封版结项**（原规划 `v0.5` 全量美术批量高清化与 `v0.6` 动态环境按方案 A 终止推进，仅归档已完成技术验证报告与主角“魂”验证母版）。
 - **原版只读基准**：`Game/`（843 个文件，校验清单 `baseline-sha256.csv`）。
 - **运行引擎**：`mkxp-z`（固定版本 `a8f9d9ee331034b7778d0f6c3a5603de8b87388f`，Ruby 3.1.3，RGSS1，ANGLE D3D11）。
-- **当前稳定基线**：`v0.3.0-alpha1`（分支 `phase-3/v0.3`，逻辑画布 `640×480`，`enableHires=False`，`smoothScaling=3` Lanczos3，`fontHinting=0`，`vsync=True`）。
-- **既有构建归档**：`builds/Rainblood-v0.1`、`Rainblood-v0.2`、`Rainblood-v0.2.1`、`Rainblood-v0.3-alpha1`。
+- **最终稳定版本**：`v1.0.0`（逻辑画布 `640×480`，2× HiRes UI 渲染层 `1280×960` + `34×34 GLScissorBox` 探针，统一霞鹜文楷 `LXGW WenKai v1.530`，`vsync=True`）。
+- **最终发行交付**：`builds/Rainblood-v1.0/` 与 `builds/Rainblood-v1.0.zip`（历史构建 `v0.1`～`v0.4.3-Auto` 均完整保留零改动）。
 
 ## 3. 核心目录结构
 - `Game/`：原版只读基准，严禁改动。

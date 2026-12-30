@@ -27,7 +27,18 @@ module RB
         unless cached && !cached.disposed?
           cached = Bitmap.new(w, h)
           base_c = Theme::INK_BASE
-          ink_alpha = torn ? [alpha - 12, 180].max : alpha
+          if torn && (tile = Assets.get("textures/ink_paper_tile.png"))
+            # FB-06：消除 180 硬下限，按 alpha 合成公式反解底层墨色不透明度，
+            # 确保 center composite alpha 严格匹配请求值 alpha（实测 ink_paper_tile 均值 alpha ≈ 214/255）
+            tile_op = (alpha * 0.24).round.clamp(10, 62)
+            a_tile = (tile_op / 255.0) * (214.0 / 255.0)
+            a_target = alpha.clamp(0, 255) / 255.0
+            ink_alpha = (((a_target - a_tile) / [1.0 - a_tile, 0.05].max) * 255.0).round.clamp(0, 255)
+          else
+            tile = nil
+            tile_op = 0
+            ink_alpha = alpha.clamp(0, 255)
+          end
           edge_h = [h / 6, 8].min
           edge_w = [w / 10, 10].min
           cached.fill_rect(edge_w, edge_h, [w - edge_w * 2, 1].max, [h - edge_h * 2, 1].max,
@@ -45,7 +56,7 @@ module RB
             cached.fill_rect(w - 1 - i, edge_h, 1, [h - edge_h * 2, 1].max, col)
           end
 
-          if torn && (tile = Assets.get("textures/ink_paper_tile.png"))
+          if tile && tile_op > 0
             tmp = Bitmap.new(w, h)
             begin
               tx = 0
@@ -54,7 +65,7 @@ module RB
                 while ty < h
                   cw = [tile.width, w - tx].min
                   ch = [tile.height, h - ty].min
-                  tmp.blt(tx, ty, tile, Rect.new(0, 0, cw, ch), [alpha - 45, 165].min)
+                  tmp.blt(tx, ty, tile, Rect.new(0, 0, cw, ch), tile_op)
                   ty += tile.height
                 end
                 tx += tile.width
@@ -86,7 +97,7 @@ module RB
         bmp.blt(x, y, cached, Rect.new(0, 0, w, h))
       end
 
-      def self.fade_edges(bmp, ex, ey)
+      def self.fade_edges(bmp, ex, ey, ex_right: nil)
         return unless bmp && !bmp.disposed?
         src = (bmp.respond_to?(:hires) && bmp.hires && !bmp.hires.disposed?) ? bmp.hires : bmp
         return unless src.respond_to?(:raw_data) && src.respond_to?(:raw_data=)
@@ -97,9 +108,10 @@ module RB
         return unless raw && raw.bytesize == expected
         sc_x = w.to_f / [bmp.width, 1].max
         sc_y = h.to_f / [bmp.height, 1].max
-        ex_s = (ex * sc_x).round.clamp(0, w / 2)
+        ex_l = (ex * sc_x).round.clamp(0, w / 2)
+        ex_r = ((ex_right.nil? ? ex : ex_right) * sc_x).round.clamp(0, w / 2)
         ey_s = (ey * sc_y).round.clamp(0, h / 2)
-        return if ex_s <= 0 && ey_s <= 0
+        return if ex_l <= 0 && ex_r <= 0 && ey_s <= 0
         buf = raw.dup
         row_stride = w * 4
         ey_s.times do |y|
@@ -115,16 +127,20 @@ module RB
             buf.setbyte(i2, (a2 * sc).to_i) if a2 > 0
           end
         end
-        ex_s.times do |x|
-          sc = (x + 1).to_f / (ex_s + 1)
+        ex_l.times do |x|
+          sc = (x + 1).to_f / (ex_l + 1)
           x_l = x * 4 + 3
-          x_r = (w - 1 - x) * 4 + 3
           (ey_s...(h - ey_s)).each do |y|
-            row = y * row_stride
-            i1 = row + x_l
+            i1 = y * row_stride + x_l
             a1 = buf.getbyte(i1)
             buf.setbyte(i1, (a1 * sc).to_i) if a1 > 0
-            i2 = row + x_r
+          end
+        end
+        ex_r.times do |x|
+          sc = (x + 1).to_f / (ex_r + 1)
+          x_r = (w - 1 - x) * 4 + 3
+          (ey_s...(h - ey_s)).each do |y|
+            i2 = y * row_stride + x_r
             a2 = buf.getbyte(i2)
             buf.setbyte(i2, (a2 * sc).to_i) if a2 > 0
           end
@@ -160,19 +176,19 @@ module RB
         bmp.blt(x, y, cached, Rect.new(0, 0, w, h))
       end
 
-      # 干笔飞白分隔线（两端自然渐隐收笔，杜绝硬切齐边；缓存复用免逐像素回读）
-      def self.ink_divider(bmp, x, y, w, opacity = 220)
+      # 干笔飞白分隔线（FB-07：纤细 4px 画布居中笔锋，两端自然渐隐收笔，杜绝深灰矩形带）
+      def self.ink_divider(bmp, x, y, w, opacity = 205)
         return if w <= 4
         tex = Assets.get("brushes/ink_divider.png")
         if tex && !tex.disposed?
           if w <= 36
-            Assets.blit_fit(bmp, x, y, w, 6, "brushes/ink_divider.png", opacity)
+            Assets.blit_fit(bmp, x, y + 1, w, 4, "brushes/ink_divider.png", opacity)
           else
             key = [w, opacity]
             cached = @ink_divider_cache[key]
             unless cached && !cached.disposed?
-              cached = Bitmap.new(w, 6)
-              cached.stretch_blt(Rect.new(0, 0, w, 6), tex, Rect.new(0, 0, tex.width, tex.height), opacity)
+              cached = Bitmap.new(w, 4)
+              cached.stretch_blt(Rect.new(0, 0, w, 4), tex, Rect.new(0, 0, tex.width, tex.height), opacity)
               fade_edges(cached, [w / 6, 22].min, 0)
               if @ink_divider_order.size >= 24
                 old_k = @ink_divider_order.shift
@@ -182,7 +198,7 @@ module RB
               @ink_divider_cache[key] = cached
               @ink_divider_order << key
             end
-            bmp.blt(x, y, cached, Rect.new(0, 0, w, 6))
+            bmp.blt(x, y + 1, cached, Rect.new(0, 0, w, 4))
           end
           return
         end
@@ -586,7 +602,7 @@ module RB
       def redraw
         b = @box.bitmap
         b.clear
-        Draw.ink_wash(b, 0, 0, @w, @h, alpha: 238, accent: :top, torn: true)
+        Draw.ink_wash(b, 0, 0, @w, @h, alpha: 210, accent: :top, torn: true)
         Type.draw(b, 26, 16, @w - 52, 28, @title, 0, size: 22, role: :inscription, color: Theme::PAPER_BRIGHT)
         Draw.ink_divider(b, 24, 48, @w - 48)
         Type.draw(b, 26, 58, @w - 52, 42, @message, 0, size: Type::UI, role: :body, color: Theme::PAPER_WHITE)

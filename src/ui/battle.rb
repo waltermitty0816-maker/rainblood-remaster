@@ -89,13 +89,13 @@ module RB
         update_mouse
       end
 
-      def dispose
+  def dispose
         return unless @sp && !@sp.disposed?
         @sp.bitmap.dispose if @sp.bitmap && !@sp.bitmap.disposed?
         @sp.dispose
       end
 
-      def disposed?
+  def disposed?
         !@sp || @sp.disposed?
       end
 
@@ -297,7 +297,7 @@ class Window_BattleStatus < Window_Base
 
     # 题字姓名、等级、关键状态微印
     RB::UI::Type.draw(b, 78, 3, 54, 28, actor.name, 0, size: 23, role: :inscription, color: t::PAPER_BRIGHT)
-    RB::UI::Type.draw(b, 110, 10, 50, 18, "Lv.#{actor.level}", 0, size: 12, role: :num, color: t::GOLD_MUTED)
+    RB::UI::Type.draw(b, 110, 10, 50, 18, "Lv.#{actor.level}", 0, size: 12, role: :num, color: t::GOLD_TEXT, shadow: true)
     bx = 160
     if @level_up_flags[0]
       bx += RB::UI::Draw.badge(b, bx, 8, '升级', active: true, color: t::GOLD_TEXT) + 4
@@ -319,9 +319,9 @@ class Window_BattleStatus < Window_Base
     RB::UI::Type.draw(b, 242, 36, 76, 18, "#{actor.hp}/#{actor.maxhp}", 2, size: 12, role: :num, color: hp_col)
 
     # 残剑杀气槽
-    sp_col = actor.sp <= actor.maxsp / 4 ? t::CRISIS_AMBER : t::PAPER_MUTED
+    sp_col = actor.sp <= actor.maxsp / 4 ? t::CRISIS_AMBER : t::PAPER_WHITE
     RB::UI::Draw.bar(b, 78, 62, 160, 10, @sp_smooth.current, trail_ratio: @sp_trail.current, style: :sp)
-    RB::UI::Type.draw(b, 242, 60, 76, 18, "#{actor.sp}/#{actor.maxsp}", 2, size: 12, role: :num, color: sp_col)
+    RB::UI::Type.draw(b, 242, 60, 76, 18, "#{actor.sp}/#{actor.maxsp}", 2, size: 12, role: :num, color: sp_col, shadow: true)
   end
 end
 
@@ -362,16 +362,24 @@ class Window_Help < Window_Base
       @rb_compact_mode = compact
       @text = nil
       @actor = nil
-      w = compact ? 340 : 456
-      h = compact ? 34 : 38
-      self.x = compact ? 130 : 12
-      self.y = compact ? 40 : 132
+      @actor_key = nil
+      w = compact ? 300 : 456
+      h = compact ? 30 : 38
+      self.x = compact ? 14 : 12
+      self.y = compact ? 10 : 132
       self.width = w
       self.height = h
       @rb_battle_sp.x = self.x
       @rb_battle_sp.y = self.y
       @rb_battle_sp.bitmap.dispose if @rb_battle_sp.bitmap && !@rb_battle_sp.bitmap.disposed?
       @rb_battle_sp.bitmap = RB::UI::HiRes.bitmap(w, h)
+    end
+  end
+
+  def visible=(v)
+    super(v)
+    if @rb_battle_sp && !@rb_battle_sp.disposed?
+      @rb_battle_sp.visible = (!!v && (!@text.to_s.empty? || !@actor.nil?))
     end
   end
 
@@ -387,16 +395,23 @@ class Window_Help < Window_Base
   alias rb_ui_help_set_text set_text
   def set_text(text, align = 0)
     if @rb_battle_sp && !@rb_battle_sp.disposed?
+      tstr = text.to_s
+      if tstr.strip.empty?
+        @text = nil; @actor = nil; @actor_key = nil
+        self.visible = false
+        @rb_battle_sp.visible = false
+        return
+      end
       rb_sync_help_geom
-      if text != @text || align != @align
+      if tstr != @text || align != @align
         b = @rb_battle_sp.bitmap
         b.clear
         w, h = b.width, b.height
-        RB::UI::Draw.ink_wash(b, 0, 0, w, h, alpha: 215, accent: :top)
+        RB::UI::Draw.ink_wash(b, 0, 0, w, h, alpha: 196, accent: :top)
         eff_align = @rb_compact_mode ? 1 : align
-        RB::UI::Type.draw(b, 16, (h - 22) / 2, w - 32, 22, text.to_s, eff_align,
+        RB::UI::Type.draw(b, 16, (h - 22) / 2, w - 32, 22, tstr, eff_align,
                           size: 15, role: :body, color: RB::UI::Theme::PAPER_WHITE)
-        @text = text; @align = align; @actor = nil
+        @text = tstr; @align = align; @actor = nil; @actor_key = nil
       end
       self.visible = true
       @rb_battle_sp.visible = true
@@ -405,21 +420,53 @@ class Window_Help < Window_Base
     end
   end
 
+  # FB-02 方案 A：战斗选敌期间隐藏顶部冗余 Window_Help，由聚焦敌方血条直接承接敌名/状态/血量
+  alias rb_ui_help_set_enemy set_enemy
+  def set_enemy(enemy)
+    if @rb_battle_sp && !@rb_battle_sp.disposed? && $scene.is_a?(Scene_Battle)
+      @text = nil
+      @actor = nil
+      @actor_key = nil
+      self.visible = false
+      @rb_battle_sp.visible = false
+    else
+      rb_ui_help_set_enemy(enemy)
+    end
+  end
+
   alias rb_ui_help_set_actor set_actor
   def set_actor(actor)
     if @rb_battle_sp && !@rb_battle_sp.disposed?
       rb_sync_help_geom
-      if actor != @actor
+      single_party = $scene.is_a?(Scene_Battle) && $game_party && $game_party.actors.size <= 1
+      act_name = nil
+      if single_party
+        ab = $scene.instance_variable_get(:@active_battler)
+        ca = ab && ab.respond_to?(:current_action) ? ab.current_action : nil
+        if ca
+          if ca.kind == 1 && ca.skill_id.to_i > 0 && $data_skills[ca.skill_id]
+            act_name = $data_skills[ca.skill_id].name
+          elsif ca.kind == 2 && ca.item_id.to_i > 0 && $data_items[ca.item_id]
+            act_name = $data_items[ca.item_id].name
+          end
+        end
+      end
+      key = single_party ? [:single, actor, act_name] : [:multi, actor]
+      if key != @actor_key
         b = @rb_battle_sp.bitmap
         b.clear
         t = RB::UI::Theme
         w, h = b.width, b.height
-        RB::UI::Draw.ink_wash(b, 0, 0, w, h, alpha: 215, accent: :top)
-        st = make_battler_state_text(actor, 140, true)
-        txt = "#{actor.name}   #{st}   生命 #{actor.hp}/#{actor.maxhp}   杀气 #{actor.sp}/#{actor.maxsp}"
-        RB::UI::Type.draw(b, 16, (h - 22) / 2, w - 32, 22, txt, 1,
-                          size: 15, role: :body, color: t::PAPER_WHITE)
-        @actor = actor; @text = nil
+        RB::UI::Draw.ink_wash(b, 0, 0, w, h, alpha: 196, accent: :top)
+        txt = if single_party
+                act_name ? "施展【#{act_name}】· 对象：#{actor.name}" : "选定对象：#{actor.name}"
+              else
+                st = make_battler_state_text(actor, 140, true)
+                "#{actor.name}   #{st}   生命 #{actor.hp}/#{actor.maxhp}   杀气 #{actor.sp}/#{actor.maxsp}"
+              end
+        RB::UI::Type.draw(b, 14, (h - 22) / 2, w - 28, 22, txt, 1,
+                          size: single_party ? 13 : 15, role: :body, color: t::PAPER_WHITE)
+        @actor = actor; @actor_key = key; @text = nil
       end
       self.visible = true
       @rb_battle_sp.visible = true
@@ -431,7 +478,7 @@ class Window_Help < Window_Base
   alias rb_ui_help_update update
   def update
     rb_ui_help_update
-    @rb_battle_sp.visible = self.visible if @rb_battle_sp && !@rb_battle_sp.disposed?
+    @rb_battle_sp.visible = (self.visible && (!@text.to_s.empty? || !@actor.nil?)) if @rb_battle_sp && !@rb_battle_sp.disposed?
   end
 end
 
@@ -444,7 +491,7 @@ class Window_Skill < Window_Selectable
       self.opacity = 0; self.back_opacity = 0; self.z = 9999
       @rb_bg = RB::UI::PanelSprite.new(self.z - 2)
       @rb_bg.set(self.x, self.y, self.width, self.height,
-                 bg: RB::UI::Theme.with_alpha(RB::UI::Theme::INK_BASE, 236), corners: true, accent: :top)
+                 bg: RB::UI::Theme.with_alpha(RB::UI::Theme::INK_BASE, 202), corners: true, accent: :top)
       @rb_hl = Sprite.new; @rb_hl.z = self.z - 1
       @rb_hl.bitmap = RB::UI::HiRes.bitmap(210, 30)
       RB::UI::Draw.brush_focus(@rb_hl.bitmap, 0, 0, 210, 30, scar_w: 64)
@@ -471,7 +518,7 @@ class Window_Skill < Window_Selectable
     skill = @data[index]
     usable = @actor.skill_can_use?(skill.id)
     col = usable ? RB::UI::Theme::PAPER_WHITE : RB::UI::Theme::PAPER_DIM
-    sp_col = usable ? RB::UI::Theme::GOLD_MUTED : RB::UI::Theme::PAPER_DIM
+    sp_col = usable ? RB::UI::Theme::GOLD_TEXT : RB::UI::Theme::PAPER_DIM
     x = 2 + index % 2 * 212
     y = index / 2 * 32
     bitmap = RPG::Cache.icon(skill.icon_name)
@@ -496,6 +543,12 @@ class Window_Skill < Window_Selectable
     end
   end
 
+  def visible=(v)
+    super(v)
+    @rb_bg.visible = !!v if @rb_bg && !@rb_bg.disposed?
+    @rb_hl.visible = (!!v && @index >= 0 && @item_max.to_i > 0) if @rb_hl && !@rb_hl.disposed?
+  end
+
   alias rb_ui_skill_update update
   def update
     rb_ui_skill_update
@@ -513,12 +566,42 @@ class Window_Item < Window_Selectable
       self.opacity = 0; self.back_opacity = 0; self.z = 9999
       @rb_bg = RB::UI::PanelSprite.new(self.z - 2)
       @rb_bg.set(self.x, self.y, self.width, self.height,
-                 bg: RB::UI::Theme.with_alpha(RB::UI::Theme::INK_BASE, 236), corners: true, accent: :top)
+                 bg: RB::UI::Theme.with_alpha(RB::UI::Theme::INK_BASE, 202), corners: true, accent: :top)
       @rb_hl = Sprite.new; @rb_hl.z = self.z - 1
       @rb_hl.bitmap = RB::UI::HiRes.bitmap(210, 30)
       RB::UI::Draw.brush_focus(@rb_hl.bitmap, 0, 0, 210, 30, scar_w: 64)
       refresh
-      self.index = 0
+      self.index = @item_max > 0 ? 0 : -1
+    end
+  end
+
+  def visible=(v)
+    super(v)
+    @rb_bg.visible = !!v if @rb_bg && !@rb_bg.disposed?
+    @rb_hl.visible = (!!v && @index >= 0 && @item_max.to_i > 0) if @rb_hl && !@rb_hl.disposed?
+  end
+
+  alias rb_ui_item_refresh refresh
+  def refresh
+    rb_ui_item_refresh
+    if $game_temp && $game_temp.in_battle && @rb_bg && @data
+      if @data.empty?
+        # P2-9：空道具面板收束为单行紧凑墨带，避免大面积空黑框（原版 refresh 在 @item_max==0 时将 contents 置 nil）
+        self.height = 68
+        @rb_bg.set(self.x, self.y, self.width, 68,
+                   bg: RB::UI::Theme.with_alpha(RB::UI::Theme::INK_BASE, 202), corners: true, accent: :top)
+        self.contents.dispose if self.contents && !self.contents.disposed?
+        self.contents = RB::UI::HiRes.bitmap([self.width - 32, 1].max, [self.height - 32, 1].max)
+        RB::UI::Type.draw(self.contents, 0, 4, self.contents.width, 26, '行囊中暂无战斗可用器物', 1,
+                          size: 14, role: :body, color: RB::UI::Theme::PAPER_DIM)
+        self.index = -1
+      else
+        if self.height != 196
+          self.height = 196
+          @rb_bg.set(self.x, self.y, self.width, 196,
+                     bg: RB::UI::Theme.with_alpha(RB::UI::Theme::INK_BASE, 202), corners: true, accent: :top)
+        end
+      end
     end
   end
 
@@ -633,6 +716,11 @@ class Arrow_Enemy < Arrow_Base
     super(viewport)
   end
 
+  def visible=(v)
+    super(v)
+    @rb_foot_arc.visible = !!v if @rb_foot_arc && !@rb_foot_arc.disposed?
+  end
+
   def dispose
     if @rb_foot_arc && !@rb_foot_arc.disposed?
       @rb_foot_arc.bitmap.dispose if @rb_foot_arc.bitmap && !@rb_foot_arc.bitmap.disposed?
@@ -701,6 +789,11 @@ class Arrow_Enemy < Arrow_Base
       # 屏蔽底部指令区 / 右上 F6/F7 区点击穿透
       over_hud = (my >= 382) || (mx >= 394 && my <= 64)
       unless over_hud
+        # 鼠标移动后释放滚轮锁定，恢复正常悬停/拾取
+        if @rb_wheel_pos && (Input.rb_mouse[2] || (mx - @rb_wheel_pos[0]).abs > 2 || (my - @rb_wheel_pos[1]).abs > 2)
+          @rb_wheel_pos = nil
+        end
+
         # 鼠标滚轮切换重叠目标
         sv = Input.respond_to?(:scroll_v) ? Input.scroll_v.to_i : 0
         if sv != 0
@@ -711,6 +804,7 @@ class Arrow_Enemy < Arrow_Base
             if picked && picked.troop_index != @index
               play_cur.call(:mouse)
               @index = picked.troop_index
+              @rb_wheel_pos = [mx, my]
               RB::UI::BattleSpatial.last_target_enemy_idx = @index
               RB::BattleAudit.record(:wheel_select, { troop_index: @index }) if defined?(RB::BattleAudit)
             end
@@ -725,16 +819,28 @@ class Arrow_Enemy < Arrow_Base
           if @index != real_idx && Input.rb_mouse[2]
             play_cur.call(:hover)
             @index = real_idx
+            @rb_wheel_pos = nil
             RB::UI::BattleSpatial.last_target_enemy_idx = real_idx
             RB::BattleAudit.record(:mouse_hover, { kind: kind, troop_index: real_idx, sprite_index: view.sprite_index }) if defined?(RB::BattleAudit)
           end
           if RB.mouse_click?
             RB.consume_click
-            @index = real_idx
-            RB::UI::BattleSpatial.last_target_enemy_idx = real_idx
-            RB::BattleAudit.record(:mouse_confirm, { kind: kind, troop_index: real_idx, sprite_index: view.sprite_index }) if defined?(RB::BattleAudit)
+            # CR-06：若刚刚滚轮切敌且鼠标未移走，同时当前 @index 仍位于此坐标命中栈中且未直接点到他人血条，保留滚轮选中目标！
+            keep_wheel = false
+            if @rb_wheel_pos && !(kind == :bar && real_idx != @index)
+              all_hits = RB::UI::BattleSpatial.all_at_mouse(ss, mx, my)
+              keep_wheel = all_hits.any? { |v| v.troop_index == @index }
+            end
+            unless keep_wheel
+              @index = real_idx
+            end
+            @rb_wheel_pos = nil
+            RB::UI::BattleSpatial.last_target_enemy_idx = @index
+            RB::BattleAudit.record(:mouse_confirm, { kind: keep_wheel ? :wheel_confirm : kind, troop_index: @index, sprite_index: view.sprite_index }) if defined?(RB::BattleAudit)
             Input.rb_emit_c
           end
+        elsif RB.mouse_click? && @rb_wheel_pos
+          @rb_wheel_pos = nil
         end
       end
     end
@@ -789,6 +895,19 @@ class Arrow_Enemy < Arrow_Base
 end
 
 class Arrow_Actor < Arrow_Base
+  def visible=(v)
+    super(v)
+    @rb_foot_arc.visible = !!v if @rb_foot_arc && !@rb_foot_arc.disposed?
+  end
+
+  def dispose
+    if @rb_foot_arc && !@rb_foot_arc.disposed?
+      @rb_foot_arc.bitmap.dispose if @rb_foot_arc.bitmap && !@rb_foot_arc.bitmap.disposed?
+      @rb_foot_arc.dispose
+    end
+    super
+  end
+
   def update
     super
     if Input.repeat?(Input::RIGHT) || Input.repeat?(Input::DOWN)
@@ -802,6 +921,8 @@ class Arrow_Actor < Arrow_Base
     if self.actor != nil
       tx = self.actor.screen_x
       ty = self.actor.screen_y - 70
+      fx = self.actor.screen_x
+      fy = self.actor.screen_y
       if $scene.is_a?(Scene_Battle)
         ss = $scene.instance_variable_get(:@spriteset)
         as = ss && ss.instance_variable_get(:@actor_sprites)
@@ -811,12 +932,44 @@ class Arrow_Actor < Arrow_Base
           fh = sp.src_rect.height.to_i
           tx = (sp.x - sp.ox + fw / 2).to_i if fw > 0
           ty = (sp.y - sp.oy + fh * 0.42).to_i if fh > 0
+          fx = sp.x.to_i
+          fy = sp.y.to_i
         end
       end
       self.x = tx.clamp(24, 616)
       self.y = (ty + (@bob_y || 0)).clamp(62, 368)
       self.z = 9999
+      ensure_actor_foot_arc(fx, fy, 74)
+    elsif @rb_foot_arc && !@rb_foot_arc.disposed?
+      @rb_foot_arc.visible = false
     end
+  end
+
+  private
+
+  def ensure_actor_foot_arc(fx, fy, w)
+    h = 20
+    if @rb_foot_arc.nil? || @rb_foot_arc.disposed?
+      @rb_foot_arc = Sprite.new
+      @rb_foot_arc.z = 2600
+    end
+    if !@rb_foot_arc.bitmap || @rb_foot_arc.bitmap.disposed? || @rb_foot_arc.bitmap.width != w || @rb_foot_arc.bitmap.height != h
+      @rb_foot_arc.bitmap.dispose if @rb_foot_arc.bitmap && !@rb_foot_arc.bitmap.disposed?
+      b = @rb_foot_arc.bitmap = Bitmap.new(w, h)
+      rx = w * 0.45
+      ry = h * 0.34
+      cx = w * 0.5
+      cy = h * 0.50
+      36.times do |i|
+        ang = i * Math::PI * 2.0 / 36.0
+        px = (cx + Math.cos(ang) * rx).round
+        py = (cy + Math.sin(ang) * ry).round
+        b.fill_rect(px - 1, py - 1, 3, 2, Color.new(236, 206, 134, 225)) if px.between?(1, w - 3) && py.between?(1, h - 2)
+      end
+    end
+    @rb_foot_arc.x = (fx - w / 2).clamp(4, 636 - w)
+    @rb_foot_arc.y = (fy - h / 2 - 2).clamp(40, 366)
+    @rb_foot_arc.visible = self.visible
   end
 end
 
@@ -896,7 +1049,7 @@ class Scene_Battle
       @rb_bottom_mist.y = 354
       @rb_bottom_mist.z = 3200
       @rb_bottom_mist.bitmap = RB::UI::HiRes.bitmap(640, 126)
-      RB::UI::Draw.bottom_mist(@rb_bottom_mist.bitmap, 0, 0, 640, 126, max_alpha: 234)
+      RB::UI::Draw.bottom_mist(@rb_bottom_mist.bitmap, 0, 0, 640, 126, max_alpha: 244)
     end
     if @rb_panel && !@rb_panel.disposed?
       @rb_panel.bitmap.dispose if @rb_panel.bitmap && !@rb_panel.bitmap.disposed?
@@ -920,6 +1073,29 @@ class Scene_Battle
       @rb_bottom_mist.bitmap.dispose if @rb_bottom_mist.bitmap && !@rb_bottom_mist.bitmap.disposed?
       @rb_bottom_mist.dispose
     end
+  end
+
+  # CR-03：空物品栏按确认键安全拦截（零 NoMethodError）
+  alias rb_ui_update_phase3_item_select update_phase3_item_select
+  def update_phase3_item_select
+    if @item_window && Input.trigger?(Input::C) && @item_window.item.nil?
+      @item_window.visible = true
+      @item_window.update
+      $game_system.se_play($data_system.buzzer_se)
+      RB.toast('行囊中暂无战斗可用器物')
+      return
+    end
+    rb_ui_update_phase3_item_select
+  end
+
+  # CR-09：胜利结算阶段驱动 @result_window.update，支持左键点击关闭结算
+  alias rb_ui_update_phase5 update_phase5
+  def update_phase5
+    if @phase5_wait_count.to_i == 0 && @result_window && !@result_window.disposed? && @result_window.visible &&
+       !($game_system && $game_system.battle_interpreter && $game_system.battle_interpreter.running?)
+      @result_window.update
+    end
+    rb_ui_update_phase5
   end
 
   alias rb_ui_battle_update_dbg update
@@ -1042,24 +1218,24 @@ class Scene_Battle
     b.clear
     t = RB::UI::Theme
 
-    # 柔和墨云底（仅承托右上图标，确保亮色石墙背景上清晰可读，无硬矩形边框）
-    RB::UI::Draw.ink_wash(b, 86, 1, 148, 28, alpha: 205, accent: :none)
-    RB::UI::Assets.blit_fit(b, 84, 0, 152, 30, "brushes/focus_ink_sweep.png", 160)
+    # 柔和墨云底（加深底墨保障亮砖石墙上清晰可读，不增大占位尺寸）
+    RB::UI::Draw.ink_wash(b, 86, 1, 148, 28, alpha: 222, accent: :none)
+    RB::UI::Assets.blit_fit(b, 84, 0, 152, 30, "brushes/focus_ink_sweep.png", 170)
 
     # F6 自动战斗图标（以旧金选中态区分，严禁叠加红色方印）
-    RB::UI::Assets.blit_fit(b, 98, 6, 18, 18, "symbols/battle_auto_glyph.png", @rb_auto ? 255 : 165)
+    RB::UI::Assets.blit_fit(b, 98, 6, 18, 18, "symbols/battle_auto_glyph.png", @rb_auto ? 255 : 195)
     RB::UI::Type.draw(b, 120, 6, 40, 18, @rb_auto ? '自动' : '手操', 0, size: 13, role: :body,
-                      color: @rb_auto ? t::GOLD_TEXT : t::PAPER_MUTED)
+                      color: @rb_auto ? t::GOLD_TEXT : t::PAPER_BRIGHT, shadow: true)
 
     # F7 倍速图标与数字（无红底块）
-    RB::UI::Assets.blit_fit(b, 168, 6, 18, 18, "symbols/battle_speed_glyph.png", speed > 1 ? 255 : 185)
+    RB::UI::Assets.blit_fit(b, 168, 6, 18, 18, "symbols/battle_speed_glyph.png", speed > 1 ? 255 : 205)
     RB::UI::Type.draw(b, 190, 6, 40, 18, "#{speed}×", 0, size: 14, role: :num,
-                      color: speed > 1 ? t::GOLD_TEXT : t::PAPER_BRIGHT)
+                      color: speed > 1 ? t::GOLD_TEXT : t::PAPER_BRIGHT, shadow: true)
 
     # 鼠标悬停时展开克制单行提示
     if hover
       tip = hover == :auto ? '[F6] 切换自动出招' : "[F7] 切换战斗倍速 (#{speed}×)"
-      RB::UI::Draw.ink_wash(b, 36, 32, 198, 22, alpha: 205, accent: :none)
+      RB::UI::Draw.ink_wash(b, 36, 32, 198, 22, alpha: 214, accent: :none)
       RB::UI::Type.draw(b, 40, 34, 190, 18, tip, 2, size: 12, role: :body, color: t::PAPER_WHITE)
     end
   end
@@ -1170,6 +1346,8 @@ class Window_BattleResult < Window_Base
   def visible=(v)
     super
     @sp.visible = v if @sp && !@sp.disposed?
+    # P1-6：胜利结算面板展开时清理瞬态通知条，绝不允许残留 toast 压盖结算横卷
+    RB::UI::Notify.clear_all if v && defined?(RB::UI::Notify)
   end
 
   def refresh
@@ -1178,17 +1356,19 @@ class Window_BattleResult < Window_Base
     b.clear
     t = RB::UI::Theme
     w, h = @w_box, @h_box
-    RB::UI::Draw.ink_wash(b, 0, 0, w, h, alpha: 236, accent: :top, torn: true)
+    # FB-05：先对底墨执行 fade_edges，再绘制文字/图标/分割线，杜绝末尾数字淡出裁切
+    RB::UI::Draw.ink_wash(b, 0, 0, w, h, alpha: 208, accent: :top, torn: true)
+    RB::UI::Draw.fade_edges(b, 14, 10)
     RB::UI::Draw.seal(b, 22, 17, 13, 235)
-    RB::UI::Type.draw(b, 42, 12, 180, 28, '胜负已分 · 战果', 0, size: 20, role: :inscription, color: t::PAPER_BRIGHT)
-    RB::UI::Type.draw(b, w - 150, 16, 130, 20, '空格/点击 继行', 2, size: 11, role: :body, color: t::PAPER_MUTED)
+    RB::UI::Type.draw(b, 42, 12, 168, 28, '胜负已分 · 战果', 0, size: 20, role: :inscription, color: t::PAPER_BRIGHT)
+    RB::UI::Type.draw(b, w - 154, 16, 130, 20, '空格/点击 继行', 2, size: 11, role: :body, color: t::PAPER_MUTED)
     RB::UI::Draw.ink_divider(b, 20, 44, w - 40)
 
     RB::UI::Type.draw(b, 26, 54, 60, 22, '经验', 0, size: 14, role: :body, color: t::PAPER_MUTED)
-    RB::UI::Type.draw(b, 86, 52, 86, 24, "+#{@exp}", 0, size: 17, role: :num, color: t::PAPER_BRIGHT)
+    RB::UI::Type.draw(b, 82, 52, 92, 24, "+#{@exp}", 0, size: 17, role: :num, color: t::PAPER_BRIGHT)
     gold_lbl = ($data_system && $data_system.words && !$data_system.words.gold.empty?) ? $data_system.words.gold : '银两'
-    RB::UI::Type.draw(b, 196, 54, 64, 22, gold_lbl, 0, size: 14, role: :body, color: t::PAPER_MUTED)
-    RB::UI::Type.draw(b, 260, 52, 96, 24, "+#{@gold}", 2, size: 17, role: :num, color: t::GOLD_TEXT)
+    RB::UI::Type.draw(b, 176, 54, 52, 22, gold_lbl, 0, size: 14, role: :body, color: t::PAPER_MUTED)
+    RB::UI::Type.draw(b, 226, 52, 110, 24, "+#{@gold}", 2, size: 17, role: :num, color: t::GOLD_TEXT)
 
     cy = 84
     if $level_up == 1
@@ -1208,7 +1388,6 @@ class Window_BattleResult < Window_Base
     else
       RB::UI::Type.draw(b, 26, cy + 2, w - 52, 22, '此战未获额外器物', 0, size: 12, role: :body, color: t::PAPER_DIM)
     end
-    RB::UI::Draw.fade_edges(b, 14, 10)
   end
 end
 
@@ -1279,7 +1458,7 @@ module RB
         end
       end
 
-      def dispose
+  def dispose
         [@box, @dim].each do |sp|
           next unless sp && !sp.disposed?
           sp.bitmap.dispose if sp.bitmap && !sp.bitmap.disposed?
@@ -1310,7 +1489,8 @@ module RB
         b = @box.bitmap
         b.clear
         t = Theme
-        Draw.ink_wash(b, 0, 0, @w, @h, alpha: 242, accent: :top, torn: true)
+        Draw.ink_wash(b, 0, 0, @w, @h, alpha: 214, accent: :top, torn: true)
+        Draw.fade_edges(b, 14, 10)
         Draw.seal(b, 26, 21, 14, 240)
         Type.draw(b, 48, 16, 220, 30, '残 剑 断 魂', 0, size: 24, role: :inscription, color: t::VERMILION_TEXT)
         Type.draw(b, 26, 54, @w - 52, 22, '胜负未止于此，可重定战机或启封旧卷。', 0, size: 13, role: :body, color: t::PAPER_MUTED)
@@ -1326,7 +1506,6 @@ module RB
           Type.draw(b, 124, ry + 7, @w - 154, 20, dis ? '尚无可用存档' : desc, 2, size: 11, role: :body,
                     color: sel ? t::GOLD_MUTED : t::PAPER_DIM)
         end
-        Draw.fade_edges(b, 14, 10)
       end
     end
   end

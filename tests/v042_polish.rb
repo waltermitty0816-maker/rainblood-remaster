@@ -222,11 +222,13 @@ module RBV042Test
       chars_s14 = RB::CharacterUnlockResolver.unlocked_characters
       ids_s14 = chars_s14.map { |c| c[:def][:id] }
       soul_t = chars_s14.find { |c| c[:def][:id] == 'char_soul' }&.dig(:tier)
-      girl_t = chars_s14.find { |c| c[:def][:id] == 'char_girl' }&.dig(:tier)
+      girl_e = chars_s14.find { |c| c[:def][:id] == 'char_girl' }
+      girl_t = girl_e&.dig(:tier)
+      girl_no_puppet = !girl_e || girl_e[:bios].none? { |b| b[:bio].include?('操偶') }
       rels_s14 = RB::CharacterUnlockResolver.unlocked_relationships.map { |r| r[:id] }
       check("story_sync_s014_no_spoilers",
-            !ids_s14.include?('char_zuoshang') && soul_t == 1 && girl_t.to_i <= 1 && !rels_s14.include?('rel_soul_zuoshang'),
-            "chars=#{ids_s14} soul_t=#{soul_t} girl_t=#{girl_t} rels=#{rels_s14}")
+            !ids_s14.include?('char_zuoshang') && soul_t == 1 && girl_t.to_i <= 3 && girl_no_puppet && !rels_s14.include?('rel_soul_zuoshang'),
+            "chars=#{ids_s14} soul_t=#{soul_t} girl_t=#{girl_t} no_puppet=#{girl_no_puppet} rels=#{rels_s14}")
 
       # After S015/S021 -> Zuo Shang (with shang.png) & Lei Dang (with Heads/4.png) & Soul tier 2 unlock cleanly
       $game_switches[15] = true; $game_switches[21] = true

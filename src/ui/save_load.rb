@@ -398,24 +398,51 @@ class Scene_Save
       end
     end
 
-    begin
-      Dir.mkdir('Save') unless File.directory?('Save')
-      File.open(rx, 'wb') do |file|
-        write_save_data(file)
-        if FileTest.exist?('Save/shot.png')
-          dst_img = "Save/Yuxue1_#{idx}.png"
-          File.delete(dst_img) if File.file?(dst_img)
-          File.rename('Save/shot.png', dst_img)
-        end
+    # CR-01：手动存档走统一原子写入（写 .new -> 12 段校验 -> 轮转 .bak -> 替换主档 + 伴生档），
+    # 失败时回滚 save_count/magic_number 且原槽位完好无损；预览图 rename 独立容错，不误报主档失败！
+    old_count = $game_system.save_count
+    old_magic = $game_system.magic_number
+    saved = false
+    if defined?(RB::Saves)
+      saved = RB::Saves.write(rx)
+    else
+      begin
+        Dir.mkdir('Save') unless File.directory?('Save')
+        tmp = rx + '.new'
+        File.open(tmp, 'wb') { |file| write_save_data(file) }
+        File.rename(tmp, rx)
+        saved = true
+      rescue StandardError
+        $game_system.save_count = old_count
+        $game_system.magic_number = old_magic
+        File.delete(tmp) if tmp && File.file?(tmp)
+        saved = false
       end
-      $game_system.se_play($data_system.save_se)
-      $game_temp.last_file_index = idx
-      RB.toast("已封存至#{RB::UI::SaveSlotHelper.slot_label(idx)}")
-    rescue StandardError
+    end
+
+    unless saved
+      $game_system.save_count = old_count
+      $game_system.magic_number = old_magic
       $game_system.se_play($data_system.buzzer_se)
       RB.toast('封卷存档失败，请检查读写权限')
       return
     end
+
+    # 预览图独立于主存档事务之外：即便预览图失败也不影响已提交的主存档
+    begin
+      if FileTest.exist?('Save/shot.png')
+        dst_img = "Save/Yuxue1_#{idx}.png"
+        File.delete(dst_img) if File.file?(dst_img)
+        File.rename('Save/shot.png', dst_img)
+      end
+    rescue StandardError
+      # 忽略预览图重命名失败，避免误报主存档保存失败
+      nil
+    end
+
+    $game_system.se_play($data_system.save_se)
+    $game_temp.last_file_index = idx
+    RB.toast("已封存至#{RB::UI::SaveSlotHelper.slot_label(idx)}")
 
     if $game_temp.save_calling
       $game_temp.save_calling = false
@@ -445,17 +472,27 @@ class Scene_Load
     path = RB::UI::SaveSlotHelper.slot_path(idx)
 
     if !FileTest.exist?(path) || meta[:state] == :corrupt
+      bak_path = path + '.bak'
+      if defined?(RB::Saves) && meta[:state] == :corrupt && RB::Saves.valid?(bak_path)
+        $game_system.se_play($data_system.load_se)
+        if RB::Saves.restore(bak_path)
+          $game_temp.last_file_index = idx if $game_temp
+          RB.toast("主卷损毁，已恢复#{RB::UI::SaveSlotHelper.slot_label(idx)}备份")
+          return
+        end
+      end
       $game_system.se_play($data_system.buzzer_se)
       RB.toast(meta[:state] == :corrupt ? '卷轴损毁，未能读取' : '此卷尚空')
       return
     end
 
     begin
-      if idx >= 12 && defined?(RB::Saves)
+      if defined?(RB::Saves)
         $game_system.se_play($data_system.load_se)
         unless RB::Saves.restore(path)
           raise 'Restore failed'
         end
+        $game_temp.last_file_index = idx if $game_temp
         RB.toast("已启封#{RB::UI::SaveSlotHelper.slot_label(idx)}")
       else
         $game_system.se_play($data_system.load_se)

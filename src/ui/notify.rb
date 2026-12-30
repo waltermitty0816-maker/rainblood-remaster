@@ -20,10 +20,15 @@ module RB
       @frame = 0
 
       class << self
-        def push(msg, kind: nil, icon: nil, merge_key: nil, amount: nil, label: nil)
+        def immediate_kind?(k)
+          %i[critical system save].include?(k)
+        end
+
+        def push(msg, kind: nil, icon: nil, merge_key: nil, amount: nil, label: nil, immediate: nil)
           text = msg.to_s.strip
           return if text.empty?
           k = (kind || infer_kind(text)).to_sym
+          imm = immediate.nil? ? immediate_kind?(k) : !!immediate
           text = text.gsub(/ +F([89]) 读取/) { " · F#{$1} 读取" }
           amt = amount ? amount.to_i : nil
           mkey = merge_key || (k == :save ? [:save, text.split(" · ").first] : nil)
@@ -31,7 +36,7 @@ module RB
           if k == :save
             entry = {
               kind: :save, prio: 0, text: text, base_label: text,
-              icon: nil, merge_key: mkey, amount: amt,
+              icon: nil, merge_key: mkey, amount: amt, immediate: true,
               ttl: 72, fade: 12, born: @frame
             }
             @save_slot = replace_save_entry(@save_slot, entry)
@@ -59,11 +64,27 @@ module RB
           prio = PRIORITY.fetch(k, 1)
           entry = {
             kind: k, prio: prio, text: text, base_label: label,
-            icon: icon, merge_key: mkey, amount: amt,
+            icon: icon, merge_key: mkey, amount: amt, immediate: imm,
             ttl: duration_for(k), fade: 14, born: @frame, dirty: true
           }
 
-          if @top_active.size < MAX_TOP_VISIBLE && !modal_blocking?
+          # CR-08：即时操作反馈（:system / :critical / immediate: true）无视非地图模态阻塞，立刻展示！
+          if imm
+            if @top_active.size >= MAX_TOP_VISIBLE
+              victim = @top_active.find { |e| !e[:immediate] } || @top_active.min_by { |e| [e[:prio], e[:born]] }
+              if victim
+                @top_active.delete(victim)
+                if victim[:immediate]
+                  dispose_entry(victim)
+                else
+                  @queue.unshift(victim)
+                  dispose_entry(victim)
+                  victim[:sprite] = nil
+                end
+              end
+            end
+            spawn_top_entry(entry)
+          elsif @top_active.size < MAX_TOP_VISIBLE && !modal_blocking?
             spawn_top_entry(entry)
           else
             # 队列上限保护：低优先级挤出最早同级项，防止无限堆积
@@ -85,12 +106,12 @@ module RB
             end
           end
 
-          # 处于过场/对白/战斗/菜单/阅读时暂不展示右上角非关键通知（隐藏而不丢弃）
+          # 处于过场/对白/战斗/菜单/阅读时仅暂隐延迟类提示（:loot/:story），即时操作反馈照常显示！
           blocked = modal_blocking?
           @top_active.each_with_index do |e, idx|
             ty = 12 + idx * 38
             tx = 640 - e[:w] - 14
-            if blocked && e[:kind] != :critical
+            if blocked && !e[:immediate]
               e[:sprite].visible = false if e[:sprite] && !e[:sprite].disposed?
               next
             end
@@ -106,9 +127,28 @@ module RB
             end
           end
 
-          while @top_active.size < MAX_TOP_VISIBLE && !@queue.empty? && !blocked
-            nxt = @queue.shift
-            spawn_top_entry(nxt)
+          while @top_active.size < MAX_TOP_VISIBLE && !@queue.empty?
+            if !blocked
+              nxt = @queue.shift
+              spawn_top_entry(nxt)
+            else
+              imm_idx = @queue.index { |e| e[:immediate] }
+              break unless imm_idx
+              nxt = @queue.delete_at(imm_idx)
+              spawn_top_entry(nxt)
+            end
+          end
+        end
+
+        def clear_deferred
+          @queue.reject! { |e| !e[:immediate] }
+          @top_active.reject! do |e|
+            if !e[:immediate]
+              dispose_entry(e)
+              true
+            else
+              false
+            end
           end
         end
 
@@ -143,7 +183,7 @@ module RB
           return :save if text.start_with?("已自动存档", "已快速存档", "已读取自动存档", "已读取快速存档", "已恢复上一份")
           return :critical if text.include?("失败") || text.include?("损毁")
           return :story if text.include?("习得") || text.include?("线索") || text.include?("人物")
-          :loot
+          :system
         end
 
         def duration_for(kind)
@@ -210,11 +250,10 @@ module RB
 
           b = sp.bitmap
           t = Theme
-          # 加强左侧起笔暗墨衬底，并统一左右外缘柔化（即使左下存档微条亦绝不呈硬边矩形）
-          Draw.ink_wash(b, 0, 0, w, h, alpha: 244, accent: :none, torn: true)
-          b.fill_rect(6, 3, [w - 14, 16].max, h - 6, Theme.with_alpha(t::INK_DEEP, 205))
+          # FB-06：去除重复不透明 fill_rect(205) 堆叠，保持约 80% 通透水墨衬底并柔化边缘
+          Draw.ink_wash(b, 0, 0, w, h, alpha: 204, accent: :none, torn: true)
           Draw.fade_edges(b, 10, 4)
-          Assets.blit_fit(b, 2, 2, w - 4, h - 4, "brushes/focus_ink_sweep.png", 160)
+          Assets.blit_fit(b, 2, 2, w - 4, h - 4, "brushes/focus_ink_sweep.png", 85)
 
           if entry[:kind] == :critical
             Draw.seal(b, 10, (h - 12) / 2, 12, 250)
